@@ -804,14 +804,16 @@ body.song-off .ly-song{display:none}
 .midi-cancel{height:var(--ctl-h);padding:0 var(--sp-3);border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--pri);font-family:inherit;font-weight:var(--fw-medium);font-size:var(--fs-sm);cursor:pointer;box-shadow:var(--sh-xs)}
 .midi-cancel:hover{background:var(--hov-soft)}
 .midi-map-w{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:calc(-1 * var(--sp-2))}
-.midi-map{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-1) var(--sp-4)}
-.midi-row{display:grid;grid-template-columns:1fr 52px 30px;align-items:center;gap:var(--sp-2);height:var(--row-h);font-size:var(--fs-sm);color:var(--sec)}
+/* two equal columns split by a hairline at the dialog's center, so they line up with the 50/50 controls above */
+.midi-map{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-1) calc(2 * var(--sp-4));background:linear-gradient(var(--brd-lt),var(--brd-lt)) center/1px 100% no-repeat}
+.midi-row{display:grid;grid-template-columns:minmax(0,1fr) 48px 28px;align-items:center;column-gap:var(--sp-2);height:var(--row-h);font-size:var(--fs-sm);color:var(--sec)}
 .midi-v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.midi-dlg .midi-n{margin:0;height:28px;padding:0 var(--sp-2);text-align:right;font-variant-numeric:tabular-nums}
-.midi-nm{font-size:var(--fs-xs);color:var(--mut);font-variant-numeric:tabular-nums}
+.midi-dlg .midi-n{margin:0;width:100%;height:28px;padding:0 var(--sp-2);text-align:right;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.midi-n::-webkit-inner-spin-button,.midi-n::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.midi-nm{font-size:var(--fs-xs);color:var(--mut);font-variant-numeric:tabular-nums;text-align:left}
 .midi-reset{align-self:flex-start;border:0;background:none;padding:0;font-family:inherit;font-size:var(--fs-xs);color:var(--mut);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .midi-reset:hover{color:var(--pri)}
-@media(max-width:640px){.midi-map{grid-template-columns:1fr}.midi-dlg .midi-n{height:32px}}
+@media(max-width:640px){.midi-map{grid-template-columns:1fr;background:none}.midi-dlg .midi-n{height:32px}}
 .ly-settings .seg{margin:0}
 @media(max-width:600px){.ly-set-ov,.lay-e .ly-set-ov{align-items:center;padding:16px 12px}}
 
