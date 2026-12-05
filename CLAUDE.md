@@ -79,9 +79,10 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   swaps them. An inline `<head>` script sets `data-theme` before first paint;
   `wireTheme()` (controls.js) runs the ⋯ menu's System / Light / Dark. The
   `.sheet` stays `#fff` in both themes — never theme the notation.
-- **Practice** (`app/practice.js`, sidebar › Practice above Permutations): count-in
-  (Off / 1 / 2 bars, counts in the Play button), Loop (bar range, ∞/2/4/8×; off = play
-  once), Speed trainer (start → target BPM, step every N loops; tempo goes back on Stop).
+- **Playback + Practice** (`app/practice.js`): Playback = count-in
+  (Off / 1 / 2 bars, counts in the Play button) and Loop (bar range, ∞/2/4/8×; off = play
+  once), in Studio a popover on the chip beside Play (`playSplit()` in `app/layouts.js`; its
+  loop icon is lit while Play loops). Sidebar › Practice keeps the Speed trainer (start → target BPM, step every N loops; tempo goes back on Stop).
   Saved in `localStorage` `ritmo.practice`, not in the groove. `PM.from/to` = the looped steps.
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new
   sequence on the next step at the same spot in the bar — never restart from 0.

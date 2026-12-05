@@ -46,6 +46,7 @@ function wireLayouts(){
   buildSettings();
   const _sync=syncControls; syncControls=function(){_sync();syncLayout()};
   syncLayout();
+  syncPractice(); // the panels above were built after init's syncAll: fill them in
   if(typeof alignNotation==='function') requestAnimationFrame(alignNotation);
 }
 
@@ -157,8 +158,27 @@ function groovePanel(){
   return [ts,sd,lyBlock(null,LY.swing)];
 }
 // Practice = count-in, loop, speed trainer (app/practice.js), then permutations.
+// Studio passes false: its count-in and loop are Playback, on Play's ▾ (playSplit()).
 // (Stickings are a grid row now: ＋ under the row labels.)
-function practicePanels(){ return [practicePanel(),asPanel(lq('#pop-perm'))]; }
+function practicePanels(playback=true){ return [...(playback?[playbackPanel()]:[]),practicePanel(),asPanel(lq('#pop-perm'))]; }
+// Play ▾: Play, and a ▾ beside it that opens Playback (count-in, loop): how Play plays
+function playSplit(){
+  const wrap=mk('div','tb-ctrl ly-play-split'),play=LY.transport.querySelector('#playBtn');
+  play.parentNode.insertBefore(wrap,play);
+  const car=mk('button','ly-ib ly-dd ly-play-car',ico('repeat')+CARET);car.type='button';car.dataset.pop='play';
+  car.title='Playback: count-in and loop';car.setAttribute('aria-label','Playback settings');
+  const pop=mk('div','pop pop-play');pop.id='pop-play';
+  pop.append(mk('span','pop-cap pop-play-h','Playback'),playbackPanel());
+  pop.addEventListener('click',e=>e.stopPropagation());
+  wirePop(car);
+  wrap.append(play,car,pop);
+}
+// The ▾ shows what Play will do: a loop icon while it loops
+function syncPlayCar(){
+  const c=document.querySelector('.ly-play-car');if(!c) return;
+  c.classList.toggle('looping',PR.loop);c.classList.toggle('ci',PR.countIn>0);
+  c.title='Playback: '+(PR.countIn?'count-in '+PR.countIn+(PR.countIn>1?' bars':' bar')+', ':'')+(PR.loop?'loop':'play once');
+}
 
 /* ─── the grid toolbar ─── one bar on top of the grid, in groups:
    fold | undo · redo   ·   Stickings · Toms · Metronome · Sections   ·   Clear
@@ -322,8 +342,9 @@ function layoutE(){
   LY.met.querySelector('.ly-car-btn').remove();
   // The metronome has its own section: rate, sound, beat-1 accent, volume
   const rate=LY.met.querySelector('#segMetRate');rate.style.marginBottom='0';
-  scroll.append(sideSec('Groove',true,groovePanel()),sideSec('Metronome',true,[lyBlock('Rate',rate),LY.met.querySelector('#metMore')]),sideSec('Practice',false,practicePanels()),libSec);
+  scroll.append(sideSec('Groove',true,groovePanel()),sideSec('Metronome',true,[lyBlock('Rate',rate),LY.met.querySelector('#metMore')]),sideSec('Practice',false,practicePanels(false)),libSec);
   const main=lq('.main');
+  playSplit();
   playbar(main);
   // the playbar's left end: show the sidebar (when it's folded away)
   const left=lq('.ly-playbar').firstElementChild;left.className='ly-pb-left';
