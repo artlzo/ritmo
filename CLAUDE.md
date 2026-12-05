@@ -17,7 +17,7 @@ groove → copy the notation to clipboard → paste into Figma.
 - `app/styles.css` — all styles. `app/icons.svg` — Phosphor icons used, as
   `<svg class="ph"><use href="app/icons.svg#name"/></svg>` (sized by font-size).
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
-  `state` → `notation` → `audio` → `permutations` → `grid` → `controls` →
+  `state` → `notation` → `audio` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
   `library` → `export` → `onboarding` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
@@ -75,6 +75,10 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   swaps them. An inline `<head>` script sets `data-theme` before first paint;
   `wireTheme()` (controls.js) runs the ⋯ menu's System / Light / Dark. The
   `.sheet` stays `#fff` in both themes — never theme the notation.
+- **Practice** (`app/practice.js`, sidebar › Practice above Permutations): count-in
+  (Off / 1 / 2 bars, counts in the Play button), Loop (bar range, ∞/2/4/8×; off = play
+  once), Speed trainer (start → target BPM, step every N loops; tempo goes back on Stop).
+  Saved in `localStorage` `ritmo.practice`, not in the groove. `PM.from/to` = the looped steps.
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new
   sequence on the next step at the same spot in the bar — never restart from 0.
 - **Layout**: the grid is ALWAYS one line (all measures side by side) and

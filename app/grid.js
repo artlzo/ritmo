@@ -60,6 +60,7 @@ function buildGrid(){
     row.appendChild(cells);seg.appendChild(row);
   });
   wrap.appendChild(seg);
+  markLoopRange();
   alignAddMeasure();
 }
 // The ＋ (add measure) sits level with the snare row; whatever rows are shown

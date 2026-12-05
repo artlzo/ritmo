@@ -119,6 +119,7 @@ function layoutCommon(){
   ctrlOf('#metBtn').classList.add('ly-gone');
   tray.append(bpm,mk('span','ly-cap-sep'),LY.met);
   LY.transport.append(lq('#playBtn'),tray);
+  const stat=mk('span','pr-stat');stat.id='prStat';stat.hidden=true;stat.setAttribute('aria-live','polite');LY.transport.appendChild(stat); // "Loop 2 of 4" while practising
   // Swing (the tempo popover is gone)
   LY.swing=mk('div','ly-field');LY.swing.append(lq('#swingRow'),lq('#swingR'));
   ctrlOf('[data-pop="bpm"]').classList.add('ly-gone');
@@ -155,8 +156,9 @@ function groovePanel(){
   if(!sd.querySelector('.ly-blk-h')) sd.insertBefore(mk('span','ly-blk-h','Subdivision'),sd.firstChild);
   return [ts,sd,lyBlock(null,LY.swing)];
 }
-// Practice = permutations. (Stickings are a grid row now: ＋ under the row labels.)
-function practicePanels(){ return [asPanel(lq('#pop-perm'))]; }
+// Practice = count-in, loop, speed trainer (app/practice.js), then permutations.
+// (Stickings are a grid row now: ＋ under the row labels.)
+function practicePanels(){ return [practicePanel(),asPanel(lq('#pop-perm'))]; }
 
 /* ─── the grid toolbar ─── one bar on top of the grid, in groups:
    fold | undo · redo   ·   Stickings · Toms · Metronome · Sections   ·   Clear
@@ -316,9 +318,11 @@ function layoutE(){
   const lib=libraryPanel(),libSec=sideSec('Library',true,[lib]);
   lib.querySelector('.ly-lib-head').remove();
   // Metronome: on/off in the playbar next to BPM (it runs the whole song, not just the grid);
-  // what it clicks on is part of Groove (picking one turns it on)
+  // its settings are a sidebar section (picking a rate turns it on)
   LY.met.querySelector('.ly-car-btn').remove();
-  scroll.append(sideSec('Groove',true,[...groovePanel(),lyBlock('Metronome',LY.met.querySelector('#segMetRate'))]),sideSec('Practice',false,practicePanels()),libSec);
+  // The metronome has its own section: rate, sound, beat-1 accent, volume
+  const rate=LY.met.querySelector('#segMetRate');rate.style.marginBottom='0';
+  scroll.append(sideSec('Groove',true,groovePanel()),sideSec('Metronome',true,[lyBlock('Rate',rate),LY.met.querySelector('#metMore')]),sideSec('Practice',false,practicePanels()),libSec);
   const main=lq('.main');
   playbar(main);
   // the playbar's left end: show the sidebar (when it's folded away)

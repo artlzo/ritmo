@@ -202,6 +202,13 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,s
 .pop-bpm-v::-webkit-inner-spin-button,.pop-bpm-v::-webkit-outer-spin-button{-webkit-appearance:none}
 .pop-lbl{display:flex;justify-content:space-between;font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--mut);line-height:var(--lh-xs);margin-bottom:var(--sp-3)}
 .pop-lbl.off{opacity:.38}
+/* Metronome: Sound, Accent beat 1, Volume as fields spaced like the sidebar's blocks */
+#metMore{display:flex;flex-direction:column;gap:var(--sp-4);margin-top:var(--sp-3)}
+.ly-sec-body > #metMore{gap:20px;margin-top:0}
+#metMore .seg{margin-bottom:0}
+#metMore .pop-lbl{margin-bottom:var(--sp-2)}
+#metMore .pop-lbl.met-acc{align-items:center;cursor:pointer;margin-bottom:0}
+#metVolV{color:var(--pri);font-variant-numeric:tabular-nums}
 .rng:disabled{opacity:.4;cursor:not-allowed}
 .pop-ts-row{display:flex;align-items:flex-end;gap:var(--sp-2)}
 .pop-field{display:flex;flex-direction:column;gap:var(--sp-2)}
@@ -819,3 +826,38 @@ body.song-off .ly-song{display:none}
 .groove-card .desk{padding-bottom:48px}
 .groove-card .sheet{flex:none;width:auto;max-width:100%;margin:auto 0;padding:32px 40px 36px;border-radius:var(--r)}
 @media(max-width:900px){.groove-card .desk{padding-bottom:12px}.groove-card .sheet{width:100%;padding:20px 12px 24px}}
+
+/* ─── Practice: count-in, loop, speed trainer (app/practice.js) ─── */
+.pr{display:flex;flex-direction:column;gap:20px}
+.pr-blk{display:flex;flex-direction:column}
+.pr .seg{margin-bottom:0}
+.pr-body{display:flex;flex-direction:column;gap:var(--sp-2);transition:opacity .15s}
+.pr-body.off{opacity:.38;pointer-events:none}
+.pr-row{display:flex;align-items:center;gap:var(--sp-2)}
+.pr-row[hidden]{display:none}
+.pr-row>.pr-lbl{width:52px;flex-shrink:0}
+.pr-row .seg,.pr-row .sel{flex:1;min-width:0}
+.pr-lbl{font-size:var(--fs-xs);line-height:var(--lh-xs);font-weight:var(--fw-medium);color:var(--mut)}
+.pr-to{font-size:var(--fs-xs);color:var(--mut)}
+.pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3) var(--sp-2)}
+.pr-f{display:flex;flex-direction:column;gap:6px;position:relative}
+.pr-in{width:100%;height:var(--ctl-h);padding:0 44px 0 var(--sp-3);border:1px solid var(--brd);border-radius:var(--rs);background:var(--surf);box-shadow:var(--sh-xs);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-medium);font-variant-numeric:tabular-nums;color:var(--pri);outline:none;-moz-appearance:textfield;transition:border-color .12s}
+.pr-in::-webkit-inner-spin-button,.pr-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.pr-in:hover{border-color:var(--brd-h)}
+.pr-in:focus{border-color:var(--brd-h);box-shadow:0 0 0 3px var(--hov-soft)}
+.pr-u{position:absolute;right:var(--sp-3);bottom:0;height:var(--ctl-h);display:flex;align-items:center;font-size:var(--fs-xs);color:var(--mut);pointer-events:none}
+/* bars outside the loop fade in the grid */
+.cell.out-loop{opacity:.35}
+/* the count-in counts in the Play button */
+.tb-play .pr-count{display:none;font-size:var(--fs-base);font-weight:var(--fw-semi);font-variant-numeric:tabular-nums;line-height:1}
+.tb-play.counting .pr-count{display:block}
+.tb-play.counting>svg{display:none}
+/* "Loop 2 of 4", beside the transport while practising (out of the flow: the transport stays centered) */
+.ly-transport{position:relative}
+.pr-stat{position:absolute;left:calc(100% + var(--sp-2));top:50%;transform:translateY(-50%);white-space:nowrap;font-size:var(--fs-xs);font-weight:var(--fw-medium);font-variant-numeric:tabular-nums;color:var(--mut);padding:0 var(--sp-2);height:24px;display:flex;align-items:center;border-radius:var(--rs);background:var(--tray)}
+.pr-stat[hidden]{display:none}
+@media (max-width:900px){.pr-stat{display:none}}
+@media (max-width:900px){.pr-in{font-size:16px}} /* iPhone zooms into smaller fields */
+.lay .pnl.pr{display:flex}
+/* hairlines between Count-in · Loop · Speed trainer · Permutations */
+.pr-blk+.pr-blk,.ly-sec-body>.pr+.pnl{border-top:1px solid var(--brd-lt);padding-top:20px}
