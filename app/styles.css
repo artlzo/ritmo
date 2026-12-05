@@ -798,3 +798,20 @@ body.song-off .ly-song{display:none}
 .lay-e .ly-sc .ly-sc-more:hover,.lay-e .ly-sc .ly-sc-more:focus-visible{background:var(--hov-soft);color:var(--pri)}
 .lay-e .ly-sc-top{padding-right:var(--ico-slot)}
 .ly-sc.on .ly-sc-nm:not([contenteditable="true"]){cursor:text}
+/* Groove · Sheet: what the sheet shows (app/layouts.js viewSwitch) */
+.lay .ly-view{margin:0 0 0 var(--sp-2);flex:none;width:auto}
+.lay .ly-view .seg-b{flex:none;padding:0 var(--sp-3)}
+.song-off .ly-view,.perm-on .ly-view{display:none}
+/* Sheet view: one block per section; a click on another one edits it */
+.sheet-sec{position:relative}
+.sheet-sec:not(.on){cursor:pointer}
+.sheet-sec:not(.on):hover::before,.sheet-sec.on::before{content:'';position:absolute;left:-14px;top:30px;bottom:6px;width:3px;border-radius:2px;background:#e2e2e2}
+.sheet-sec.on::before{background:#333} /* on the white paper in both themes */
+@media print{.sheet-sec::before{display:none}}
+.ly-viewbar{display:none}
+@media(max-width:640px){
+  .lay-e .ly-viewbar{display:flex;justify-content:center;padding:10px 12px 0;flex:none}
+  .lay-e .ly-viewbar .ly-view{margin:0;height:32px}
+  .song-off .ly-viewbar,.perm-on .ly-viewbar{display:none!important}
+}
+@media(max-width:640px){.sheet-sec::before{left:-8px}}
