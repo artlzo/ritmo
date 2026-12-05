@@ -19,6 +19,7 @@ function buildMixer(){
       mute.querySelector('use').setAttribute('href','app/icons.svg#'+(off?'speaker-slash':'speaker-high'));
       mute.title=(MUTE[ch]?'Unmute ':'Mute ')+nm;
       paintRange(rng);
+      if(ch==='met'&&typeof syncMetVol==='function') syncMetVol();
       if(typeof LAYOUT!=='undefined'&&LAYOUT) syncLayout();
     };
     rng.addEventListener('input',()=>{MIX[ch]=+rng.value;if(MIX[ch]>0)MUTE[ch]=false;applyMix();saveMix();sync()});
