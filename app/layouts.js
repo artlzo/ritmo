@@ -210,7 +210,8 @@ function gridExtras(){
 }
 const SONG_OFF_KEY='ritmo.songOff';
 function songOff(){return document.body.classList.contains('song-off')}
-function setSongOff(off){document.body.classList.toggle('song-off',off);try{localStorage.setItem(SONG_OFF_KEY,off?'1':'')}catch(e){}}
+function setSongOff(off){document.body.classList.toggle('song-off',off);try{localStorage.setItem(SONG_OFF_KEY,off?'1':'')}catch(e){}
+  if(LY.view==='sheet') renderNotation()} // the whole song on the sheet comes and goes with the sections
 
 // Panels shared by A, B and D
 function sideShell(){
@@ -342,12 +343,14 @@ function layoutE(){
   let off=false;try{off=localStorage.getItem('ritmo.sideOff')==='1'}catch(e){}
   if(off) document.body.classList.add('side-off');
   left.append(open);
+  viewSwitch(left); // Groove · Sheet
   const mxC=lq('#mixCtrl');mxC.classList.remove('m-hide');
   trayBtn(lq('#mixBtn'),'sliders-horizontal','Mixer',{caret:false});
   lq('.ly-playbar .ly-tempo').append(mk('span','ly-cap-sep'),mxC);
   // the song's sections: a row of cards under the grid, each one edited on itself
   songStrip(main);
   try{if(localStorage.getItem(SONG_OFF_KEY)==='1') document.body.classList.add('song-off')}catch(e){}
+  renderNotation(); // in the view picked (Groove's card or the whole Sheet), now that the sections are set up
   // the ⋯ menu's library is now the sidebar
   const l2=lq('#sec-library'),cap=l2.previousElementSibling,div=cap&&cap.previousElementSibling;
   [l2,cap,div].forEach(n=>n&&n.classList.add('ly-gone'));
@@ -471,11 +474,88 @@ function songStrip(parent){
   LY.song=strip;
   openSection(SONG.active,true);
   // every edit lands in the selected section
-  const _rn=renderNotation;renderNotation=function(){_rn();songCommitSoon()};
+  // Groove view: the sheet shows the picked section. Sheet view: every section, in order
+  const _rn=renderNotation;renderNotation=function(){
+    const sh=sheetView();sh?renderSheet():_rn();
+    // Groove: a small card that hugs the music, not a whole page (permutations are a page of their own)
+    document.body.classList.toggle('groove-card',!sh&&!permActive());
+    songCommitSoon()};
+  // (the title and author fields were wired to the original renderNotation: redraw the whole sheet too)
+  ['#titleIn','#authorIn'].forEach(q=>lq(q).addEventListener('input',()=>{if(sheetView()) renderSheet()}));
   // tempo and swing don't redraw the notation: save those too
   const _sb=setBpm;setBpm=function(v){_sb(v);songCommitSoon()};
   LY.swing.querySelector('#swingR').addEventListener('input',songCommitSoon); // (not lq: in D it isn't on the page yet)
 }
+/* ─── Groove / Sheet ─── what the sheet of paper shows: just the section you're
+   editing (Groove), or the whole song, every section in order under its name
+   (Sheet). Copy image takes what's shown. localStorage 'ritmo.view'. */
+const VIEW_KEY='ritmo.view';
+function sheetView(){return LY.view==='sheet'&&!!SONG&&!songOff()&&!permActive()}
+function viewSwitch(parent){
+  try{LY.view=localStorage.getItem(VIEW_KEY)==='sheet'?'sheet':'groove'}catch(e){LY.view='groove'}
+  const seg=mk('div','seg ly-view');seg.setAttribute('role','group');seg.setAttribute('aria-label','Show on the sheet');
+  [['groove','Groove','Just the section you’re editing'],['sheet','Sheet','Every section, in order']].forEach(([v,lbl,tip])=>{
+    const b=mk('button','seg-b',lbl);b.type='button';b.dataset.v=v;b.title=tip;
+    b.addEventListener('click',()=>setView(v));seg.appendChild(b)});
+  parent.appendChild(seg);LY.viewSeg=seg;refView();
+  // phones: the playbar is one slim row with no room left, so the switch sits over the sheet instead
+  const bar=mk('div','ly-viewbar'),nw=lq('#notWrap');nw.parentNode.insertBefore(bar,nw);
+  const mq=matchMedia('(max-width:640px)'),place=()=>(mq.matches?bar:parent).appendChild(seg);
+  place();mq.addEventListener('change',place);
+}
+function setView(v){LY.view=v;try{localStorage.setItem(VIEW_KEY,v)}catch(e){}refView();renderNotation()}
+function refView(){
+  if(!LY.viewSeg) return;
+  LY.viewSeg.querySelectorAll('.seg-b').forEach(b=>{const on=b.dataset.v===LY.view;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+}
+// One section's ABC, from its saved groove: S is swapped to it just for the engine call
+function sectionABC(g,width){
+  const keys=['tsNum','tsDen','div','measures','swing','bpm','pattern','showStick','showToms'],keep={};
+  keys.forEach(k=>keep[k]=S[k]);
+  try{
+    const [n,d]=g.ts.split('-').map(Number);
+    Object.assign(S,{tsNum:n,tsDen:d,div:g.div,measures:g.measures||1,swing:g.swing||0,bpm:g.bpm,showStick:!!g.stick,showToms:!!g.toms,pattern:{}});
+    INSTS.forEach(x=>{S.pattern[x.id]=(g.p[x.id]||[]).slice()});
+    return sheetABC(width);
+  }finally{Object.assign(S,keep)}
+}
+// The groove in S as ABC for the sheet: the whole width of the paper, two measures a line if they fit
+function sheetABC(width){
+  const mpl=spm()>=32?1:(40+2*480<=width?2:1);
+  return joinMeasureLines(grooveABC(GU.getGrooveDataFromUrlString(stateToGrooveUrl()),width),mpl);
+}
+function renderSheet(){
+  const area=document.getElementById('notArea');
+  try{
+    const w=Math.round(notationAvail());
+    area.innerHTML='';
+    SONG.sections.forEach((sec,i)=>{
+      const on=i===SONG.active;
+      let abc=on?sheetABC(w):sectionABC(sec.g,w);
+      // the title and author once, on top; then each section under its name
+      if(i>0) abc=abc.replace(/^T:.*$/m,'T:').replace(/^C:.*\n(%%musicspace.*\n)?/m,'');
+      else abc=titleSpace(abc);
+      // section names (Settings): each section under its name, or one long piece of music
+      if(secNames()){
+        if(i) abc=abc.replace(/^K:/m,'%%topspace 16px\nK:');
+        abc=abc.replace(/^K:.*$/m,k=>k+'\n%%text '+sec.nm.replace(/[\n\r]/g,' '));
+      }else if(i){
+        abc=abc.replace(/^K:/m,'%%topspace 0\nK:');
+        // one long piece: the time signature only where it changes
+        if(SONG.sections[i-1].g.ts===(on?S.tsNum+'-'+S.tsDen:sec.g.ts)) abc=abc.replace(/^M:.*$/m,'M:none');
+      }
+      let svg=GU.renderABCtoSVG(abc).svg;
+      // the playing note is only lit in the section on the grid (it's the one that plays)
+      if(!on) svg=svg.replace(/id="abcNoteNum_/g,'data-n="');
+      const box=mk('div','sheet-sec'+(on?' on':''),svg);box.title=on?'':'Edit '+sec.nm;
+      box.addEventListener('click',()=>{if(SONG.active!==i) openSection(i)});
+      area.appendChild(box);
+    });
+    alignNotation();
+  }catch(e){area.innerHTML='<div style="color:#b00;padding:8px;font-size:12px">notation error: '+(e&&e.message||e)+'</div>';}
+}
+const SEC_NAMES_KEY='ritmo.secNames';
+function secNames(){try{return localStorage.getItem(SEC_NAMES_KEY)!=='0'}catch(e){return true}}
 function songCommitSoon(){clearTimeout(LY.songT);LY.songT=setTimeout(songCommit,120)}
 function songCommit(){
   if(!SONG||LY.songLoading) return;
@@ -533,6 +613,7 @@ function renderSong(){
   add.addEventListener('click',()=>addSection(SONG.active,false));
   row.appendChild(add);
   const cur=row.querySelector('.ly-sc.on');if(cur) cur.scrollIntoView({block:'nearest',inline:'nearest'});
+  if(sheetView()) renderSheet(); // names, order and the picked section show on the sheet
 }
 function nextSecName(){const used=SONG.sections.map(s=>s.nm);return SEC_NAMES.find(n=>!used.includes(n))||'Section '+(SONG.sections.length+1)}
 function addSection(from,dup){
@@ -573,6 +654,13 @@ function buildSettings(){
   if(cap&&cap.classList.contains('pop-cap')) cap.remove();
   const div=theme.nextElementSibling;if(div&&div.classList.contains('pop-div')) div.remove();
   m.appendChild(fld('Appearance',theme));
+  // Sheet view: section names over each section, or the song as one long piece
+  const names=mk('div','seg');names.id='segSecNames';
+  [['1','Shown'],['0','Hidden']].forEach(([v,lbl])=>{const b=mk('button','seg-b',lbl);b.type='button';b.dataset.v=v;
+    b.addEventListener('click',()=>{try{localStorage.setItem(SEC_NAMES_KEY,v)}catch(e){}refNames();if(sheetView()) renderSheet()});names.appendChild(b)});
+  const refNames=()=>names.querySelectorAll('.seg-b').forEach(b=>{const on=(b.dataset.v==='1')===secNames();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  refNames();
+  const nf=fld('Section names on the sheet',names);nf.classList.add('ly-set-names');m.appendChild(nf);
   const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
   const foot=mk('div','ly-modal-f');foot.appendChild(done);m.appendChild(foot);
   ov.appendChild(m);document.body.appendChild(ov);LY.settings=ov;
