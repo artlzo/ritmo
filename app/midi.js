@@ -64,7 +64,7 @@ function midiMeta(track,bpm,num,den,name){
 // One groove, written `reps` times: the engine's per-measure loop from create_MIDIURLFromGrooveData
 function midiWriteGroove(track,g,reps,click,name){
   const gd=GU.getGrooveDataFromUrlString(grooveObjToUrl(g));
-  gd.metronomeFrequency=click?parseInt(metLastRate,10)||4:0;
+  gd.metronomeFrequency=click?midiClickRate():0;
   midiMeta(track,gd.tempo,gd.numBeats,gd.noteValue,name);
   const full=a=>GU.scaleNoteArrayToFullSize(a,gd.numberOfMeasures,gd.notesPerMeasure,gd.numBeats,gd.noteValue);
   const hh=full(gd.hh_array),sn=full(gd.snare_array),kk=full(gd.kick_array);
@@ -79,6 +79,8 @@ function midiWriteGroove(track,g,reps,click,name){
     GU.MIDI_from_HH_Snare_Kick_Arrays(track,sl(hh),sl(sn),sl(kk),toms,'general_MIDI',gd.metronomeFrequency,mn,gd.timeDivision,swing,gd.numBeats,gd.noteValue);
   }
 }
+// The engine's MIDI click knows 4, 8 and 16; the triplet rate (3) clicks on the beat
+function midiClickRate(){const r=parseInt(metLastRate,10);return [4,8,16].includes(r)?r:4}
 // A track whose notes go through the drum map
 function mappedTrack(){
   const t=new Midi.Track(),map=midiNoteMap(),on=t.addNoteOn,off=t.addNoteOff;

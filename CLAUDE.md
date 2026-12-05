@@ -40,8 +40,12 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   loaded into `Tone.Players`, triggered by Ritmo's sequencer (`SAMPLE_FILES`).
 - **Playhead**: reuses the engine's `highlightNoteInABCSVGByIndex()` +
   `#abcNoteNum_<uid>_<N>` rects; `onStep` highlights `#sounding-steps-so-far`.
-- **Export** (`app/export.js`): MIDI via `GU.create_MIDIURLFromGrooveData(gd,'general_MIDI')`;
-  copy-PNG rasterizes the engine SVG to the clipboard.
+- **Export** (`app/export.js`): copy-PNG rasterizes the engine SVG to the clipboard.
+- **MIDI** (`app/midi.js`): the Export MIDI dialog (Share › Export MIDI…): this section or the
+  whole song, repeats, click track, drum map (GM or custom, `localStorage` `ritmo.midi`). Notes
+  come from the engine's `GU.MIDI_from_HH_Snare_Kick_Arrays`, one measure at a time like
+  `create_MIDIURLFromGrooveData`; Ritmo adds tempo/time-sig/marker events per section and
+  remaps note numbers on a wrapped `Midi.Track`.
 - **Divisions**: `spm/spb` derive from `GU.calc_notes_per_measure` (triplets +
   time sigs accurate); toolbar Subdivision popover = note value × Straight/Triplets.
 - **Controls**: tempo/time-sig/subdivision/metronome live in **toolbar popovers**
