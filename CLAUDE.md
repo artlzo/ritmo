@@ -18,7 +18,7 @@ groove → copy the notation to clipboard → paste into Figma.
   `<svg class="ph"><use href="app/icons.svg#name"/></svg>` (sized by font-size).
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
   `state` → `notation` → `audio` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
-  `library` → `export` → `midi` → `onboarding` → `main` (`main` calls `init()`). Top-level code in a
+  `library` → `export` → `midi` → `onboarding` → `whatsnew` → `layouts` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
 - `engine/` — Groove Scribe's `groove_utils.js`, `abc2svg-1.js`, `jsmidgen.js`,
@@ -79,6 +79,11 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   swaps them. An inline `<head>` script sets `data-theme` before first paint;
   `wireTheme()` (controls.js) runs the ⋯ menu's System / Light / Dark. The
   `.sheet` stays `#fff` in both themes — never theme the notation.
+- **What's new** (`app/whatsnew.js`): a card over the app, once per release, for returning
+  visitors only (first visits get the onboarding). One release at a time (title, 2–3 bullets, one
+  picture, Back/Next/Got it); "All updates" shows the whole list, also from Settings › What's new.
+  `localStorage` `ritmo.seenNew` = newest release seen; `?whatsnew` shows it again. To add a release,
+  put it first in `NEWS` with `app/new-<img>.jpg` + `app/new-<img>-dark.jpg` (960×600).
 - **Practice** (`app/practice.js`, sidebar › Practice above Permutations): count-in
   (Off / 1 / 2 bars, counts in the Play button), Loop (bar range, ∞/2/4/8×; off = play
   once), Speed trainer (start → target BPM, step every N loops; tempo goes back on Stop).
