@@ -531,8 +531,15 @@ function renderSheet(){
       // the title and author once, on top; then each section under its name
       if(i>0) abc=abc.replace(/^T:.*$/m,'T:').replace(/^C:.*\n(%%musicspace.*\n)?/m,'');
       else abc=titleSpace(abc);
-      if(i) abc=abc.replace(/^K:/m,'%%topspace 16px\nK:');
-      abc=abc.replace(/^K:.*$/m,k=>k+'\n%%text '+sec.nm.replace(/[\n\r]/g,' '));
+      // section names (Settings): each section under its name, or one long piece of music
+      if(secNames()){
+        if(i) abc=abc.replace(/^K:/m,'%%topspace 16px\nK:');
+        abc=abc.replace(/^K:.*$/m,k=>k+'\n%%text '+sec.nm.replace(/[\n\r]/g,' '));
+      }else if(i){
+        abc=abc.replace(/^K:/m,'%%topspace 0\nK:');
+        // one long piece: the time signature only where it changes
+        if(SONG.sections[i-1].g.ts===(on?S.tsNum+'-'+S.tsDen:sec.g.ts)) abc=abc.replace(/^M:.*$/m,'M:none');
+      }
       let svg=GU.renderABCtoSVG(abc).svg;
       // the playing note is only lit in the section on the grid (it's the one that plays)
       if(!on) svg=svg.replace(/id="abcNoteNum_/g,'data-n="');
@@ -543,6 +550,8 @@ function renderSheet(){
     alignNotation();
   }catch(e){area.innerHTML='<div style="color:#b00;padding:8px;font-size:12px">notation error: '+(e&&e.message||e)+'</div>';}
 }
+const SEC_NAMES_KEY='ritmo.secNames';
+function secNames(){try{return localStorage.getItem(SEC_NAMES_KEY)!=='0'}catch(e){return true}}
 function songCommitSoon(){clearTimeout(LY.songT);LY.songT=setTimeout(songCommit,120)}
 function songCommit(){
   if(!SONG||LY.songLoading) return;
@@ -641,6 +650,13 @@ function buildSettings(){
   if(cap&&cap.classList.contains('pop-cap')) cap.remove();
   const div=theme.nextElementSibling;if(div&&div.classList.contains('pop-div')) div.remove();
   m.appendChild(fld('Appearance',theme));
+  // Sheet view: section names over each section, or the song as one long piece
+  const names=mk('div','seg');names.id='segSecNames';
+  [['1','Shown'],['0','Hidden']].forEach(([v,lbl])=>{const b=mk('button','seg-b',lbl);b.type='button';b.dataset.v=v;
+    b.addEventListener('click',()=>{try{localStorage.setItem(SEC_NAMES_KEY,v)}catch(e){}refNames();if(sheetView()) renderSheet()});names.appendChild(b)});
+  const refNames=()=>names.querySelectorAll('.seg-b').forEach(b=>{const on=(b.dataset.v==='1')===secNames();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  refNames();
+  const nf=fld('Section names on the sheet',names);nf.classList.add('ly-set-names');m.appendChild(nf);
   const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
   const foot=mk('div','ly-modal-f');foot.appendChild(done);m.appendChild(foot);
   ov.appendChild(m);document.body.appendChild(ov);LY.settings=ov;
