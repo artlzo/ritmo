@@ -108,7 +108,8 @@ let PM=null;
 function buildPlayModel(){
   if(!permActive()){
     const v={};INSTS.forEach(i=>v[i.id]=S.pattern[i.id]);
-    return {len:numSteps(),spb:spb(),sub:TONE_SUB[S.div]||'16n',v,grid:i=>i};
+    const [f,t]=loopBars(); // the bars that loop (Practice › Loop)
+    return {len:numSteps(),from:f*spm(),to:(t+1)*spm(),spb:spb(),sub:TONE_SUB[S.div]||'16n',v,grid:i=>i};
   }
   const sheet=permSheet(),N=sheet[0].hh.length,sc=N/spm(),moving=S.perm.voice;
   const v={};INSTS.forEach(i=>v[i.id]=[]);
@@ -121,7 +122,7 @@ function buildPlayModel(){
       for(let i=0;i<N;i++) v[inst.id].push(i%sc?0:(S.pattern[inst.id][i/sc]||0));
     }
   }));
-  return {len:N*sheet.length,spb:N/4,sub:N===48?'32t':'32n',v,grid:i=>{const l=i%N;return l%sc?null:l/sc}};
+  return {len:N*sheet.length,from:0,to:N*sheet.length,spb:N/4,sub:N===48?'32t':'32n',v,grid:i=>{const l=i%N;return l%sc?null:l/sc}};
 }
 function refreshPlayModel(){ if(PM) PM=buildPlayModel(); } // same length -> the running sequence picks it up
 
@@ -134,8 +135,9 @@ function recreateSeq(){
   if(!audioReady) return;
   const T=Tone.getTransport(),old=seq,oldPM=PM,last=isPlaying?seqLast:null;
   PM=buildPlayModel();
-  const steps=Array.from({length:PM.len},(_,i)=>i);
+  const steps=Array.from({length:PM.to-PM.from},(_,i)=>PM.from+i); // event index = step - PM.from
   seq=new Tone.Sequence((time,step)=>{
+    if(!practiceStep(step,time)) return; // count loops, step the tempo, stop after the last loop
     seqLast={time,step};
     INSTS.forEach(inst=>{if(inst.id==='sticking')return;if(!S.showToms&&(inst.id==='tom1'||inst.id==='tom2'))return;trig(inst.id,PM.v[inst.id][step],time)});
     trigMet(step,time);
@@ -148,10 +150,12 @@ function recreateSeq(){
   if(last&&oldPM){
     const oT=Tone.Time(oldPM.sub).toTicks(),nT=Tone.Time(PM.sub).toTicks();
     const pos=(last.step+1)*oT;                  // where in the loop the old one was headed
-    let idx=Math.ceil(pos/nT-1e-6);              // the first new step at or after that spot
-    const at=T.getTicksAtTime(last.time)+oT+(idx*nT-pos);
-    idx%=PM.len;                                 // past the end (measure removed) → from the top
-    seq.start(Math.round(at)+'i',idx);
+    let idx=Math.ceil(pos/nT-1e-6),at;              // the first new step at or after that spot
+    at=T.getTicksAtTime(last.time)+oT+(idx*nT-pos);
+    if(idx<PM.from||idx>=PM.to){idx=PM.from;at=T.getTicksAtTime(last.time)+oT;} // outside the loop (end, bar removed, range moved) → its top, on the next step
+    seq.start(Math.round(at)+'i',idx-PM.from);
+  } else if(RUN&&T.ticks<=RUN.ci){
+    seq.start(RUN.ci+'i'); // still counting in: the groove starts right after it
   } else {
     // nothing scheduled yet (just pressed Play): start over cleanly
     T.stop();seq.start(0);T.start('+0.05');
@@ -198,14 +202,16 @@ function followNotation(){
 async function togglePlay(){
   initAudio();await Tone.start();
   if(isPlaying){
-    Tone.getTransport().stop();seq.stop();isPlaying=false;currentStep=-1;followLine=null;seqLast=null;
+    Tone.getTransport().stop();seq.stop();practiceStop();isPlaying=false;currentStep=-1;followLine=null;seqLast=null;
     document.querySelectorAll('.cell.phead').forEach(c=>c.classList.remove('phead'));
     renderNotation();
     document.getElementById('notWrap').scrollTop=0;
   } else {
     document.getElementById('notWrap').scrollTop=0;
     if(!seq) recreateSeq();
-    seqLast=null;seq.start(0);Tone.getTransport().start('+0.05');isPlaying=true;
+    seqLast=null;
+    const ci=practiceStart(); // count-in clicks + the trainer's start tempo; the groove starts after them
+    seq.start(ci+'i');Tone.getTransport().start('+0.05');isPlaying=true;
   }
   renderPlayBtn();
 }

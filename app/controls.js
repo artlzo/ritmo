@@ -139,6 +139,7 @@ function syncControls(){
   set('permSnareRow',el=>el.style.display=S.perm.voice==='snare'?'':'none');
   buildPermGroups();
   applySwing();
+  syncPractice(); // Practice: count-in, loop, speed trainer (app/practice.js)
 }
 
 // Turning permutations on works from measure 1 only (like the legacy app):

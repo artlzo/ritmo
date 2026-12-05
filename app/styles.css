@@ -805,3 +805,38 @@ body.song-off .ly-song{display:none}
 .lay-e .ly-sc .ly-sc-more:hover,.lay-e .ly-sc .ly-sc-more:focus-visible{background:var(--hov-soft);color:var(--pri)}
 .lay-e .ly-sc-top{padding-right:var(--ico-slot)}
 .ly-sc.on .ly-sc-nm:not([contenteditable="true"]){cursor:text}
+
+/* ─── Practice: count-in, loop, speed trainer (app/practice.js) ─── */
+.pr{display:flex;flex-direction:column;gap:20px}
+.pr-blk{display:flex;flex-direction:column}
+.pr .seg{margin-bottom:0}
+.pr-body{display:flex;flex-direction:column;gap:var(--sp-2);transition:opacity .15s}
+.pr-body.off{opacity:.38;pointer-events:none}
+.pr-row{display:flex;align-items:center;gap:var(--sp-2)}
+.pr-row[hidden]{display:none}
+.pr-row>.pr-lbl{width:52px;flex-shrink:0}
+.pr-row .seg,.pr-row .sel{flex:1;min-width:0}
+.pr-lbl{font-size:var(--fs-xs);line-height:var(--lh-xs);font-weight:var(--fw-medium);color:var(--mut)}
+.pr-to{font-size:var(--fs-xs);color:var(--mut)}
+.pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3) var(--sp-2)}
+.pr-f{display:flex;flex-direction:column;gap:6px;position:relative}
+.pr-in{width:100%;height:var(--ctl-h);padding:0 44px 0 var(--sp-3);border:1px solid var(--brd);border-radius:var(--rs);background:var(--surf);box-shadow:var(--sh-xs);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-medium);font-variant-numeric:tabular-nums;color:var(--pri);outline:none;-moz-appearance:textfield;transition:border-color .12s}
+.pr-in::-webkit-inner-spin-button,.pr-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.pr-in:hover{border-color:var(--brd-h)}
+.pr-in:focus{border-color:var(--brd-h);box-shadow:0 0 0 3px var(--hov-soft)}
+.pr-u{position:absolute;right:var(--sp-3);bottom:0;height:var(--ctl-h);display:flex;align-items:center;font-size:var(--fs-xs);color:var(--mut);pointer-events:none}
+/* bars outside the loop fade in the grid */
+.cell.out-loop{opacity:.35}
+/* the count-in counts in the Play button */
+.tb-play .pr-count{display:none;font-size:var(--fs-base);font-weight:var(--fw-semi);font-variant-numeric:tabular-nums;line-height:1}
+.tb-play.counting .pr-count{display:block}
+.tb-play.counting>svg{display:none}
+/* "Loop 2 of 4", beside the transport while practising (out of the flow: the transport stays centered) */
+.ly-transport{position:relative}
+.pr-stat{position:absolute;left:calc(100% + var(--sp-2));top:50%;transform:translateY(-50%);white-space:nowrap;font-size:var(--fs-xs);font-weight:var(--fw-medium);font-variant-numeric:tabular-nums;color:var(--mut);padding:0 var(--sp-2);height:24px;display:flex;align-items:center;border-radius:var(--rs);background:var(--tray)}
+.pr-stat[hidden]{display:none}
+@media (max-width:900px){.pr-stat{display:none}}
+@media (max-width:900px){.pr-in{font-size:16px}} /* iPhone zooms into smaller fields */
+.lay .pnl.pr{display:flex}
+/* hairlines between Count-in · Loop · Speed trainer · Permutations */
+.pr-blk+.pr-blk,.ly-sec-body>.pr+.pnl{border-top:1px solid var(--brd-lt);padding-top:20px}
