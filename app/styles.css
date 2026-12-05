@@ -394,6 +394,8 @@ body.grid-hidden .grid-outer{height:0;overflow:hidden}
   .main,.desk{display:block;height:auto;overflow:visible;padding:0;background:none}
   .sheet{box-shadow:none;padding:20px;width:auto;min-width:0}
   .sheet svg{width:100%!important}
+  /* printing while it plays: no playing-note highlight on the page */
+  #notArea .abcr.highlighted{fill:transparent!important}
 }
 
 /* ─── ONBOARDING ─── first-run welcome + coach marks (app/onboarding.js):
