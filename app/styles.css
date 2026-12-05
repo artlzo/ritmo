@@ -878,34 +878,31 @@ body.song-off .ly-song{display:none}
 .lay .pnl.pr{display:flex}
 /* hairlines between Count-in · Loop · Speed trainer · Permutations */
 .pr-blk+.pr-blk,.ly-sec-body>.pr+.pnl{border-top:1px solid var(--brd-lt);padding-top:20px}
-/* Play ▾ (Studio): Play, then a chip that opens Playback — count-in and loop.
+/* Playback ▾ (Studio): first in the tray after Play — opens count-in and loop.
    The loop icon is lit while Play loops, muted when it plays once (like the metronome's) */
-.ly-play-split{display:flex;align-items:center;gap:2px}
-.lay .ly-play-car{height:var(--ctl-h);padding:0 6px 0 8px;gap:2px;background:var(--tray);color:var(--ico-c)}
+.ly-play-ctl{position:relative;display:flex}
+.lay .ly-play-car{padding:0 4px 0 6px;gap:2px;color:var(--ico-c)}
 .lay .ly-play-car .ly-car{margin:0}
 .lay .ly-play-car.looping>.ph:first-child{color:var(--pri)}
-.lay .ly-play-car:hover,.lay .ly-play-car.on{background:var(--seg-on);box-shadow:var(--seg-on-sh)}
-.ly-playbar .ly-play-split .pop{left:0;right:auto;transform:none}
+.ly-playbar .ly-play-ctl .pop{left:-3px;right:auto;transform:none}
 .pop-play{width:312px;min-width:0}
-.pop-play-h{display:block;margin-bottom:var(--sp-3)}
 .pop-play .pr{gap:var(--sp-4)}
 .pop-play .pr-blk+.pr-blk{padding-top:var(--sp-4)}
 .pop-play .pr-blk>.ly-blk-h,.pop-play .pr-blk .pop-cap{font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--pri);line-height:var(--lh-sm)}
 .pop-play .pr-blk>.ly-blk-h{display:block;margin-bottom:var(--sp-2)}
 .pop-play .pr-blk .pop-row-between{margin-bottom:var(--sp-1)}
 .pop-play .pr-blk .pop-note{margin-bottom:var(--sp-3)}
-.pop-play .pop-play-h{font-weight:var(--fw-semi)}
+.pop-play>.pop-cap{font-weight:var(--fw-semi)}
 @media(max-width:640px){ /* phones: a card under the bar, like the other playbar menus */
-  .lay-e .ly-playbar .ly-play-split .pop{position:fixed;top:68px;left:12px;right:12px;width:auto}
-  .lay .ly-play-car{padding:0 4px 0 6px}
+  .lay-e .ly-playbar .ly-play-ctl .pop{position:fixed;top:68px;left:12px;right:12px;width:auto}
 }
 @media(max-width:400px){ /* small phones: the loop icon alone, so the slim row still fits */
-  .lay .ly-play-car{width:28px;padding:0;justify-content:center}
+  .lay .ly-play-car{width:var(--ico-slot);padding:0;justify-content:center}
   .lay .ly-play-car .ly-car{display:none}
+  .lay-e .ly-playbar .ly-tempo .ly-cap-sep{margin:0 1px}
 }
-@media(max-width:340px){ /* iPhone SE 1st gen and other 320px screens: slimmer buttons */
+@media(max-width:340px){ /* 320px screens: slimmer buttons */
   .lay-e .ly-playbar{padding:0 4px;column-gap:2px}
   .lay-e .ly-playbar .ly-transport{gap:2px}
-  .lay .ly-play-car{width:24px}
-  .lay-e .ly-playbar .ly-ib.ly-icon,.lay-e #exportBtn,.lay-e .ly-playbar .ly-primary,.lay .ly-transport .tb-play{width:32px;min-width:32px}
+  .lay-e .ly-playbar .ly-ib.ly-icon,.lay-e #exportBtn,.lay-e .ly-playbar .ly-primary,.lay .ly-transport .tb-play,.lay .ly-play-car{width:32px;min-width:32px}
 }

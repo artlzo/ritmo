@@ -81,7 +81,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   `.sheet` stays `#fff` in both themes — never theme the notation.
 - **Playback + Practice** (`app/practice.js`): Playback = count-in
   (Off / 1 / 2 bars, counts in the Play button) and Loop (bar range, ∞/2/4/8×; off = play
-  once), in Studio a popover on the chip beside Play (`playSplit()` in `app/layouts.js`; its
+  once), in Studio a popover on the loop ▾ button first in the playbar tray (`playSplit()` in `app/layouts.js`; its
   loop icon is lit while Play loops). Sidebar › Practice keeps the Speed trainer (start → target BPM, step every N loops; tempo goes back on Stop).
   Saved in `localStorage` `ritmo.practice`, not in the groove. `PM.from/to` = the looped steps.
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new
