@@ -346,7 +346,7 @@ function layoutE(){
   // the song's sections: a row of cards under the grid, each one edited on itself
   songStrip(main);
   try{if(localStorage.getItem(SONG_OFF_KEY)==='1') document.body.classList.add('song-off')}catch(e){}
-  if(LY.view==='sheet') renderNotation(); // (the sections may have just been hidden)
+  renderNotation(); // in the view picked (Groove's card or the whole Sheet), now that the sections are set up
   // the ⋯ menu's library is now the sidebar
   const l2=lq('#sec-library'),cap=l2.previousElementSibling,div=cap&&cap.previousElementSibling;
   [l2,cap,div].forEach(n=>n&&n.classList.add('ly-gone'));
@@ -471,7 +471,11 @@ function songStrip(parent){
   openSection(SONG.active,true);
   // every edit lands in the selected section
   // Groove view: the sheet shows the picked section. Sheet view: every section, in order
-  const _rn=renderNotation;renderNotation=function(){sheetView()?renderSheet():_rn();songCommitSoon()};
+  const _rn=renderNotation;renderNotation=function(){
+    const sh=sheetView();sh?renderSheet():_rn();
+    // Groove: a small card that hugs the music, not a whole page (permutations are a page of their own)
+    document.body.classList.toggle('groove-card',!sh&&!permActive());
+    songCommitSoon()};
   // (the title and author fields were wired to the original renderNotation: redraw the whole sheet too)
   ['#titleIn','#authorIn'].forEach(q=>lq(q).addEventListener('input',()=>{if(sheetView()) renderSheet()}));
   // tempo and swing don't redraw the notation: save those too

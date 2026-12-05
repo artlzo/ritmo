@@ -815,3 +815,7 @@ body.song-off .ly-song{display:none}
   .song-off .ly-viewbar,.perm-on .ly-viewbar{display:none!important}
 }
 @media(max-width:640px){.sheet-sec::before{left:-8px}}
+/* Groove view: the paper is a card around the groove, centered on the desk (Sheet view keeps the full page) */
+.groove-card .desk{padding-bottom:48px}
+.groove-card .sheet{flex:none;width:auto;max-width:100%;margin:auto 0;padding:32px 40px 36px;border-radius:var(--r)}
+@media(max-width:900px){.groove-card .desk{padding-bottom:12px}.groove-card .sheet{width:100%;padding:20px 12px 24px}}
