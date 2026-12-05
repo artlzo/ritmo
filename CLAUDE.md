@@ -79,6 +79,9 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   swaps them. An inline `<head>` script sets `data-theme` before first paint;
   `wireTheme()` (controls.js) runs the ⋯ menu's System / Light / Dark. The
   `.sheet` stays `#fff` in both themes — never theme the notation.
+  On top: Settings › Theme (Neutral / Warm / Slate / Contrast, `data-palette`, `ritmo.palette`)
+  and Accent (Mono / Blue / Green / Orange / Violet / Pink, `data-accent`, `ritmo.accent`), both
+  set by the same `<head>` script; the defaults are no attribute. CSS at the end of styles.css.
 - **What's new** (`app/whatsnew.js`): a card over the app, once per release, for returning
   visitors only (first visits get the onboarding). One release at a time (title, 2–3 bullets, one
   picture, Back/Next/Got it); "All updates" shows the whole list, also from Settings › What's new.

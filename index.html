@@ -8,7 +8,8 @@
 <!-- theme before first paint (no flash): saved choice, else the system's -->
 <script>(function(){var t;try{t=localStorage.getItem('ritmo.theme')}catch(e){}
 if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-document.documentElement.dataset.theme=t})()</script>
+document.documentElement.dataset.theme=t;var p,a;try{p=localStorage.getItem('ritmo.palette');a=localStorage.getItem('ritmo.accent')}catch(e){}
+if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.dataset.accent=a})()</script>
 </head>
 <body>
 
