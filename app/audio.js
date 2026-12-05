@@ -2,7 +2,7 @@
 
 /* ═══ AUDIO ═══ */
 let audioReady=false,isPlaying=false,currentStep=-1;
-let players=null,seq;
+let players=null,seq,metSyn=null,metOut=null;
 
 // Real GrooveScribe drum samples (per articulation) played through Ritmo's sequencer
 const SAMPLE_BASE='samples/';
@@ -13,7 +13,7 @@ const SAMPLE_FILES={
   sn_x:'Snare Cross Stick.ogg', sn_z:'Buzz.ogg',
   kk_o:'Kick.ogg', kk_f:'Hi Hat Foot.ogg',
   t1_o:'Rack Tom.ogg', t2_o:'Floor Tom.ogg',
-  met_hi:'metronome1Count.ogg', met_lo:'metronomeClick.ogg'
+  met_hi:'metronome1Count.ogg', met_lo:'metronomeClick.ogg', met_sub:'metronomeClick.ogg'
 };
 
 function initAudio(){
@@ -22,6 +22,7 @@ function initAudio(){
   const urls={};
   Object.keys(SAMPLE_FILES).forEach(k=>{urls[k]=SAMPLE_BASE+encodeURIComponent(SAMPLE_FILES[k])});
   players=new Tone.Players(urls).connect(master);
+  metOut=master;
   applyMix();
   audioReady=true;
   Tone.getTransport().bpm.value=S.bpm;
@@ -34,7 +35,10 @@ const MIX={hh:80,sn:80,kk:80,tom:80,met:80},MUTE={};
 try{const m=JSON.parse(localStorage.getItem('ritmo.mix')||'null');if(m){Object.assign(MIX,m.v);Object.assign(MUTE,m.m)}}catch(e){}
 function mixChOf(key){ return /^t[12]_/.test(key)?'tom':key.split('_')[0]; }
 function mixDb(ch){ const v=MUTE[ch]?0:MIX[ch]; return v>0?(v-80)*0.4:-Infinity; }
-function applyMix(){ if(players) Object.keys(SAMPLE_FILES).forEach(k=>{players.player(k).volume.value=mixDb(mixChOf(k))}); }
+function applyMix(){
+  if(players) Object.keys(SAMPLE_FILES).forEach(k=>{players.player(k).volume.value=mixDb(mixChOf(k))+(k==='met_sub'?-9:0)}); // in-between clicks sit under the beats
+  if(metSyn&&metSyn.beep){ const d=mixDb('met'); metSyn.beep.volume.value=d-8; metSyn.wood.volume.value=d-2; }
+}
 function saveMix(){ try{localStorage.setItem('ritmo.mix',JSON.stringify({v:MIX,m:MUTE}))}catch(e){} }
 
 function play(key,time){ if(players&&players.loaded&&players.has(key)) players.player(key).start(time); }
@@ -48,13 +52,52 @@ function trig(inst,type,time){
   else if(inst==='tom2') play('t2_o',time);
 }
 
+/* ═══ METRONOME ═══ S.met = clicks per beat ('4' = beats, '8', '3' = triplets, '16'),
+   or 'off'. Sound and beat-1 accent are a preference, not part of the groove:
+   localStorage 'ritmo.met'. Its volume is the mixer's Click channel (MIX.met). */
+const MET={sound:'click',accent:true};
+try{Object.assign(MET,JSON.parse(localStorage.getItem('ritmo.met')||'{}'))}catch(e){}
+function saveMet(){ try{localStorage.setItem('ritmo.met',JSON.stringify(MET))}catch(e){} }
+const MET_PER_BEAT={'4':1,'8':2,'3':3,'16':4};
+const MET_PITCH={beep:{acc:1760,beat:880,sub:880},wood:{acc:1046,beat:784,sub:784}};
+// lvl: 'acc' (beat 1 of the bar), 'beat', 'sub' (between beats)
+// The synth sounds (Beep, Wood) are only built when first used, and a failure
+// there falls back to the Click samples: the drums must never go quiet because of them.
+function ensureMetSyn(){
+  if(metSyn!==null||!metOut) return;
+  try{
+    metSyn={
+      beep:new Tone.Synth({oscillator:{type:'sine'},envelope:{attack:0.001,decay:0.07,sustain:0,release:0.02}}).connect(metOut),
+      wood:new Tone.MembraneSynth({pitchDecay:0.006,octaves:1.5,envelope:{attack:0.001,decay:0.045,sustain:0,release:0.02}}).connect(metOut)
+    };
+    applyMix();
+  }catch(e){ metSyn=false; }
+}
+function metClick(lvl,time){
+  if(MET.sound!=='click') ensureMetSyn();
+  if(MET.sound==='click'||!metSyn) return play(lvl==='acc'?'met_hi':lvl==='beat'?'met_lo':'met_sub',time);
+  try{ metSyn[MET.sound].triggerAttackRelease(MET_PITCH[MET.sound][lvl],0.03,time,lvl==='sub'?0.4:1); }
+  catch(e){ play(lvl==='acc'?'met_hi':lvl==='beat'?'met_lo':'met_sub',time); }
+}
+// Called on every sequencer step. The clicks don't have to land on grid steps
+// (16ths over an 8th grid, triplets over 16ths): each step plays the clicks
+// that fall inside it, offset from the step's start.
 function trigMet(step,time){
-  if(S.met==='off') return;
-  const s2=PM.spb,isBeat=step%s2===0,is8=step%(s2/2||1)===0;
-  const click=accent=>play(accent?'met_hi':'met_lo',time);
-  if(S.met==='4'&&isBeat) click(true);
-  else if(S.met==='8'&&is8) click(isBeat);
-  else if(S.met==='16') click(isBeat);
+  const n=MET_PER_BEAT[S.met];if(!n) return;
+  const b=PM.spb,inBeat=step%b,stepSec=Tone.Time(PM.sub).toSeconds();
+  const first=step%(b*S.tsNum)<1; // this step holds beat 1 of the bar
+  for(let k=0;k<n;k++){
+    const p=k*b/n;
+    if(p<inBeat-1e-6||p>=inBeat+1-1e-6) continue;
+    metClick(k?'sub':(first&&MET.accent?'acc':'beat'),time+(p-inBeat)*stepSec);
+  }
+}
+// A single click to hear a sound you just picked (when stopped)
+async function previewMet(){
+  if(isPlaying) return;
+  initAudio();await Tone.start();
+  if(MET.sound==='click'&&!(players&&players.loaded)) return;
+  metClick(MET.accent?'acc':'beat',Tone.now()+0.02);
 }
 
 // What the sequencer plays. Normally the grid itself (S.pattern, live — cell

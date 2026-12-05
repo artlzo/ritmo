@@ -19,6 +19,9 @@ function wireControls(){
   // metronome popover
   document.getElementById('metTog').addEventListener('change',function(){S.met=this.checked?metLastRate:'off';syncControls()});
   document.querySelectorAll('#segMetRate .seg-b').forEach(b=>b.addEventListener('click',()=>{metLastRate=b.dataset.rate;S.met=b.dataset.rate;syncControls()}));
+  document.querySelectorAll('#segMetSound .seg-b').forEach(b=>b.addEventListener('click',()=>{MET.sound=b.dataset.snd;saveMet();syncControls();previewMet()}));
+  document.getElementById('metAcc').addEventListener('change',function(){MET.accent=this.checked;saveMet()});
+  document.getElementById('metVol').addEventListener('input',function(){MIX.met=+this.value;if(MIX.met>0)MUTE.met=false;applyMix();saveMix();buildMixer()});
   wirePopovers();
   // Stickings toolbar popover: toggle + presets (incl. reverse)
   document.getElementById('stickTog').addEventListener('change',function(){S.showStick=this.checked;syncAll()});
@@ -73,6 +76,12 @@ function setBpm(v){
 
 /* ═══ TOOLBAR POPOVER CONTROLS ═══ */
 let metLastRate='4';
+// the metronome's volume slider mirrors the mixer's Click channel
+function syncMetVol(){
+  const r=document.getElementById('metVol'),v=document.getElementById('metVolV');
+  if(r){r.value=MUTE.met?0:MIX.met;paintRange(r)}
+  if(v) v.textContent=MUTE.met?'Off':MIX.met;
+}
 function divFor(val,feel){ return feel==='triplet' ? ({8:12,16:24,32:48})[val] : val; }
 function valFeelFor(div){ return ({8:[8,'straight'],16:[16,'straight'],32:[32,'straight'],12:[8,'triplet'],24:[16,'triplet'],48:[32,'triplet']})[div] || [16,'straight']; }
 function applyDivision(div){ if(!div||div===S.div) return; changeGrid(()=>{S.div=div}); }
@@ -96,6 +105,9 @@ function syncControls(){
   set('metTog',el=>el.checked=on);
   set('metBtn',el=>el.classList.toggle('lit',on));
   document.querySelectorAll('#segMetRate .seg-b').forEach(b=>b.classList.toggle('on',on&&b.dataset.rate===S.met));
+  document.querySelectorAll('#segMetSound .seg-b').forEach(b=>b.classList.toggle('on',b.dataset.snd===MET.sound));
+  set('metAcc',el=>el.checked=MET.accent);
+  syncMetVol();
   const trip=isTriplet();
   set('swingV',el=>el.textContent=trip?'N/A':S.swing+'%');
   set('swingR',el=>{el.value=S.swing;el.disabled=trip;});

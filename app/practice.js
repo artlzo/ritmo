@@ -37,7 +37,7 @@ function practiceStart(){
   const beat=T.PPQ*4/S.tsDen,n=PR.countIn*S.tsNum;
   for(let i=0;i<n;i++){
     const c=i%S.tsNum+1;
-    RUN.ids.push(T.schedule(t=>{play(c===1?'met_hi':'met_lo',t);Tone.Draw.schedule(()=>showCount(c),t)},Math.round(i*beat)+'i'));
+    RUN.ids.push(T.schedule(t=>{metClick(c===1?'acc':'beat',t);Tone.Draw.schedule(()=>showCount(c),t)},Math.round(i*beat)+'i'));
   }
   RUN.ci=Math.round(n*beat);
   if(n) RUN.ids.push(T.schedule(t=>Tone.Draw.schedule(()=>showCount(null),t),RUN.ci+'i'));
