@@ -654,6 +654,15 @@ function buildSettings(){
   if(cap&&cap.classList.contains('pop-cap')) cap.remove();
   const div=theme.nextElementSibling;if(div&&div.classList.contains('pop-div')) div.remove();
   m.appendChild(fld('Appearance',theme));
+  // Theme: four small previews; Accent: round swatches (controls.js: PALETTES, ACCENTS)
+  const cards=mk('div','th-cards');
+  PALETTES.forEach(([v,lbl])=>{const b=mk('button','th-card','<span class="th-prev"><i></i></span>'+lbl);b.type='button';b.dataset.pref='palette';b.dataset.v=v;
+    b.addEventListener('click',()=>setThemePref('palette',v,'neutral'));cards.appendChild(b)});
+  m.appendChild(fld('Theme',cards));
+  const accs=mk('div','th-accs');
+  ACCENTS.forEach(([v,lbl])=>{const b=mk('button','th-acc');b.type='button';b.title=lbl;b.setAttribute('aria-label',lbl+' accent');b.dataset.pref='accent';b.dataset.v=v;
+    b.addEventListener('click',()=>setThemePref('accent',v,'mono'));accs.appendChild(b)});
+  m.appendChild(fld('Accent',accs));
   // Sheet view: section names over each section, or the song as one long piece
   const names=mk('div','seg');names.id='segSecNames';
   [['1','Shown'],['0','Hidden']].forEach(([v,lbl])=>{const b=mk('button','seg-b',lbl);b.type='button';b.dataset.v=v;
@@ -664,6 +673,8 @@ function buildSettings(){
   const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
   const foot=mk('div','ly-modal-f');foot.appendChild(done);m.appendChild(foot);
   ov.appendChild(m);document.body.appendChild(ov);LY.settings=ov;
+  // mark the saved theme and accent (now that the buttons are on the page)
+  setThemePref('palette',themePref('palette','neutral'),'neutral');setThemePref('accent',themePref('accent','mono'),'mono');
   const close=()=>{ov.hidden=true;if(LY.gear&&LY.gear.offsetParent) LY.gear.focus()};
   done.addEventListener('click',close);
   ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});

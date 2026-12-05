@@ -247,6 +247,17 @@ function applyTheme(){
   document.documentElement.dataset.theme=c==='system'?(THEME_MQ.matches?'dark':'light'):c;
   document.querySelectorAll('#segTheme .seg-b').forEach(b=>b.classList.toggle('on',b.dataset.theme===c));
 }
+// Theme (palette) and accent, on top of System / Light / Dark: see "Themes" at
+// the end of styles.css. Saved as 'ritmo.palette' / 'ritmo.accent'; the default
+// (Neutral, Mono) is no attribute at all, so it's exactly the look from before.
+const PALETTES=[['neutral','Neutral'],['warm','Warm'],['slate','Slate'],['contrast','Contrast']];
+const ACCENTS=[['mono','Mono'],['blue','Blue'],['green','Green'],['orange','Orange'],['violet','Violet'],['pink','Pink']];
+function themePref(key,def){let v=null;try{v=localStorage.getItem('ritmo.'+key)}catch(e){}return v||def}
+function setThemePref(key,v,def){
+  try{v===def?localStorage.removeItem('ritmo.'+key):localStorage.setItem('ritmo.'+key,v)}catch(e){}
+  const d=document.documentElement.dataset;if(v===def) delete d[key];else d[key]=v;
+  document.querySelectorAll('[data-pref="'+key+'"]').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+}
 function wireTheme(){
   document.querySelectorAll('#segTheme .seg-b').forEach(b=>b.addEventListener('click',()=>{
     try{b.dataset.theme==='system'?localStorage.removeItem('ritmo.theme'):localStorage.setItem('ritmo.theme',b.dataset.theme)}catch(e){}
