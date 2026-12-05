@@ -1,4 +1,4 @@
-// Ritmo — Export: copy link, print, download SVG, MIDI, copy as PNG.
+// Ritmo — Export: copy link, print, download SVG, copy as PNG.
 
 function copyLink(){
   const enc=k=>S.pattern[k].map(v=>v||'-').join('');
@@ -35,15 +35,7 @@ function downloadSVG(){
   a.click();URL.revokeObjectURL(a.href);
 }
 
-// Standard MIDI file via the GrooveScribe engine (general MIDI drum map)
-function exportMIDI(){
-  try{
-    const url=permActive()?permutationMIDI():GU.create_MIDIURLFromGrooveData(GU.getGrooveDataFromUrlString(stateToGrooveUrl()),'general_MIDI');
-    const a=document.createElement('a');a.href=url;
-    a.download=(document.getElementById('titleIn').value||'groove')+'.mid';
-    a.click();
-  }catch(e){ console.error('MIDI export failed:',e); }
-}
+// MIDI export lives in app/midi.js (the Export MIDI dialog)
 
 function copyPNG(){
   const combo=combinedNotationSVG();if(!combo)return;

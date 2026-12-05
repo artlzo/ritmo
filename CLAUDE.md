@@ -18,7 +18,7 @@ groove → copy the notation to clipboard → paste into Figma.
   `<svg class="ph"><use href="app/icons.svg#name"/></svg>` (sized by font-size).
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
   `state` → `notation` → `audio` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
-  `library` → `export` → `onboarding` → `main` (`main` calls `init()`). Top-level code in a
+  `library` → `export` → `midi` → `onboarding` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
 - `engine/` — Groove Scribe's `groove_utils.js`, `abc2svg-1.js`, `jsmidgen.js`,
@@ -40,8 +40,12 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   loaded into `Tone.Players`, triggered by Ritmo's sequencer (`SAMPLE_FILES`).
 - **Playhead**: reuses the engine's `highlightNoteInABCSVGByIndex()` +
   `#abcNoteNum_<uid>_<N>` rects; `onStep` highlights `#sounding-steps-so-far`.
-- **Export** (`app/export.js`): MIDI via `GU.create_MIDIURLFromGrooveData(gd,'general_MIDI')`;
-  copy-PNG rasterizes the engine SVG to the clipboard.
+- **Export** (`app/export.js`): copy-PNG rasterizes the engine SVG to the clipboard.
+- **MIDI** (`app/midi.js`): the Export MIDI dialog (Share › Export MIDI…): this section or the
+  whole song, repeats, click track, drum map (GM or custom, `localStorage` `ritmo.midi`). Notes
+  come from the engine's `GU.MIDI_from_HH_Snare_Kick_Arrays`, one measure at a time like
+  `create_MIDIURLFromGrooveData`; Ritmo adds tempo/time-sig/marker events per section and
+  remaps note numbers on a wrapped `Midi.Track`.
 - **Divisions**: `spm/spb` derive from `GU.calc_notes_per_measure` (triplets +
   time sigs accurate); toolbar Subdivision popover = note value × Straight/Triplets.
 - **Controls**: tempo/time-sig/subdivision/metronome live in **toolbar popovers**
