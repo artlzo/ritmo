@@ -786,6 +786,23 @@ body.song-off .ly-song{display:none}
 
 /* ─── SETTINGS ─── one small modal (app/layouts.js buildSettings) */
 .ly-settings{width:360px}
+/* Export MIDI dialog (app/midi.js) */
+.midi-dlg{width:480px;max-height:calc(100dvh - 14vh - 16px);overflow:auto}
+.midi-dlg .ly-modal-f{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:var(--sp-3) 20px 20px;background:var(--surf)}
+.midi-dlg .seg{margin:0}
+.midi-dlg .ly-fld[hidden],.midi-map-w[hidden]{display:none}
+.midi-dlg .ly-modal-f{gap:var(--sp-2)}
+.midi-cancel{height:var(--ctl-h);padding:0 var(--sp-3);border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--pri);font-family:inherit;font-weight:var(--fw-medium);font-size:var(--fs-sm);cursor:pointer;box-shadow:var(--sh-xs)}
+.midi-cancel:hover{background:var(--hov-soft)}
+.midi-map-w{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:calc(-1 * var(--sp-2))}
+.midi-map{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-1) var(--sp-4)}
+.midi-row{display:grid;grid-template-columns:1fr 52px 30px;align-items:center;gap:var(--sp-2);height:var(--row-h);font-size:var(--fs-sm);color:var(--sec)}
+.midi-v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.midi-dlg .midi-n{margin:0;height:28px;padding:0 var(--sp-2);text-align:right;font-variant-numeric:tabular-nums}
+.midi-nm{font-size:var(--fs-xs);color:var(--mut);font-variant-numeric:tabular-nums}
+.midi-reset{align-self:flex-start;border:0;background:none;padding:0;font-family:inherit;font-size:var(--fs-xs);color:var(--mut);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.midi-reset:hover{color:var(--pri)}
+@media(max-width:640px){.midi-map{grid-template-columns:1fr}.midi-dlg .midi-n{height:32px}}
 .ly-settings .seg{margin:0}
 @media(max-width:600px){.ly-set-ov,.lay-e .ly-set-ov{align-items:center;padding:16px 12px}}
 

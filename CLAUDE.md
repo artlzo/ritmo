@@ -18,7 +18,7 @@ groove → copy the notation to clipboard → paste into Figma.
   `<svg class="ph"><use href="app/icons.svg#name"/></svg>` (sized by font-size).
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
   `state` → `notation` → `audio` → `permutations` → `grid` → `controls` →
-  `library` → `export` → `onboarding` → `main` (`main` calls `init()`). Top-level code in a
+  `library` → `export` → `midi` → `onboarding` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
 - `engine/` — Groove Scribe's `groove_utils.js`, `abc2svg-1.js`, `jsmidgen.js`,

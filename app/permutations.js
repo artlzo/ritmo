@@ -107,13 +107,12 @@ function permutationABC(){
   });
   return abc;
 }
-// MIDI for the whole sheet (legacy createMidiUrlFromClickableUI, permutation branch)
-function permutationMIDI(){
+// MIDI for the whole sheet (legacy createMidiUrlFromClickableUI, permutation branch),
+// written into `track` (the Export MIDI dialog's, see app/midi.js); click = with the metronome
+function permutationMIDI(track,click){
   const sheet=permSheet(),gd=sheet[0].gd,N=sheet[0].hh.length;
-  const midiFile=new Midi.File(),track=new Midi.Track();midiFile.addTrack(track);
-  track.setTempo(S.bpm);track.setInstrument(0,0x13);
-  sheet.forEach(s=>GU.MIDI_from_HH_Snare_Kick_Arrays(track,s.hh,s.sn,s.kk,s.toms,'general_MIDI',gd.metronomeFrequency,N,gd.timeDivision,S.swing/100,4,4));
-  return 'data:audio/midi;base64,'+btoa(midiFile.toBytes());
+  const freq=click?parseInt(metLastRate,10)||4:0;
+  sheet.forEach(s=>GU.MIDI_from_HH_Snare_Kick_Arrays(track,s.hh,s.sn,s.kk,s.toms,'general_MIDI',freq,N,gd.timeDivision,S.swing/100,4,4));
 }
 // Engine ABC note -> Ritmo note id, for playing the generated voice
 const PERM_SN_ID={[constant_ABC_SN_Normal]:'o',[constant_ABC_SN_Accent]:'O',[constant_ABC_SN_Ghost]:'g',[constant_ABC_SN_Buzz]:'z',[constant_ABC_SN_XStick]:'x'};
