@@ -810,7 +810,7 @@ body.song-off .ly-song{display:none}
 @media print{.sheet-sec::before{display:none}}
 .ly-viewbar{display:none}
 @media(max-width:640px){
-  .lay-e .ly-viewbar{display:flex;justify-content:center;padding:10px 12px 0;flex:none}
+  .lay-e .ly-viewbar{display:flex;justify-content:center;padding:10px 12px;flex:none;background:var(--desk)}
   .lay-e .ly-viewbar .ly-view{margin:0;height:32px}
   .song-off .ly-viewbar,.perm-on .ly-viewbar{display:none!important}
 }
