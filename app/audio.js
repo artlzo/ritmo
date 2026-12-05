@@ -2,7 +2,7 @@
 
 /* ═══ AUDIO ═══ */
 let audioReady=false,isPlaying=false,currentStep=-1;
-let players=null,seq,metSyn=null;
+let players=null,seq,metSyn=null,metOut=null;
 
 // Real GrooveScribe drum samples (per articulation) played through Ritmo's sequencer
 const SAMPLE_BASE='samples/';
@@ -22,11 +22,7 @@ function initAudio(){
   const urls={};
   Object.keys(SAMPLE_FILES).forEach(k=>{urls[k]=SAMPLE_BASE+encodeURIComponent(SAMPLE_FILES[k])});
   players=new Tone.Players(urls).connect(master);
-  // the synth metronome sounds (Beep, Wood); Click uses the two samples above
-  metSyn={
-    beep:new Tone.Synth({oscillator:{type:'sine'},envelope:{attack:0.001,decay:0.07,sustain:0,release:0.02}}).connect(master),
-    wood:new Tone.MembraneSynth({pitchDecay:0.006,octaves:1.5,envelope:{attack:0.001,decay:0.045,sustain:0,release:0.02}}).connect(master)
-  };
+  metOut=master;
   applyMix();
   audioReady=true;
   Tone.getTransport().bpm.value=S.bpm;
@@ -41,7 +37,7 @@ function mixChOf(key){ return /^t[12]_/.test(key)?'tom':key.split('_')[0]; }
 function mixDb(ch){ const v=MUTE[ch]?0:MIX[ch]; return v>0?(v-80)*0.4:-Infinity; }
 function applyMix(){
   if(players) Object.keys(SAMPLE_FILES).forEach(k=>{players.player(k).volume.value=mixDb(mixChOf(k))+(k==='met_sub'?-9:0)}); // in-between clicks sit under the beats
-  if(metSyn){ const d=mixDb('met'); metSyn.beep.volume.value=d-8; metSyn.wood.volume.value=d-2; }
+  if(metSyn&&metSyn.beep){ const d=mixDb('met'); metSyn.beep.volume.value=d-8; metSyn.wood.volume.value=d-2; }
 }
 function saveMix(){ try{localStorage.setItem('ritmo.mix',JSON.stringify({v:MIX,m:MUTE}))}catch(e){} }
 
@@ -65,9 +61,23 @@ function saveMet(){ try{localStorage.setItem('ritmo.met',JSON.stringify(MET))}ca
 const MET_PER_BEAT={'4':1,'8':2,'3':3,'16':4};
 const MET_PITCH={beep:{acc:1760,beat:880,sub:880},wood:{acc:1046,beat:784,sub:784}};
 // lvl: 'acc' (beat 1 of the bar), 'beat', 'sub' (between beats)
+// The synth sounds (Beep, Wood) are only built when first used, and a failure
+// there falls back to the Click samples: the drums must never go quiet because of them.
+function ensureMetSyn(){
+  if(metSyn!==null||!metOut) return;
+  try{
+    metSyn={
+      beep:new Tone.Synth({oscillator:{type:'sine'},envelope:{attack:0.001,decay:0.07,sustain:0,release:0.02}}).connect(metOut),
+      wood:new Tone.MembraneSynth({pitchDecay:0.006,octaves:1.5,envelope:{attack:0.001,decay:0.045,sustain:0,release:0.02}}).connect(metOut)
+    };
+    applyMix();
+  }catch(e){ metSyn=false; }
+}
 function metClick(lvl,time){
+  if(MET.sound!=='click') ensureMetSyn();
   if(MET.sound==='click'||!metSyn) return play(lvl==='acc'?'met_hi':lvl==='beat'?'met_lo':'met_sub',time);
-  metSyn[MET.sound].triggerAttackRelease(MET_PITCH[MET.sound][lvl],0.03,time,lvl==='sub'?0.4:1);
+  try{ metSyn[MET.sound].triggerAttackRelease(MET_PITCH[MET.sound][lvl],0.03,time,lvl==='sub'?0.4:1); }
+  catch(e){ play(lvl==='acc'?'met_hi':lvl==='beat'?'met_lo':'met_sub',time); }
 }
 // Called on every sequencer step. The clicks don't have to land on grid steps
 // (16ths over an 8th grid, triplets over 16ths): each step plays the clicks
