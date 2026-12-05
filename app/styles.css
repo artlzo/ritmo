@@ -881,8 +881,7 @@ body.song-off .ly-song{display:none}
 /* Playback ▾ (Studio): first in the tray after Play — opens count-in and loop.
    The loop icon is lit while Play loops, muted when it plays once (like the metronome's) */
 .ly-play-ctl{position:relative;display:flex}
-.lay .ly-play-car{padding:0 4px 0 6px;gap:2px;color:var(--ico-c)}
-.lay .ly-play-car .ly-car{margin:0}
+.lay .ly-play-car{color:var(--ico-c)}
 .lay .ly-play-car.looping>.ph:first-child{color:var(--pri)}
 .ly-playbar .ly-play-ctl .pop{left:-3px;right:auto;transform:none}
 .pop-play{width:312px;min-width:0}
@@ -896,9 +895,7 @@ body.song-off .ly-song{display:none}
 @media(max-width:640px){ /* phones: a card under the bar, like the other playbar menus */
   .lay-e .ly-playbar .ly-play-ctl .pop{position:fixed;top:68px;left:12px;right:12px;width:auto}
 }
-@media(max-width:400px){ /* small phones: the loop icon alone, so the slim row still fits */
-  .lay .ly-play-car{width:var(--ico-slot);padding:0;justify-content:center}
-  .lay .ly-play-car .ly-car{display:none}
+@media(max-width:400px){ /* small phones: tighter dividers, so the slim row still fits */
   .lay-e .ly-playbar .ly-tempo .ly-cap-sep{margin:0 1px}
 }
 @media(max-width:340px){ /* 320px screens: slimmer buttons */

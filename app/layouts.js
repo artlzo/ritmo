@@ -161,11 +161,11 @@ function groovePanel(){
 // Studio passes false: its count-in and loop are Playback, on Play's ▾ (playSplit()).
 // (Stickings are a grid row now: ＋ under the row labels.)
 function practicePanels(playback=true){ return [...(playback?[playbackPanel()]:[]),practicePanel(),asPanel(lq('#pop-perm'))]; }
-// Playback ▾: the first item in the tray after Play (loop icon + ▾). It opens
+// Playback: the first item in the tray after Play (a loop icon, no chevron, like Mixer). It opens
 // Playback (count-in, loop): how Play plays
 function playSplit(){
   const wrap=mk('div','tb-ctrl ly-play-ctl'),tray=LY.transport.querySelector('.ly-tempo');
-  const car=mk('button','ly-ib ly-dd ly-play-car',ico('repeat')+CARET);car.type='button';car.dataset.pop='play';
+  const car=mk('button','ly-ib ly-icon ly-play-car',ico('repeat'));car.type='button';car.dataset.pop='play';
   car.title='Playback: count-in and loop';car.setAttribute('aria-label','Playback settings');
   const pop=mk('div','pop pop-play');pop.id='pop-play';
   pop.append(mk('span','pop-cap','Playback'),playbackPanel());
