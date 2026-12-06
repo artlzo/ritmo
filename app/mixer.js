@@ -1,30 +1,58 @@
 // Ritmo — Mixer: a channel strip per voice (hi-hat, snare, kick, toms, click):
-// level, a vertical fader, mute. The levels and routing live in app/audio.js
-// (MIX, MUTE, applyMix). Also paints every slider's filled track (paintRange).
+// level, a vertical fader, mute (for the Click: the metronome's on/off). The
+// levels and routing live in app/audio.js (MIX, MUTE, applyMix). Also paints every slider's filled track (paintRange).
 
 const MIX_SHORT={hh:'Hi-hat',sn:'Snare',kk:'Kick',tom:'Toms',met:'Click'};
+// The Click channel's on/off IS the metronome's on/off (S.met), the same switch
+// as the playbar's metronome button: two separate switches meant the mixer could
+// say "on" while the metronome was off, and it took several clicks to hear a change.
+const metOn=()=>S.met!=='off';
+function setMetOn(on){
+  if(on===metOn()) return;
+  S.met=on?metLastRate:'off';
+  syncControls(); // the playbar button, the sidebar rate, and this mixer (syncMixer)
+}
+// Turning a channel on at level 0 would still be silent: bring it back to the default level
+function unmuteLevel(ch){ if(MIX[ch]===0){MIX[ch]=80;applyMix();saveMix();} }
+let mixSyncs=[];
+function syncMixer(){ mixSyncs.forEach(f=>f()); }
 function buildMixer(){
   const box=document.getElementById('mixer');
+  if(MUTE.met){MUTE.met=false;saveMix();} // the Click no longer has a mute of its own
   box.innerHTML=MIX_CH.map(c=>`<div class="mix-row" data-ch="${c.id}">
     <span class="mix-v">${MIX[c.id]}</span>
     <input type="range" class="rng mix-rng" min="0" max="100" value="${MIX[c.id]}" aria-label="${c.nm} volume">
     <button class="mix-mute" type="button"><svg class="ph"><use href="app/icons.svg#speaker-high"/></svg></button>
     <span class="mix-lbl">${MIX_SHORT[c.id]}</span></div>`).join('');
+  mixSyncs=[];
   box.querySelectorAll('.mix-row').forEach(row=>{
-    const ch=row.dataset.ch,nm=MIX_CH.find(c=>c.id===ch).nm;
+    const ch=row.dataset.ch,nm=MIX_CH.find(c=>c.id===ch).nm,isMet=ch==='met';
     const rng=row.querySelector('.mix-rng'),val=row.querySelector('.mix-v'),mute=row.querySelector('.mix-mute');
+    const isOff=()=>isMet?!metOn():!!MUTE[ch];
     const sync=()=>{
-      const off=!!MUTE[ch]||MIX[ch]===0;
-      val.textContent=MUTE[ch]?'Off':MIX[ch];row.classList.toggle('muted',off);
+      const off=isOff()||MIX[ch]===0;
+      rng.value=MIX[ch];
+      val.textContent=isOff()?'Off':MIX[ch];row.classList.toggle('muted',off);
       mute.querySelector('use').setAttribute('href','app/icons.svg#'+(off?'speaker-slash':'speaker-high'));
-      mute.title=(MUTE[ch]?'Unmute ':'Mute ')+nm;
+      mute.title=isMet?(metOn()?'Turn the metronome off':'Turn the metronome on'):(MUTE[ch]?'Unmute ':'Mute ')+nm;
+      mute.setAttribute('aria-pressed',String(off));
       paintRange(rng);
-      if(ch==='met'&&typeof syncMetVol==='function') syncMetVol();
+      if(isMet&&typeof syncMetVol==='function') syncMetVol();
       if(typeof LAYOUT!=='undefined'&&LAYOUT) syncLayout();
     };
-    rng.addEventListener('input',()=>{MIX[ch]=+rng.value;if(MIX[ch]>0)MUTE[ch]=false;applyMix();saveMix();sync()});
-    rng.addEventListener('dblclick',()=>{MIX[ch]=80;MUTE[ch]=false;rng.value=80;applyMix();saveMix();sync()}); // back to the default level
-    mute.addEventListener('click',()=>{MUTE[ch]=!MUTE[ch];applyMix();saveMix();sync()});
+    mixSyncs.push(sync);
+    // moving a fader up turns its channel on (for the Click, the metronome)
+    rng.addEventListener('input',()=>{MIX[ch]=+rng.value;applyMix();saveMix();
+      if(MIX[ch]>0){ if(isMet) setMetOn(true); else MUTE[ch]=false; }
+      sync()});
+    rng.addEventListener('dblclick',()=>{MIX[ch]=80;applyMix();saveMix();isMet?setMetOn(true):(MUTE[ch]=false);sync()}); // back to the default level
+    mute.addEventListener('click',()=>{
+      const turnOn=isOff()||MIX[ch]===0;
+      if(turnOn) unmuteLevel(ch);
+      if(isMet) setMetOn(turnOn);
+      else {MUTE[ch]=!turnOn;applyMix();saveMix();}
+      sync();
+    });
     sync();
   });
 }
