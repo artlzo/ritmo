@@ -12,12 +12,28 @@ const INSTS=[{id:'sticking',lb:'SK',nm:'Stickings'},{id:'hihat',lb:'HH',nm:'Hi-H
 const CYCLE={sticking:[0,'R','L'],hihat:[0,'x','X','o'],tom1:[0,'o'],snare:[0,'o','O','g','x'],tom2:[0,'o'],kick:[0,'o','f']};
 const ROW_OPS={
   sticking:[{lb:'All Off',fn:()=>0},{lb:'Alternate R/L',fn:i=>i%2===0?'R':'L'},{lb:'All R',fn:()=>'R'},{lb:'All L',fn:()=>'L'}],
-  hihat:[{lb:'All Off',fn:()=>0},{lb:'All On',fn:()=>'x'},{lb:'Downbeats',fn:(i,s)=>i%s===0?'x':0},{lb:'Upbeats',fn:(i,s)=>i%s!==0?'x':0}],
+  hihat:[{lb:'All Off',fn:()=>0},{lb:'All On',fn:()=>hhSound()},{lb:'Downbeats',fn:(i,s)=>i%s===0?hhSound():0},{lb:'Upbeats',fn:(i,s)=>i%s!==0?hhSound():0}],
   tom1:[{lb:'All Off',fn:()=>0},{lb:'All On',fn:()=>'o'}],
   snare:[{lb:'All Off',fn:()=>0},{lb:'All Accented',fn:(_,__,v)=>v?'O':0},{lb:'All Normal',fn:(_,__,v)=>v?'o':0},{lb:'All Ghosts',fn:(_,__,v)=>v?'g':0}],
   tom2:[{lb:'All Off',fn:()=>0},{lb:'All On',fn:()=>'o'}],
   kick:[{lb:'All Off',fn:()=>0},{lb:'All On',fn:()=>'o'},{lb:'HH Foot On Beats',fn:(i,s)=>i%s===0?'f':0}]
 };
+
+// The hi-hat row can be played on another cymbal as a whole: its label menu's
+// "Change all to" turns every note into that sound, and while the row is all one
+// cymbal, new notes on it use that cymbal too (and its label says RD, CR…).
+const HH_SOUNDS=[{id:'x',lb:'Hi-hat',ab:'HH',nm:'Hi-Hat'},{id:'o',lb:'Open hi-hat',ab:'OH',nm:'Open Hi-Hat'},{id:'rd',lb:'Ride',ab:'RD',nm:'Ride'},{id:'rb',lb:'Ride bell',ab:'RB',nm:'Ride Bell'},{id:'cr',lb:'Crash',ab:'CR',nm:'Crash'}];
+let hhPick='x'; // what an empty row was last set to
+// The one sound every note on the row shares ('x' counts accents too), or null when mixed or empty
+function hhRowSound(){
+  const v=(S.pattern.hihat||[]).filter(Boolean).map(t=>t==='X'?'x':t);
+  return v.length&&v.every(t=>t===v[0])?v[0]:null;
+}
+function hhSound(){const r=hhRowSound();return r||((S.pattern.hihat||[]).some(Boolean)?'x':hhPick)}
+function setHhSound(id){
+  hhPick=id;const p=S.pattern.hihat;
+  for(let i=0;i<p.length;i++) if(p[i]&&!(id==='x'&&p[i]==='X')) p[i]=id; // hi-hat accents stay accents
+}
 
 let S={tsNum:4,tsDen:4,div:16,bpm:80,swing:0,met:'off',measures:1,showStick:false,showToms:false,pattern:{},
   // permutations: which voice moves, which sections are on (defaults match the legacy app)
