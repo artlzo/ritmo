@@ -82,10 +82,9 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   On top: Settings › Theme (Neutral / Warm / Slate / Contrast, `data-palette`, `ritmo.palette`)
   and Accent (Mono / Blue / Green / Orange / Violet / Pink, `data-accent`, `ritmo.accent`), both
   set by the same `<head>` script; the defaults are no attribute. CSS at the end of styles.css.
-- **What's new** (`app/whatsnew.js`): a card over the app, once per release, for returning
-  visitors only (first visits get the onboarding). One release at a time (title, 2–3 bullets, one
-  picture, Back/Next/Got it); "All updates" shows the whole list, also from Settings › What's new.
-  `localStorage` `ritmo.seenNew` = newest release seen; `?whatsnew` shows it again. To add a release,
+- **What's new** (`app/whatsnew.js`): the changelog, only in Settings › What's new (a list,
+  newest first, each date once). No popup for now (Arturo is still settling how releases are
+  bundled); a one-at-a-time card exists in the code but nothing opens it. `?whatsnew` opens the list. To add a release,
   put it first in `NEWS` with `app/new-<img>.jpg` + `app/new-<img>-dark.jpg` (960×600).
 - **Practice** (`app/practice.js`, sidebar › Practice above Permutations): count-in
   (Off / 1 / 2 bars, counts in the Play button), Loop (bar range, ∞/2/4/8×; off = play

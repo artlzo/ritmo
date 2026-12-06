@@ -1,9 +1,7 @@
-// Ritmo — What's new: a card over the app that shows, once, what changed since
-// the last visit: one release at a time (a title, a few bullets, one picture),
-// Back / Next, then Got it. "All updates" turns the card into the whole list.
-// Settings › What's new opens the list again.
-// The newest release seen is kept in localStorage 'ritmo.seenNew'. First-time
-// visitors get the onboarding instead and nothing here. ?whatsnew shows it again.
+// Ritmo — What's new: the changelog, opened from Settings › What's new as a list
+// (newest first, each date once; each release = a title, a few bullets, one picture).
+// The one-release-at-a-time card (wnRender) is kept but nothing opens it on its own
+// yet: no popup for now. Closing marks the newest release seen ('ritmo.seenNew').
 // To add a release: put it first in NEWS, with two pictures in app/
 // (new-<img>.jpg and new-<img>-dark.jpg, 960×600).
 
@@ -29,13 +27,9 @@ const WN_KEY='ritmo.seenNew';
 let wnEl=null,wnList=[],wnIdx=0,wnBack=null;
 
 function initWhatsNew(){
-  const forced=new URLSearchParams(location.search).has('whatsnew');
-  let seen=null,onboarded=false;
-  try{seen=localStorage.getItem(WN_KEY);onboarded=localStorage.getItem('ritmo.onboarded')==='1'}catch(e){}
-  if(forced){setTimeout(()=>openWhatsNew(NEWS),600);return}
-  if(!onboarded){wnMarkSeen();return} // a first visit: the onboarding is enough
-  const n=NEWS.findIndex(r=>r.id===seen),fresh=n<0?NEWS:NEWS.slice(0,n);
-  if(fresh.length) setTimeout(()=>{if(!obEl) openWhatsNew(fresh)},600);
+  // Only Settings › What's new opens it for now (Arturo, 2026-12-05: no popup while
+  // the release process settles). ?whatsnew opens the list, for checking it.
+  if(new URLSearchParams(location.search).has('whatsnew')) setTimeout(()=>openWhatsNew(NEWS,true),600);
 }
 function wnMarkSeen(){try{localStorage.setItem(WN_KEY,NEWS[0].id)}catch(e){}}
 
