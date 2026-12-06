@@ -47,6 +47,7 @@ function wireLayouts(){
   const _sync=syncControls; syncControls=function(){_sync();syncLayout()};
   syncLayout();
   syncPractice(); // the panels above were built after init's syncAll: fill them in
+  studioTips();
   if(typeof alignNotation==='function') requestAnimationFrame(alignNotation);
 }
 
@@ -178,7 +179,7 @@ function playSplit(){
 function syncPlayCar(){
   const c=document.querySelector('.ly-play-car');if(!c) return;
   c.classList.toggle('looping',PR.loop);c.classList.toggle('ci',PR.countIn>0);
-  c.title='Playback: '+(PR.countIn?'count-in '+PR.countIn+(PR.countIn>1?' bars':' bar')+', ':'')+(PR.loop?'loop':'play once');
+  c.removeAttribute('title'); // its tip reads the state when shown (studioTips)
 }
 
 /* ─── the grid toolbar ─── one bar on top of the grid, in groups:
@@ -615,7 +616,7 @@ function renderSong(){
     const top=mk('div','ly-sc-top');
     const nm=mk('span','ly-sc-nm',sec.nm);
     top.append(mk('span','ly-sc-i',String(i+1)),nm);
-    const more=mk('button','ly-card-more ly-sc-more',ico('dots-three'));more.type='button';more.title=sec.nm+' options';more.setAttribute('aria-label',sec.nm+' options');
+    const more=mk('button','ly-card-more ly-sc-more',ico('dots-three'));more.type='button';more.setAttribute('aria-label',sec.nm+' options');tip(more,'Section options','Rename, duplicate, move, delete');
     c.append(top,mk('div','ly-sc-sheet',thumbSvg(sec.g)),more);
     // a click picks the card; on the picked card, a click on its name renames it
     c.addEventListener('click',e=>{if(e.target.closest('.ly-sc-more')||nm.isContentEditable) return;
@@ -631,7 +632,7 @@ function renderSong(){
       ...(n>1?[['Delete',()=>deleteSection(i),'rm-danger']]:[])])});
     row.appendChild(c);
   });
-  const add=mk('button','ly-sc-add',ico('plus')+'<span>Section</span>');add.type='button';add.title='Add a section: a copy of the selected one, to change';
+  const add=mk('button','ly-sc-add',ico('plus')+'<span>Section</span>');add.type='button';tip(add,'Add section','Starts as a copy of the selected one');
   add.addEventListener('click',()=>addSection(SONG.active,false));
   row.appendChild(add);
   const cur=row.querySelector('.ly-sc.on');if(cur) cur.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -733,4 +734,32 @@ function syncMeta(){
   const tt=LY.meta.querySelector('.ly-meta-t'),aa=LY.meta.querySelector('.ly-meta-a');
   tt.textContent=t||'Untitled groove';tt.classList.toggle('ly-ph',!t);
   aa.textContent=a||'Add an author';aa.classList.toggle('ly-ph',!a);
+}
+
+/* ─── tooltips ─── every control in the bars says what it is: a name, a line on what
+   it does, and its key. Names match the menus they open; state shows in the hint. */
+function studioTips(){
+  const q=s=>document.querySelector(s);
+  const dyn=(el,fn)=>{if(!el) return;el._tip=fn;if(!el.getAttribute('aria-label')) el.setAttribute('aria-label',fn()[0]);el.dataset.tip='';el.removeAttribute('title')}; // the words are read when it shows
+  dyn(q('#playBtn'),()=>[isPlaying?'Pause':'Play',isPlaying?'Stops and goes back to the start':(PR.countIn?'After a '+PR.countIn+'-bar count-in':''),'Space']);
+  dyn(q('.ly-play-car'),()=>['Playback',(PR.countIn?'Count-in '+PR.countIn+(PR.countIn>1?' bars':' bar')+' · ':'')+(PR.loop?'Loops':'Plays once')]);
+  tip(q('#bpmDn'),'Slower','−1 BPM');tip(q('#bpmUp'),'Faster','+1 BPM');
+  tip(q('#bpmV'),'Tempo','Type a BPM, 40 to 240');
+  dyn(LY.metTog,()=>['Metronome',S.met==='off'?'Off · clicks through the whole song':'On · rate and sound in the sidebar']);
+  tip(q('#mixBtn'),'Mixer','Volume for each drum and the click');
+  tip(q('#exportBtn'),'Share','Print, SVG or MIDI');
+  tip(q('#copyPngBtn'),'Copy image','Paste the notation anywhere you write music');
+  tip(LY.gear,'Settings','Theme and accent');
+  tip(LY.meta,'Title and author');
+  tip(LY.save,'Save','Adds this groove to My grooves');
+  document.querySelectorAll('.ly-side-open').forEach(b=>tip(b,'Show sidebar'));
+  document.querySelectorAll('.ly-side-head .ly-ib').forEach(b=>tip(b,'Hide sidebar'));
+  document.querySelectorAll('.ly-view .seg-b').forEach(b=>b.dataset.v==='groove'?tip(b,'Groove','Just the section on the grid'):tip(b,'Sheet','Every section, in order'));
+  dyn(q('#dockTab'),()=>gridHidden?['Show grid','Back to editing']:['Hide grid','See the whole sheet']);
+  tip(LY.undo,'Undo','','⌘Z');tip(LY.redo,'Redo','','⌘Y');
+  tip(LY.gtStick,'Stickings','Adds a row for R and L');
+  tip(LY.gtToms,'Toms','Rows for the high and low tom');
+  tip(LY.gtSec,'Sections','The song’s parts, as cards under the grid');
+  const clr=q('#gridTools .gt-end .gt-b');tip(clr,'Clear','Removes every note in this section');
+  tip(q('#addMeasBtn'),'Add measure');
 }

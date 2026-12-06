@@ -1017,3 +1017,39 @@ body.song-off .ly-song{display:none}
 .th-acc[data-v="mono"]{--sw:var(--pri)}
 .th-acc[data-v="blue"]{--sw:#2563EB}.th-acc[data-v="green"]{--sw:#15803D}.th-acc[data-v="orange"]{--sw:#E2560B}.th-acc[data-v="violet"]{--sw:#7C3AED}.th-acc[data-v="pink"]{--sw:#DB2777}
 :root[data-theme="dark"] .th-acc[data-v="blue"]{--sw:#3B82F6}:root[data-theme="dark"] .th-acc[data-v="green"]{--sw:#22A04B}:root[data-theme="dark"] .th-acc[data-v="orange"]{--sw:#F06A1D}:root[data-theme="dark"] .th-acc[data-v="violet"]{--sw:#8B5CF6}:root[data-theme="dark"] .th-acc[data-v="pink"]{--sw:#EC4899}
+
+/* ═══ Toolbars, icons, states, tooltips (2026-12-06) ═══
+   Icons: Phosphor Bold (a 1.5px line at 16px), one family, one size, one color.
+   Bars are icon-only; Copy image keeps its words (the one filled button).
+   Three states, one look each:
+     hover    a soft wash
+     on       a toggle that's on (metronome, loop, stickings, toms, sections): an accent tint + accent icon
+     open     its menu is showing / selected in a set: the raised pill (like the segmented control) */
+:root{--on-bg:color-mix(in srgb,var(--acc,var(--pri)) 10%,transparent);--on-ink:var(--acc,var(--pri))}
+:root[data-theme="dark"]{--on-bg:color-mix(in srgb,var(--acc,var(--pri)) 16%,transparent)}
+.lay-e .ly-split:has(.ly-icon.lit){background:var(--on-bg);box-shadow:none}
+.lay-e .ly-split .ly-icon.lit,.lay-e .ly-split .ly-icon.lit:hover{color:var(--on-ink)}
+.lay-e .ly-play-car.looping{background:var(--on-bg)}
+.lay-e .ly-play-car.looping>.ph:first-child,.lay-e .ly-play-car.looping:hover{color:var(--on-ink)}
+.lay-e .ly-play-car.looping.on{background:var(--seg-on);box-shadow:var(--seg-on-sh)}
+.lay-e .gt-tog.lit,.lay-e .gt-tog.lit:hover:not(:disabled){background:var(--on-bg);color:var(--on-ink)}
+:root[data-theme="dark"] .lay-e .gt-tog.lit{background:var(--on-bg)}
+/* icon-only: Mixer, Share, and the grid bar; square 32px slots */
+.lay-e #mixBtn .ly-lbl,.lay-e #exportBtn .ly-lbl,.lay-e .gt-lbl{display:none}
+.lay-e #mixBtn,.lay-e .gt-b:has(.gt-lbl){width:var(--ico-slot);padding:0;justify-content:center}
+.lay-e #exportBtn.ly-outline{width:var(--ctl-h);padding:0;justify-content:center}
+/* the grid bar: one row, left to right — fold | undo · redo | stickings · toms · sections … clear */
+.lay-e .gt{display:flex;gap:2px}
+.lay-e .gt-grp{display:flex;align-items:center;gap:2px}
+.lay-e .gt-mid::before{content:"";width:1px;height:16px;margin:0 var(--sp-1);background:var(--brd);flex-shrink:0}
+.lay-e .gt-end{margin-left:auto}
+/* select arrows a touch heavier, to match the icons */
+:root{--sel-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236e6e6e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+:root[data-theme="dark"]{--sel-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23A1A1AA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* tooltip: an inverted chip — name, its key, and one quiet line on what it does */
+.tip{position:fixed;left:0;top:0;z-index:1000;display:flex;flex-direction:column;gap:2px;max-width:240px;padding:6px 8px;border-radius:var(--r);background:var(--pri);color:var(--on-pri);font-size:var(--fs-xs);line-height:16px;box-shadow:var(--sh-md);pointer-events:none;opacity:0;transform:translateY(-2px);transition:opacity .08s,transform .08s;visibility:hidden}
+.tip.show{opacity:1;transform:none;visibility:visible}
+.tip-l{display:flex;align-items:center;gap:8px;font-weight:var(--fw-semi);white-space:nowrap}
+.tip-h{opacity:.72;font-weight:var(--fw-normal)}
+.tip kbd{margin-left:auto;padding:0 4px;min-width:16px;height:16px;border-radius:3px;background:color-mix(in srgb,var(--on-pri) 18%,transparent);font-family:inherit;font-size:11px;font-weight:var(--fw-medium);line-height:16px;text-align:center}
+@media(hover:none){.tip{display:none}}

@@ -13,6 +13,7 @@ window.addEventListener('resize',()=>{
 function init(){
   initPattern();buildLibrary();buildMixer();wireControls();wireTheme();syncAll();try{initAudio()}catch(e){}
   wireLayouts(); // layout explorations (dawgie branch, app/layouts.js)
+  wireTips();     // one tooltip look everywhere (controls.js)
   // keep the staff lined up with the grid if either shifts (fonts loading, scrollbars, panes)
   if(window.ResizeObserver){const ro=new ResizeObserver(()=>alignNotation());ro.observe(document.getElementById('gridOuter'));ro.observe(document.querySelector('.main'));}
   initOnboarding(); // first visit only (see app/onboarding.js)
