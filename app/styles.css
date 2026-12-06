@@ -1080,3 +1080,6 @@ body.song-off .ly-song{display:none}
   .lay-e .ly-playbar .pop.pop-pbmore{padding:var(--pad-menu)}
 }
 @media(max-width:340px){.lay-e .ly-transport .tb-play{height:32px}}
+/* the view switch: same page frame, one line = Groove, three = Sheet; the picked one in full ink */
+.lay-e .ly-view .seg-b{color:var(--mut)}
+.lay-e .ly-view .seg-b.on{color:var(--pri)}
