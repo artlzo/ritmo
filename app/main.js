@@ -11,7 +11,7 @@ window.addEventListener('resize',()=>{
 });
 
 function init(){
-  initPattern();buildLibrary();buildMixer();wireControls();wireTheme();syncAll();try{initAudio()}catch(e){}
+  initPattern();buildLibrary();buildMixer();wireSound();wireControls();wireTheme();syncAll();try{initAudio()}catch(e){}
   wireLayouts(); // layout explorations (dawgie branch, app/layouts.js)
   wireTips();     // one tooltip look everywhere (controls.js)
   // keep the staff lined up with the grid if either shifts (fonts loading, scrollbars, panes)
