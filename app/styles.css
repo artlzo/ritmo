@@ -1090,3 +1090,4 @@ body.song-off .ly-song{display:none}
 /* Settings › Staff lines: a small staff before each label */
 .st-seg .seg-b{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .st-ico{width:16px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round}
+.gt-tog[hidden]{display:none}

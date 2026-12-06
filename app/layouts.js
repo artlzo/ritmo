@@ -223,6 +223,7 @@ function gridExtras(){
   gt.append(left,tog,end);
   LY.refHist=()=>{
     LY.undo.disabled=!undoStack.length;LY.redo.disabled=!redoStack.length;
+    LY.gtToms.hidden=oneLine(); // 1-line staff: one instrument, no toms
     [[LY.gtStick,S.showStick],[LY.gtToms,S.showToms],[LY.gtSec,!songOff()]].forEach(([b,on])=>{if(!b) return;b.classList.toggle('lit',on);b.setAttribute('aria-pressed',String(on))});
   };
   LY.refHist();
@@ -407,7 +408,7 @@ function loadSaved(g){
 const THUMB_GU=new GrooveUtils();
 const thumbCache={};
 function thumbSvg(g){
-  const p=g.p,len=(p.hihat||p.snare||p.kick||[]).length,ns=Math.round(len/(g.measures||1));
+  const p=shownPattern(g.p),len=(p.hihat||p.snare||p.kick||[]).length,ns=Math.round(len/(g.measures||1));
   const v=(k,map)=>encVoice((p[k]||[]).slice(0,ns).concat(Array(Math.max(0,ns-(p[k]||[]).length)).fill(0)),map);
   let u='?TimeSig='+g.ts.replace('-','/')+'&Div='+g.div+'&measures=1&tempo='+g.bpm+'&swing=0&H='+v('hihat',H_MAP)+'&S='+v('snare',S_MAP)+'&K='+v('kick',K_MAP);
   if(g.toms) u+='&T1='+v('tom1',T_MAP)+'&T4='+v('tom2',T_MAP);
@@ -698,7 +699,7 @@ function buildSettings(){
   const stf=mk('div','seg st-seg');stf.id='segStaff';
   const glyph=n=>'<svg class="st-ico" viewBox="0 0 16 12" aria-hidden="true">'+({5:[2,4,6,8,10],3:[2,6,10],1:[6]})[n].map(y=>`<path d="M1 ${y}h14"/>`).join('')+'</svg>';
   [['5','5 lines'],['3','3 lines'],['1','1 line']].forEach(([v,lbl])=>{const b=mk('button','seg-b',glyph(v)+lbl);b.type='button';b.dataset.v=v;
-    b.addEventListener('click',()=>{try{localStorage.setItem(STAFF_KEY,v)}catch(e){}refStaff();renderNotation();if(LY.song) renderSong();if(typeof renderLibList==='function') renderLibList()});stf.appendChild(b)});
+    b.addEventListener('click',()=>{try{localStorage.setItem(STAFF_KEY,v)}catch(e){}refStaff();syncAll();if(LY.song) renderSong();if(typeof renderLibList==='function') renderLibList()});stf.appendChild(b)});
   const refStaff=()=>stf.querySelectorAll('.seg-b').forEach(b=>{const on=b.dataset.v===staffPref();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
   refStaff();
   m.appendChild(fld('Staff lines',stf));

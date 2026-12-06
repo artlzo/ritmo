@@ -44,7 +44,7 @@ function midiNoteName(n){return ['C','C♯','D','D♯','E','F','F♯','G','G♯'
 
 // A saved groove (grooveNow() / a song section) -> a Groove Scribe URL, like stateToGrooveUrl()
 function grooveObjToUrl(g){
-  const [n,d]=g.ts.split('-');
+  const [n,d]=g.ts.split('-');g=Object.assign({},g,{p:shownPattern(g.p)});
   let u='?TimeSig='+n+'/'+d+'&Div='+g.div+'&measures='+(g.measures||1)+'&tempo='+g.bpm+'&swing='+(g.swing||0);
   u+='&H='+encVoice(g.p.hihat||[],H_MAP)+'&S='+encVoice(g.p.snare||[],S_MAP)+'&K='+encVoice(g.p.kick||[],K_MAP);
   if(g.toms) u+='&T1='+encVoice(g.p.tom1||[],T_MAP)+'&T4='+encVoice(g.p.tom2||[],T_MAP);

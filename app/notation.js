@@ -10,7 +10,7 @@ const T_MAP={o:'o'};
 const STK_MAP={R:'R',L:'L'};
 function encVoice(arr,map){return '|'+arr.map(v=>(v&&map[v])?map[v]:'-').join('')+'|';}
 function stateToGrooveUrl(){
-  const p=S.pattern;
+  const p=shownPattern(S.pattern);
   let u='?TimeSig='+S.tsNum+'/'+S.tsDen+'&Div='+S.div+'&measures='+S.measures+'&tempo='+S.bpm+'&swing='+S.swing;
   u+='&H='+encVoice(p.hihat,H_MAP)+'&S='+encVoice(p.snare,S_MAP)+'&K='+encVoice(p.kick,K_MAP);
   if(S.showToms) u+='&T1='+encVoice(p.tom1,T_MAP)+'&T4='+encVoice(p.tom2,T_MAP);
@@ -150,8 +150,18 @@ function titleSpace(abc){
 // staff; ledger lines (5-line only) go. Copy, print and download read this SVG.
 const STAFF_KEY='ritmo.staff';
 function staffPref(){try{const v=localStorage.getItem(STAFF_KEY);return v==='3'||v==='1'?v:'5'}catch(e){return '5'}}
+// 1 line = one instrument: the grid keeps only the snare row (and stickings),
+// and the notation, playback and MIDI leave the other voices out. Their notes
+// stay in the groove and come back with 3 or 5 lines. Permutations move a voice
+// against the others, so they keep 5 lines.
+const ONE_LINE_OFF=['hihat','kick','tom1','tom2'];
+function oneLine(){return staffPref()==='1'&&!permActive()}
+function shownPattern(p){
+  if(!oneLine()) return p;
+  const q=Object.assign({},p);ONE_LINE_OFF.forEach(k=>{if(q[k]) q[k]=q[k].map(()=>0)});return q;
+}
 function staffLines(svg,n){
-  n=n||staffPref();if(n==='5') return svg;
+  n=n||(staffPref()==='1'&&permActive()?'5':staffPref());if(n==='5') return svg;
   const bots={};
   svg=svg.replace(/<path class="stroke" d="m([\d.]+) ([\d.]+)\nh([\d.]+)(?:m-[\d.]+ -6h[\d.]+){4}"(?:\/>|><\/path>)/g,(m,x,y,w)=>{
     bots[y]=1;y=+y;
