@@ -529,10 +529,7 @@ function viewSwitch(parent){
     const b=mk('button','seg-b',LAYOUT==='e'?ico(v==='sheet'?'file-text':'groove'):lbl);b.type='button';b.dataset.v=v;b.title=tip;
     b.addEventListener('click',()=>setView(v));seg.appendChild(b)});
   parent.appendChild(seg);LY.viewSeg=seg;refView();
-  // phones: the playbar is one slim row with no room left, so the switch sits over the sheet instead
-  const bar=mk('div','ly-viewbar'),nw=lq('#notWrap');nw.parentNode.insertBefore(bar,nw);
-  const mq=matchMedia('(max-width:640px)'),place=()=>(mq.matches?bar:parent).appendChild(seg);
-  place();mq.addEventListener('change',place);
+  // phones: the playbar has no room for it; it's Sheet view in the ⋯ menu (phoneMore)
 }
 function setView(v){LY.view=v;try{localStorage.setItem(VIEW_KEY,v)}catch(e){}refView();renderNotation()}
 function refView(){
@@ -795,10 +792,12 @@ function phoneMore(){
     ['sliders-horizontal','Mixer',null,()=>openPop('mix')],
     ['export','Share',null,()=>openPop('export')],
     ['copy','Copy image',null,()=>{closePops(null);lq('#copyPngBtn').click()}],
+    ['file-text','Sheet view',()=>LY.view==='sheet'?'On':'Off',()=>{setView(LY.view==='sheet'?'groove':'sheet');refresh()}],
   ];
   const refresh=()=>list.querySelectorAll('.pb-st').forEach((el,i)=>{const f=rows.filter(r=>r[2])[i][2];el.textContent=f()});
   rows.forEach(([ic,lb,st,fn])=>{
-    const b=mk('button','pop-act pb-row',ico(ic)+`<span class="pb-lb">${lb}</span>`+(st?'<span class="pb-st"></span>':'')+(lb==='Copy image'?'':ico('caret-right','pb-car')));
+    const b=mk('button','pop-act pb-row',ico(ic)+`<span class="pb-lb">${lb}</span>`+(st?'<span class="pb-st"></span>':'')+(lb==='Copy image'||lb==='Sheet view'?'':ico('caret-right','pb-car')));
+    if(lb==='Sheet view') b.classList.add('pb-view'); // hidden with the sections off or permutations on
     b.type='button';b.addEventListener('click',e=>{e.stopPropagation();fn()});list.appendChild(b)});
   btn.addEventListener('click',refresh);
   wirePop(btn);

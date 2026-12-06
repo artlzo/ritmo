@@ -71,8 +71,11 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   row of section cards under the grid (`ritmo.songOff`); each card has its own ⋯
   (Rename, Duplicate, Clear notes, Move, Delete), and a click on the picked card's
   name renames it. Metronome is one icon in the top playbar, like Playback: it opens a popover with on/off,
-  rate, sound, accent and volume (it runs the whole song, not just the grid). Groove · Sheet is a two-icon switch at the playbar's left end. On phones the playbar is ☰ · Play · − BPM + · ⋯ (`phoneMore()`), the rest opens from ⋯.
-  Settings (gear) is one small modal, Appearance only (`buildSettings()`).
+  rate, sound, accent and volume (it runs the whole song, not just the grid). Groove · Sheet is a two-icon switch at the playbar's left end. On phones the playbar is ☰ · Play · − BPM + · ⋯ (`phoneMore()`), the rest opens from ⋯ (Sheet view is an On/Off row there).
+  Settings (gear) is one small modal (`buildSettings()`): appearance, plus Staff lines 5 / 3 / 1
+  (`ritmo.staff`; `staffLines()` in notation.js redraws the engine's 5-line staff in the SVG, notes don't move;
+  1 line = one instrument: the grid shows only the snare row and `shownPattern()` drops the other voices from
+  notation, playback and MIDI without deleting them) and section names.
   Corners: one radius token, `--r` (6px); the notation `.sheet` keeps 4px.
   Popovers and menus call `keepInView()` so they never leave the screen.
 - **Theme**: chrome colors are CSS variables on `:root`; `:root[data-theme="dark"]`
