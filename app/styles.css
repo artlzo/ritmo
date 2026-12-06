@@ -1092,6 +1092,6 @@ body.song-off .ly-song{display:none}
 @media(max-width:640px){.lay-e .ly-view{display:none}} /* phones: Sheet view is in the ⋯ menu */
 
 /* Hi-hat row menu › Change all to: a check marks the sound the whole row is on */
-.row-menu .rm-chk{gap:var(--sp-2);padding-left:var(--sp-2)}
+.row-menu .rm-chk{gap:var(--sp-4);justify-content:space-between}
 .row-menu .rm-ck{font-size:16px;flex-shrink:0;visibility:hidden;color:var(--on-ink,var(--pri))}
 .row-menu .rm-chk.on .rm-ck{visibility:visible}

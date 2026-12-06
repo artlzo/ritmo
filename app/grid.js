@@ -141,7 +141,7 @@ function showRowMenu(e,inst,lbl){
     const cur=hhRowSound()||(S.pattern.hihat.some(Boolean)?null:hhPick);
     HH_SOUNDS.forEach(h=>{
       const b=document.createElement('button');b.type='button';b.className='ctx-i rm-chk'+(cur===h.id?' on':'');
-      b.innerHTML='<svg class="ph rm-ck"><use href="app/icons.svg#check"/></svg><span>'+h.lb+'</span>';
+      b.innerHTML='<span>'+h.lb+'</span><svg class="ph rm-ck"><use href="app/icons.svg#check"/></svg>';
       b.addEventListener('click',()=>{pushUndo();setHhSound(h.id);syncAll();closeRowMenu()});
       m.appendChild(b);
     });
