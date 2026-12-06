@@ -671,7 +671,9 @@ function buildSettings(){
   refNames();
   const nf=fld('Section names on the sheet',names);nf.classList.add('ly-set-names');m.appendChild(nf);
   const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
-  const foot=mk('div','ly-modal-f');foot.appendChild(done);m.appendChild(foot);
+  const news=mk('button','ob-btn ly-set-new','What’s new');news.type='button';
+  news.addEventListener('click',()=>{ov.hidden=true;openWhatsNew(NEWS,true)});
+  const foot=mk('div','ly-modal-f');foot.append(news,done);m.appendChild(foot);
   ov.appendChild(m);document.body.appendChild(ov);LY.settings=ov;
   // mark the saved theme and accent (now that the buttons are on the page)
   setThemePref('palette',themePref('palette','neutral'),'neutral');setThemePref('accent',themePref('accent','mono'),'mono');

@@ -13,9 +13,11 @@ window.addEventListener('resize',()=>{
 function init(){
   initPattern();buildLibrary();buildMixer();wireControls();wireTheme();syncAll();try{initAudio()}catch(e){}
   wireLayouts(); // layout explorations (dawgie branch, app/layouts.js)
+  syncPractice(); // the Practice panel is built by wireLayouts, after syncAll: fill it in
   // keep the staff lined up with the grid if either shifts (fonts loading, scrollbars, panes)
   if(window.ResizeObserver){const ro=new ResizeObserver(()=>alignNotation());ro.observe(document.getElementById('gridOuter'));ro.observe(document.querySelector('.main'));}
   initOnboarding(); // first visit only (see app/onboarding.js)
+  initWhatsNew();   // once per release, for returning visitors (app/whatsnew.js)
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
 else init();
