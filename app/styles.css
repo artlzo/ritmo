@@ -1083,3 +1083,7 @@ body.song-off .ly-song{display:none}
 /* the view switch: same page frame, one line = Groove, three = Sheet; the picked one in full ink */
 .lay-e .ly-view .seg-b{color:var(--mut)}
 .lay-e .ly-view .seg-b.on{color:var(--pri)}
+/* even padding: 30px square buttons in the 36px track (3px all round), 6px around each 18px icon;
+   flush with the bar's 16px edge, like Copy image on the right */
+.lay-e .ly-view{margin-left:0;gap:2px;padding:3px}
+.lay-e .ly-view .seg-b{width:30px;height:30px;flex:none}
