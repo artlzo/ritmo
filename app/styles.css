@@ -905,7 +905,10 @@ body.song-off .ly-song{display:none}
 .wn-top{padding:20px 20px var(--sp-3);border-bottom:1px solid var(--brd-lt)}
 .wn-scroll{overflow-y:auto;padding:0 20px;overscroll-behavior:contain}
 .wn-item{padding:20px 0}
+.wn-day{position:sticky;top:0;z-index:1;margin:0 -20px;padding:12px 20px 8px;background:var(--surf);border-bottom:1px solid var(--brd-lt);font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--mut)}
+.wn-day+.wn-item{padding-top:12px}
 .wn-item+.wn-item{border-top:1px solid var(--brd-lt)}
+.wn-day+.wn-item{border-top:0}
 .wn-item .wn-h{font-size:var(--fs-base)}
 .wn-item .wn-pic{border:1px solid var(--brd);border-radius:var(--r);overflow:hidden;margin-top:var(--sp-2)}
 .wn-all-v .wn-f{border-top:1px solid var(--brd-lt);padding-top:var(--sp-3)}

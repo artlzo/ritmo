@@ -72,7 +72,7 @@ function wnRender(){
   box.className='wn wn-one';
   box.innerHTML=`${wnPic(r)}
     <div class="wn-in">
-      <div class="wn-kick"><span>What’s new</span><span class="wn-date">${r.date}</span></div>
+      <div class="wn-kick"><span>What’s new</span></div>
       <h2 class="wn-h" id="wnT">${r.title}</h2>${wnBody(r)}
     </div>
     <div class="wn-f">
@@ -93,9 +93,8 @@ function wnRenderAll(){
   const box=wnEl.querySelector('.wn');
   box.className='wn wn-all-v';
   box.innerHTML=`<div class="wn-top"><h2 class="ly-modal-h" id="wnT">What’s new</h2></div>
-    <div class="wn-scroll">${NEWS.map(r=>`<article class="wn-item">
-      <div class="wn-kick"><h3 class="wn-h">${r.title}</h3><span class="wn-date">${r.date}</span></div>
-      ${wnPic(r)}${wnBody(r)}</article>`).join('')}</div>
+    <div class="wn-scroll">${NEWS.map((r,i)=>`${i&&NEWS[i-1].date===r.date?'':`<div class="wn-day">${r.date}</div>`}<article class="wn-item">
+      <h3 class="wn-h">${r.title}</h3>${wnPic(r)}${wnBody(r)}</article>`).join('')}</div>
     <div class="wn-f"><span class="ob-btns"><button class="ob-btn ob-primary" type="button">Done</button></span></div>`;
   const done=box.querySelector('.ob-primary');
   done.addEventListener('click',()=>closeWhatsNew());done.focus({preventScroll:true,focusVisible:false});
