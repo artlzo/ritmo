@@ -58,7 +58,6 @@
   /* grid cells: filled = gray by voice (the kick the strongest), --cell-ink is the accent/ghost text on them */
   --c-on:#888;--c-on-h:#7a7a7a;--c-stick:#aaa;--c-hh:#888;--c-tom:#777;--c-sn:#666;--c-kick:#444;
   --cell-ink:#fff;--cell-mark:rgba(255,255,255,.3);--cell-mark-o:rgba(255,255,255,.35);
-  --c-ph:#E4E4E4;--c-ph-ring:rgba(0,0,0,.05);
   color-scheme:light;
 }
 /* Dark: the UI chrome only. The sheet stays white paper, so the notation (and
@@ -89,7 +88,6 @@
   --spot-ring:rgba(255,255,255,.22);--card-edge:rgba(255,255,255,.1);
   --c-on:#8E8E94;--c-on-h:#9C9CA2;--c-stick:#606066;--c-hh:#8E8E94;--c-tom:#A6A6AC;--c-sn:#BEBEC3;--c-kick:#DEDEE2;
   --cell-ink:#18181B;--cell-mark:rgba(0,0,0,.3);--cell-mark-o:rgba(0,0,0,.35);
-  --c-ph:#34343A;--c-ph-ring:rgba(255,255,255,.06);
   color-scheme:dark;
 }
 html,body{height:100%;overflow:hidden}
@@ -291,7 +289,8 @@ body.grid-hidden .dock-tab .ph{transform:rotate(180deg)}
 /* folded: still laid out (0 height, clipped) so the staff keeps its size and place */
 body.grid-hidden .dock{padding:0;box-shadow:none;border-top-color:transparent}
 body.grid-hidden .grid-outer{height:0;overflow:hidden}
-#notArea .abcr.highlighted{fill:rgba(45,140,90,.22)!important;transition:fill .04s}
+/* the playing note on the staff: the accent (blue with Mono), --on-ink, defined with the toolbar states below */
+#notArea .abcr.highlighted{fill:color-mix(in srgb,var(--on-ink) 28%,transparent)!important;transition:fill .04s}
 
 /* grid — always one line (.g-seg); scrolls sideways in .grid-wrap when too wide */
 /* scrolling sideways clips vertically too: the top padding is the room the measure ✕ needs (it sits 26px above the labels) */
@@ -325,7 +324,8 @@ body.grid-hidden .grid-outer{height:0;overflow:hidden}
 .cell[data-t="g"]{font-size:9px;opacity:.7}
 .cell[data-t="X"],.cell[data-t="O"]{box-shadow:inset 0 -2px 0 var(--cell-mark)}
 .cell[data-t="o"][data-inst="hihat"]{box-shadow:inset 0 0 0 2px var(--cell-mark-o)}
-.cell.phead:not(.on){background:var(--c-ph);box-shadow:inset 0 0 0 2px var(--c-ph-ring)}
+/* the grid's playhead column: same color as the staff's, the accent (blue with Mono) on the empty cells */
+.cell.phead:not(.on){background:color-mix(in srgb,var(--on-ink) 20%,var(--bg));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--on-ink) 45%,transparent)}
 .cell.on.phead{filter:brightness(1.2)}
 
 /* context / row menus */
@@ -910,7 +910,7 @@ body.song-off .ly-song{display:none}
    A theme is a set of the chrome variables above, for light AND dark
    (data-palette on <html>, saved as 'ritmo.palette'; Neutral = no attribute).
    An accent (data-accent, 'ritmo.accent'; Mono = no attribute) tints the filled
-   buttons, switches, sliders, the dots and the grid's playhead. The .sheet and
+   buttons, switches, sliders, the dots and the playhead (grid + staff; blue with Mono). The .sheet and
    the notation never change: copied images look the same in every theme. */
 :root[data-palette="warm"][data-theme="light"]{
   --pri:#33302B;--sec:#55504A;--mut:#706A61;--fnt:#9A9388;
@@ -919,7 +919,6 @@ body.song-off .ly-song{display:none}
   --desk:#F5F2EC;--surf:#FFFDFA;--pri-h:#47433C;--chip-on:#E9E4DB;
   --strip:var(--bg-sb);--tray:var(--bg-c);
   --c-on:#8A847A;--c-on-h:#7C766C;--c-stick:#ADA699;--c-hh:#8A847A;--c-tom:#7A746A;--c-sn:#686259;--c-kick:#45403A;
-  --c-ph:#E9E3D8;
 }
 :root[data-palette="warm"][data-theme="dark"]{
   --pri:#FAF7F2;--sec:#DAD4CB;--mut:#A9A196;--fnt:#746D64;
@@ -929,7 +928,7 @@ body.song-off .ly-song{display:none}
   --desk:#131210;--surf:#242120;--on-pri:#1C1A18;
   --strip:#1F1D1A;--tray:#282522;
   --c-on:#958E84;--c-on-h:#A39C92;--c-stick:#655F57;--c-hh:#958E84;--c-tom:#ADA69C;--c-sn:#C4BEB4;--c-kick:#E4DFD7;
-  --cell-ink:#1C1A18;--c-ph:#3A3530;
+  --cell-ink:#1C1A18;
 }
 :root[data-palette="slate"][data-theme="light"]{
   --pri:#1E293B;--sec:#475569;--mut:#64748B;--fnt:#94A3B8;
@@ -938,7 +937,6 @@ body.song-off .ly-song{display:none}
   --desk:#F3F6F9;--surf:#fff;--pri-h:#334155;--chip-on:#E3E9F0;
   --strip:var(--bg-sb);--tray:var(--bg-c);
   --c-on:#7C8BA0;--c-on-h:#6E7D92;--c-stick:#A3B0C2;--c-hh:#7C8BA0;--c-tom:#6B7A90;--c-sn:#566479;--c-kick:#334155;
-  --c-ph:#E1E8F0;
 }
 :root[data-palette="slate"][data-theme="dark"]{
   --pri:#F8FAFC;--sec:#CBD5E1;--mut:#94A3B8;--fnt:#5B6B82;
@@ -948,7 +946,7 @@ body.song-off .ly-song{display:none}
   --desk:#0A1020;--surf:#152036;--on-pri:#0F172A;
   --strip:#111B30;--tray:#18233A;
   --c-on:#8392A8;--c-on-h:#92A1B6;--c-stick:#4E5D74;--c-hh:#8392A8;--c-tom:#9DABBF;--c-sn:#B8C3D3;--c-kick:#DDE4EE;
-  --cell-ink:#0F172A;--c-ph:#2A374C;
+  --cell-ink:#0F172A;
 }
 :root[data-palette="contrast"][data-theme="light"]{
   --pri:#000;--sec:#1F1F1F;--mut:#474747;--fnt:#6B6B6B;
@@ -957,7 +955,6 @@ body.song-off .ly-song{display:none}
   --desk:#F2F2F2;--surf:#fff;--pri-h:#262626;--chip-on:#E0E0E0;
   --strip:#fff;--tray:#EDEDED;
   --c-on:#555;--c-on-h:#444;--c-stick:#777;--c-hh:#555;--c-tom:#444;--c-sn:#2E2E2E;--c-kick:#000;
-  --c-ph:#D6D6D6;--c-ph-ring:rgba(0,0,0,.25);
 }
 :root[data-palette="contrast"][data-theme="dark"]{
   --pri:#fff;--sec:#EDEDED;--mut:#C7C7C7;--fnt:#8A8A8A;
@@ -967,7 +964,7 @@ body.song-off .ly-song{display:none}
   --desk:#000;--surf:#121212;--on-pri:#000;
   --strip:#000;--tray:#1A1A1A;
   --c-on:#AAA;--c-on-h:#BBB;--c-stick:#777;--c-hh:#AAA;--c-tom:#C4C4C4;--c-sn:#DDD;--c-kick:#fff;
-  --cell-ink:#000;--c-ph:#3A3A3A;--c-ph-ring:rgba(255,255,255,.3);
+  --cell-ink:#000;
 }
 /* accents: one hue each, a touch lighter in dark mode so it reads on the dark chrome */
 :root[data-accent="blue"]{--acc:#2563EB;--acc-h:#1D4ED8}
@@ -980,7 +977,7 @@ body.song-off .ly-song{display:none}
 :root[data-accent="orange"][data-theme="dark"]{--acc:#F06A1D;--acc-h:#F58540}
 :root[data-accent="violet"][data-theme="dark"]{--acc:#8B5CF6;--acc-h:#A78BFA}
 :root[data-accent="pink"][data-theme="dark"]{--acc:#EC4899;--acc-h:#F472B6}
-:root[data-accent]{--tog-on:var(--acc);--rng-fill:var(--acc);--c-ph:color-mix(in srgb,var(--acc) 22%,var(--bg));--c-ph-ring:color-mix(in srgb,var(--acc) 45%,transparent)}
+:root[data-accent]{--tog-on:var(--acc);--rng-fill:var(--acc)}
 :root[data-accent] .tb-btn.tb-play,:root[data-accent] .ly-primary,:root[data-accent] .ob-primary{background:var(--acc);color:#fff}
 :root[data-accent] .tb-btn.tb-play:hover,:root[data-accent] .ly-primary:hover,:root[data-accent] .ob-primary:hover{background:var(--acc-h)}
 :root[data-accent] .ly-dot{background:var(--acc)}
