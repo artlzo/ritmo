@@ -1,34 +1,24 @@
-// Ritmo — About: a small modal from Settings. The RITMO wordmark is drawn as drum tab,
-// so it's a real groove: Play it and a playhead runs across the letters while it plays.
+// Ritmo — About: a small modal from Settings. RITMO in block letters that decode out of
+// noise when it opens (a click plays it again), then hop and shine on a loop.
 
-/* each letter, 5 rows (ride, hi-hat, snare, tom, kick); '#' = a hit */
-const ABOUT_LETTERS=[
-  ['###.','#..#','###.','#.#.','#..#'],               // R
-  ['###','.#.','.#.','.#.','###'],                    // I
-  ['#####','..#..','..#..','..#..','..#..'],          // T
-  ['#...#','##.##','#.#.#','#...#','#...#'],          // M
-  ['.###.','#...#','#...#','#...#','.###.'],          // O
+/* the wordmark, in block letters (one string per letter, 6 rows each) */
+const ABOUT_ART=[
+  ['██████╗ ','██╔══██╗','██████╔╝','██╔══██╗','██║  ██║','╚═╝  ╚═╝'],                 // R
+  ['██╗','██║','██║','██║','██║','╚═╝'],                                               // I
+  ['████████╗','╚══██╔══╝','   ██║   ','   ██║   ','   ██║   ','   ╚═╝   '],             // T
+  ['███╗   ███╗','████╗ ████║','██╔████╔██║','██║╚██╔╝██║','██║ ╚═╝ ██║','╚═╝     ╚═╝'], // M
+  [' ██████╗ ','██╔═══██╗','██║   ██║','██║   ██║','╚██████╔╝',' ╚═════╝ '],             // O
 ];
-const ABOUT_ROWS=[['RD','x','hh_rd'],['HH','x','hh_x'],['SN','o','sn_o'],['T1','o','t1_o'],['BD','o','kk_o']];
-// one grid: '-' before, between and after the letters
-const ABOUT_GRID=ABOUT_ROWS.map((r,i)=>'--'+ABOUT_LETTERS.map(l=>l[i]).join('--')+'--');
+const ABOUT_NOISE='░▒▓█▚▞╬╳#%&@*+=';
 
 let ABOUT=null;
 function buildAbout(){
   const ov=mk('div','ly-modal-ov ab-ov');ov.hidden=true;
-  const m=mk('div','ly-modal ab');m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','About Ritmo');
-  // the wordmark: one span per step, so the playhead can light a column
-  const tab=mk('div','ab-tab');tab.setAttribute('role','img');tab.setAttribute('aria-label','RITMO, written as drum tab');
-  const cols=ABOUT_GRID[0].length;
-  ABOUT_ROWS.forEach(([lbl,ch],i)=>{
-    const line=mk('div','ab-line');line.setAttribute('aria-hidden','true');
-    line.appendChild(mk('span','ab-lbl',lbl+'|'));
-    for(let c=0;c<cols;c++){const hit=ABOUT_GRID[i][c]==='#';const s=mk('span',hit?'ab-c ab-hit':'ab-c',hit?ch:'-');s.dataset.c=c;line.appendChild(s)}
-    line.appendChild(mk('span','ab-lbl','|'));
-    tab.appendChild(line);
-  });
-  const play=mk('button','ab-play',ico('play-fill')+'<span>Play it</span>');play.type='button';
-  const head=mk('div','ab-head');head.append(tab,play);
+  const m=mk('div','ly-modal ab');m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','About Ritmo');m.tabIndex=-1;
+  // one block per letter, so they can hop one after another
+  const art=mk('div','ab-art');art.setAttribute('role','img');art.setAttribute('aria-label','Ritmo');art.title='Again';
+  ABOUT_ART.forEach((rows,i)=>{const l=mk('span','ab-l');l.style.setProperty('--i',i);l.setAttribute('aria-hidden','true');l.textContent=rows.join('\n');art.appendChild(l)});
+  const head=mk('div','ab-head');head.appendChild(art);
   const body=mk('div','ab-body');
   body.innerHTML=
     '<p class="ab-p"><b>Ritmo</b> is a quick way to write a drum groove, hear it, and paste the notation anywhere you write music.</p>'+
@@ -38,40 +28,31 @@ function buildAbout(){
   const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
   const foot=mk('div','ly-modal-f');foot.appendChild(done);
   m.append(head,body,foot);ov.appendChild(m);document.body.appendChild(ov);
-  ABOUT={ov,tab,play,timer:null};
-  const close=()=>{stopAbout();ov.hidden=true;if(LY.settings){LY.settings.hidden=false;const b=LY.settings.querySelector('.ab-open');if(b) b.focus()}};
+  ABOUT={ov,art,timer:null};
+  const close=()=>{clearInterval(ABOUT.timer);ov.hidden=true;if(LY.settings){LY.settings.hidden=false;const b=LY.settings.querySelector('.ab-open');if(b) b.focus()}};
   done.addEventListener('click',close);
   ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
   ov.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}});
-  play.addEventListener('click',()=>ABOUT.timer?stopAbout():playAbout());
+  art.addEventListener('click',decodeAbout);
 }
 function openAbout(){
   if(!ABOUT) buildAbout();
   if(LY.settings) LY.settings.hidden=true;
-  ABOUT.ov.hidden=false;ABOUT.play.focus();
+  ABOUT.ov.hidden=false;ABOUT.ov.querySelector('.ab').focus();
+  decodeAbout();
 }
-// play the wordmark once, as 16ths at 100 BPM (lots of hits on every letter's first column: that's the joke)
-async function playAbout(){
-  if(isPlaying&&typeof togglePlay==='function') togglePlay(); // one thing at a time
-  const cols=ABOUT_GRID[0].length,step=60/100/4;
-  try{ // the playhead runs even if sound can't start
-    await Tone.start();initAudio();await Tone.loaded();
-    const t0=Tone.now()+0.08;
-    for(let c=0;c<cols;c++) ABOUT_ROWS.forEach(([,,key],i)=>{if(ABOUT_GRID[i][c]==='#') play(key,t0+c*step)});
-  }catch(e){}
-  ABOUT.play.classList.add('on');ABOUT.play.innerHTML=ico('stop-fill')+'<span>Stop</span>';
-  let c=0;const tick=()=>{
-    ABOUT.tab.querySelectorAll('.ab-c.ph').forEach(s=>s.classList.remove('ph'));
-    if(c>=cols){stopAbout();return}
-    ABOUT.tab.querySelectorAll('.ab-c[data-c="'+c+'"]').forEach(s=>s.classList.add('ph'));
-    c++;ABOUT.timer=setTimeout(tick,step*1000);
-  };
-  ABOUT.timer=setTimeout(tick,80);
-}
-function stopAbout(){
-  if(!ABOUT) return;
-  clearTimeout(ABOUT.timer);ABOUT.timer=null;
-  if(players) ABOUT_ROWS.forEach(([,,k])=>{try{players.player(k).stop()}catch(e){}});
-  ABOUT.tab.querySelectorAll('.ab-c.ph').forEach(s=>s.classList.remove('ph'));
-  ABOUT.play.classList.remove('on');ABOUT.play.innerHTML=ico('play-fill')+'<span>Play it</span>';
+// the letters decode out of noise, left to right, then hop and shine on a loop (CSS)
+function decodeAbout(){
+  const ls=[...ABOUT.art.children],final=ABOUT_ART.map(r=>r.join('\n'));
+  clearInterval(ABOUT.timer);ABOUT.art.classList.remove('live');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ls.forEach((l,i)=>l.textContent=final[i]);ABOUT.art.classList.add('live');return}
+  const W=40,t0=performance.now(),dur=900;
+  ABOUT.timer=setInterval(()=>{
+    const k=(performance.now()-t0)/dur; // 0..1: how far the reveal has got across the word
+    let x=0;
+    ls.forEach((l,i)=>{const w=ABOUT_ART[i][0].length;
+      l.textContent=final[i].replace(/[^\s\n]/g,(ch,off)=>{const col=x+off%(w+1);return col/W<k*1.25-0.25?ch:ABOUT_NOISE[Math.random()*ABOUT_NOISE.length|0]});
+      x+=w});
+    if(k>=1){clearInterval(ABOUT.timer);ls.forEach((l,i)=>l.textContent=final[i]);ABOUT.art.classList.add('live')}
+  },40);
 }
