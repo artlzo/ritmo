@@ -4,3 +4,7 @@
 # Local-only Claude skills (installed with `npx skills add`), kept off GitHub
 .claude/skills/
 skills-lock.json
+
+# Check output (.github/visual/run.cjs, smoke.cjs)
+visual-report/
+smoke-report/

@@ -111,6 +111,24 @@ over the proven engine.
   automated preview runs the tab backgrounded, where `requestAnimationFrame`
   (and thus `Tone.Draw`/`onStep`) is paused. Verify animation in a real tab.
 
+## Before shipping (every PR)
+
+1. **Smoke check**: `node .github/visual/smoke.cjs` walks through play, tempo while playing,
+   metronome, loop, stop, Sheet view, dark/light, copy image and print, on desktop and phone, with a
+   screenshot per step in `smoke-report/`. It fails on any step that breaks or any error in the app.
+2. **Visual check**: `node .github/visual/run.cjs` screenshots 5 screens (start, Sheet, Metronome,
+   Share / ⋯ menu, Settings) in light/dark × desktop/phone on this branch and on `origin/main`, and
+   writes `visual-report/index.html`: main, branch and the changed pixels in pink. Every difference
+   must be one we meant; show Art the ones that matter. New screen worth guarding → add it to `SCENES`.
+3. GitHub runs both on every PR (`.github/workflows/checks.yml`) and comments the result. The smoke
+   check turns the PR red; the visual check never does (changes can be on purpose).
+4. Fill in `.github/pull_request_template.md` (the by-hand part is Art's: real phone, Figma paste, sound).
+5. **Beta**: a private preview of main, republished every night from main by a scheduled task
+   (and by the thread that merges, if it can). Its id is in Claude's project memory.
+
+In a sandbox where the Tone.js CDN is blocked, run them with `TONE_JS=<local Tone.js 15.3.5>` and,
+if Playwright is installed globally, `NODE_PATH=$(npm root -g)`. Outputs are git-ignored.
+
 ## Conventions
 
 - **No all-caps UI copy** — Title/sentence case only.
