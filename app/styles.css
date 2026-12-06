@@ -1116,4 +1116,3 @@ body.song-off .ly-song{display:none}
 .ab-credit-h{font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--pri)}
 @media(max-width:600px){.ab-ov,.lay-e .ab-ov{align-items:center;padding:16px 12px}.ab-art{font-size:9.5px}}
 .ab:focus{outline:none}
-.ab-sig{color:var(--mut)}

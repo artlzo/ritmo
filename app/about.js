@@ -21,8 +21,7 @@ function buildAbout(){
   const head=mk('div','ab-head');head.appendChild(art);
   const body=mk('div','ab-body');
   body.innerHTML=
-    '<p class="ab-p">Hi, I’m Arturo. I made Ritmo so I could write a groove, hear it right away, and drop the notation wherever I’m working. I hope it does the same for you.</p>'+
-    '<p class="ab-p ab-sig">Arturo Liranzo · <a href="https://liranzo.art" target="_blank" rel="noopener">liranzo.art</a></p>'+
+    '<p class="ab-p">Made by Arturo Liranzo · <a href="https://liranzo.art" target="_blank" rel="noopener">liranzo.art</a></p>'+
     '<div class="ab-credit"><span class="ab-credit-h">Acknowledgements</span>'+
     '<span>Thank you, Lou Montulli and Mike Johnston. Without your work on <a href="https://github.com/montulli/GrooveScribe" target="_blank" rel="noopener">Groove Scribe</a>, Ritmo wouldn’t exist. I’m forever grateful.</span></div>';
   const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
