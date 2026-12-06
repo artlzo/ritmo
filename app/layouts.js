@@ -339,12 +339,17 @@ function layoutE(){
   LY.saveInList=true;
   const lib=libraryPanel(),libSec=sideSec('Library',true,[lib]);
   lib.querySelector('.ly-lib-head').remove();
-  // Metronome: on/off in the playbar next to BPM (it runs the whole song, not just the grid);
-  // its settings are a sidebar section (picking a rate turns it on)
+  // Metronome: one button in the playbar, like Playback: it opens the metronome's popover —
+  // on/off, rate, sound, beat-1 accent, volume (Arturo, 2026-12-06: Playback and Metronome work the same way)
   LY.met.querySelector('.ly-car-btn').remove();
-  // The metronome has its own section: rate, sound, beat-1 accent, volume
-  const rate=LY.met.querySelector('#segMetRate');rate.style.marginBottom='0';
-  scroll.append(sideSec('Groove',true,groovePanel()),sideSec('Metronome',true,[lyBlock('Rate',rate),LY.met.querySelector('#metMore')]),sideSec('Practice',false,practicePanels(false)),libSec);
+  const mb=LY.metTog.cloneNode(true);LY.metTog.replaceWith(mb);LY.metTog=mb; // drops the old click-to-toggle
+  mb.dataset.pop='met';wirePop(mb);
+  const metPop=LY.met.querySelector('#pop-met');metPop.classList.add('pop-play','pop-metro');
+  metPop.querySelector('.pop-cap').textContent='Metronome';
+  const rate=metPop.querySelector('#segMetRate');rate.style.marginBottom='0';
+  rate.parentNode.insertBefore(lyBlock('Rate',rate),metPop.querySelector('#metMore'));
+  metPop.addEventListener('click',e=>e.stopPropagation());
+  scroll.append(sideSec('Groove',true,groovePanel()),sideSec('Practice',false,practicePanels(false)),libSec);
   const main=lq('.main');
   playSplit();
   playbar(main);
@@ -370,6 +375,11 @@ function layoutE(){
   const mxC=lq('#mixCtrl');mxC.classList.remove('m-hide');
   trayBtn(lq('#mixBtn'),'sliders-horizontal','Mixer',{caret:false});
   lq('.ly-playbar .ly-tempo').append(mk('span','ly-cap-sep'),mxC);
+  // Groove · Sheet as one icon toggle, at the end of the tray (lit = Sheet: every section in order)
+  const vw=mk('div','ly-viewtog');vw.append(mk('span','ly-cap-sep'));
+  LY.viewBtn=mk('button','ly-ib ly-icon ly-viewbtn',ico('file-text'));LY.viewBtn.type='button';
+  LY.viewBtn.addEventListener('click',()=>setView(LY.view==='sheet'?'groove':'sheet'));
+  vw.append(LY.viewBtn);lq('.ly-playbar .ly-tempo').append(vw);refView();
   // the song's sections: a row of cards under the grid, each one edited on itself
   songStrip(main);
   try{if(localStorage.getItem(SONG_OFF_KEY)==='1') document.body.classList.add('song-off')}catch(e){}
@@ -530,6 +540,7 @@ function setView(v){LY.view=v;try{localStorage.setItem(VIEW_KEY,v)}catch(e){}ref
 function refView(){
   if(!LY.viewSeg) return;
   LY.viewSeg.querySelectorAll('.seg-b').forEach(b=>{const on=b.dataset.v===LY.view;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  if(LY.viewBtn){const on=LY.view==='sheet';LY.viewBtn.classList.toggle('lit',on);LY.viewBtn.setAttribute('aria-pressed',String(on))}
 }
 // One section's ABC, from its saved groove: S is swapped to it just for the engine call
 function sectionABC(g,width){
@@ -745,7 +756,8 @@ function studioTips(){
   dyn(q('.ly-play-car'),()=>['Playback',(PR.countIn?'Count-in '+PR.countIn+(PR.countIn>1?' bars':' bar')+' · ':'')+(PR.loop?'Loops':'Plays once')]);
   tip(q('#bpmDn'),'Slower','−1 BPM');tip(q('#bpmUp'),'Faster','+1 BPM');
   tip(q('#bpmV'),'Tempo','Type a BPM, 40 to 240');
-  dyn(LY.metTog,()=>['Metronome',S.met==='off'?'Off · clicks through the whole song':'On · rate and sound in the sidebar']);
+  dyn(LY.metTog,()=>['Metronome',(S.met==='off'?'Off':'On')+' · rate, sound and volume']);
+  dyn(LY.viewBtn,()=>['Sheet view',LY.view==='sheet'?'On · every section, in order':'Off · just the section on the grid']);
   tip(q('#mixBtn'),'Mixer','Volume for each drum and the click');
   tip(q('#exportBtn'),'Share','Print, SVG or MIDI');
   tip(q('#copyPngBtn'),'Copy image','Paste the notation anywhere you write music');

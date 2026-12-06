@@ -1056,3 +1056,25 @@ body.song-off .ly-song{display:none}
 .tip-h{opacity:.72;font-weight:var(--fw-normal)}
 .tip kbd{margin-left:auto;padding:0 4px;min-width:16px;height:16px;border-radius:3px;background:color-mix(in srgb,var(--on-pri) 18%,transparent);font-family:inherit;font-size:11px;font-weight:var(--fw-medium);line-height:16px;text-align:center}
 @media(hover:none){.tip{display:none}}
+
+/* Round 4 (2026-12-06): Play is a circle; Metronome opens its popover like Playback; Groove · Sheet is one icon toggle */
+.lay-e .ly-transport .tb-play,.lay-e .ly-playbar .tb-play{border-radius:50%}
+.lay-e .ly-view,.lay-e .ly-viewbar{display:none!important}
+.ly-viewtog{display:flex;align-items:center;gap:4px}
+.song-off .ly-viewtog,.perm-on .ly-viewtog{display:none}
+.lay-e .ly-viewbtn.lit,.lay-e .ly-viewbtn.lit:hover{color:var(--on-ink)}
+.lay-e .ly-split .ly-icon.on{background:var(--hov-soft);color:var(--pri)}
+.lay-e .ly-split .ly-icon.lit.on{color:var(--on-ink)}
+.pop-metro .ly-blk{margin:var(--sp-3) 0 var(--sp-1)}
+.pop-metro .ly-blk-h{display:block;margin-bottom:var(--sp-2)}
+@media(max-width:640px){
+  .lay-e .ly-playbar .ly-split .pop{position:fixed;top:68px;left:12px;right:12px;width:auto}
+}
+@media(max-width:640px){ /* phones: one more icon in the bar (the view toggle), so the tray drops its dividers */
+  .lay-e .ly-playbar .ly-cap-sep{display:none}
+  .lay-e .ly-playbar .ly-cap{gap:0}
+}
+@media(max-width:360px){
+  .lay-e .ly-playbar .ly-ib.ly-icon,.lay-e .ly-playbar #mixBtn,.lay-e #exportBtn.ly-outline,.lay-e #copyPngBtn.ly-primary{width:30px;min-width:30px}
+}
+@media(max-width:340px){.lay-e .ly-transport .tb-play{height:32px}}
