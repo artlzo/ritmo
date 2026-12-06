@@ -233,7 +233,7 @@ function gridExtras(){
 const SONG_OFF_KEY='ritmo.songOff';
 function songOff(){return document.body.classList.contains('song-off')}
 function setSongOff(off){document.body.classList.toggle('song-off',off);try{localStorage.setItem(SONG_OFF_KEY,off?'1':'')}catch(e){}
-  if(LY.view==='sheet') renderNotation()} // the whole song on the sheet comes and goes with the sections
+}
 
 // Panels shared by A, B and D
 function sideShell(){
@@ -519,7 +519,7 @@ function songStrip(parent){
    editing (Groove), or the whole song, every section in order under its name
    (Sheet). Copy image takes what's shown. localStorage 'ritmo.view'. */
 const VIEW_KEY='ritmo.view';
-function sheetView(){return LY.view==='sheet'&&!!SONG&&!songOff()&&!permActive()}
+function sheetView(){return LY.view==='sheet'&&!!SONG&&!permActive()} // Sections on/off only shows or hides the cards, never the sheet
 function viewSwitch(parent){
   try{LY.view=localStorage.getItem(VIEW_KEY)==='sheet'?'sheet':'groove'}catch(e){LY.view='groove'}
   const seg=mk('div','seg ly-view');seg.setAttribute('role','group');seg.setAttribute('aria-label','Show on the sheet');

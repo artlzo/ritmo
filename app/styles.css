@@ -827,7 +827,7 @@ body.song-off .ly-song{display:none}
 /* Groove · Sheet: what the sheet shows (app/layouts.js viewSwitch) */
 .lay .ly-view{margin:0 0 0 var(--sp-2);flex:none;width:auto}
 .lay .ly-view .seg-b{flex:none;padding:0 var(--sp-3)}
-.song-off .ly-view,.perm-on .ly-view{display:none}
+.perm-on .ly-view{display:none}
 /* Sheet view: one block per section; a click on another one edits it */
 .sheet-sec{position:relative}
 .sheet-sec:not(.on){cursor:pointer}
@@ -838,7 +838,7 @@ body.song-off .ly-song{display:none}
 @media(max-width:640px){
   .lay-e .ly-viewbar{display:flex;justify-content:center;padding:10px 12px;flex:none;background:var(--desk)}
   .lay-e .ly-viewbar .ly-view{margin:0;height:32px}
-  .song-off .ly-viewbar,.perm-on .ly-viewbar{display:none!important}
+  .perm-on .ly-viewbar{display:none!important}
 }
 @media(max-width:640px){.sheet-sec::before{left:-8px}}
 /* Groove view: the paper is a card around the groove, centered on the desk (Sheet view keeps the full page) */
