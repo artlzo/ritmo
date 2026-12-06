@@ -353,7 +353,8 @@ async function exportVideo(){
     const file=new File([out.blob],vidFileName(),{type:'video/mp4'});
     window.__ritmoLastVideo=out; // for checks
     // phones: the share sheet (Instagram, TikTok, Messages…); elsewhere a download
-    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+    if(window.ritmoSaveFile) await window.ritmoSaveFile(file); // a host that saves files itself (the preview copy)
+    else if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
       try{await navigator.share({files:[file],title:file.name})}catch(e){}
     }else{
       const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;
