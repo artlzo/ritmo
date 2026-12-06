@@ -126,7 +126,7 @@ function layoutCommon(){
   LY.swing=mk('div','ly-field');LY.swing.append(lq('#swingRow'),lq('#swingR'));
   ctrlOf('[data-pop="bpm"]').classList.add('ly-gone');
   // Output: Share ▾ (quiet) and Copy image (the one filled button)
-  const cp=lq('#copyPngBtn');cp.className='ly-primary';cp.innerHTML=ico('image')+'<span>Copy image</span>';
+  const cp=lq('#copyPngBtn');cp.className='ly-primary';cp.innerHTML=ico(LAYOUT==='e'?'copy':'image')+'<span>Copy image</span>';
   trayBtn(lq('#exportBtn'),'export','Share',{caret:false});lq('#exportBtn').classList.add('ly-outline');
   lq('#shareBtn').classList.add('ly-gone'); // no Copy link
   lq('#moreBtn').className='ly-ib ly-ghost ly-icon';

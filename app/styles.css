@@ -1,5 +1,5 @@
 /* Icons: SVGs from app/icons.svg, sized by font-size like the icon font they replace */
-.ph,.ph-fill{display:inline-block;width:1em;height:1em;flex-shrink:0;fill:currentColor;vertical-align:-.125em}
+.ph,.ph-fill{display:inline-block;width:1em;height:1em;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:var(--ico-w);stroke-linecap:round;stroke-linejoin:round;overflow:visible;vertical-align:-.125em}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 :root{
   /* Text grays (shadcn-style roles, contrast on #fff):
@@ -34,10 +34,10 @@
   --brd:#E5E5E5;--brd-lt:#F0F0F0;
   --bg:#fff;--bg-sb:#FAFAFA;--bg-c:#F2F2F2;--bg-ch:#EAEAEA;
   --r:6px;--rs:var(--r); /* one corner radius across Ritmo: 6px, friendlier (Arturo, 2026-12-05) */
-  /* Icons — one size, one weight (Phosphor Regular; play/pause are the filled pair),
+  /* Icons — one line family (app/icons.svg, 24 grid, round ends), one size, one weight (--ico-w, in grid units: 1.75 = 1.3px at 18px),
      one color, in fixed square slots so they line up across bars.
      --ico-xs is only for chevrons that point at a menu or fold (indicators, not buttons). */
-  --ico:16px;--ico-xs:12px;--ico-slot:32px;--ico-c:var(--sec);
+  --ico:18px;--ico-w:1.75;--ico-xs:14px;--ico-slot:32px;--ico-c:var(--sec);
   --desk:#F8F8F8; /* the gray surface the sheet of paper sits on */
   --surf:#fff;    /* raised surfaces: popovers, menus, cards, the Hide grid button */
   --on-pri:#fff;--pri-h:#444; /* filled buttons (Play, primary): text on --pri, and their hover */
@@ -1018,26 +1018,29 @@ body.song-off .ly-song{display:none}
 .th-acc[data-v="blue"]{--sw:#2563EB}.th-acc[data-v="green"]{--sw:#15803D}.th-acc[data-v="orange"]{--sw:#E2560B}.th-acc[data-v="violet"]{--sw:#7C3AED}.th-acc[data-v="pink"]{--sw:#DB2777}
 :root[data-theme="dark"] .th-acc[data-v="blue"]{--sw:#3B82F6}:root[data-theme="dark"] .th-acc[data-v="green"]{--sw:#22A04B}:root[data-theme="dark"] .th-acc[data-v="orange"]{--sw:#F06A1D}:root[data-theme="dark"] .th-acc[data-v="violet"]{--sw:#8B5CF6}:root[data-theme="dark"] .th-acc[data-v="pink"]{--sw:#EC4899}
 
-/* ═══ Toolbars, icons, states, tooltips (2026-12-06) ═══
-   Icons: Phosphor Bold (a 1.5px line at 16px), one family, one size, one color.
-   Bars are icon-only; Copy image keeps its words (the one filled button).
+/* ═══ Toolbars, icons, states, tooltips (2026-12-06, after Arturo's prototype v4) ═══
+   Studio's bars are ghost buttons: just icons, no trays, no gray fills. Play is the one solid button.
    Three states, one look each:
-     hover    a soft wash
-     on       a toggle that's on (metronome, loop, stickings, toms, sections): an accent tint + accent icon
-     open     its menu is showing / selected in a set: the raised pill (like the segmented control) */
-:root{--on-bg:color-mix(in srgb,var(--acc,var(--pri)) 10%,transparent);--on-ink:var(--acc,var(--pri))}
-:root[data-theme="dark"]{--on-bg:color-mix(in srgb,var(--acc,var(--pri)) 16%,transparent)}
-.lay-e .ly-split:has(.ly-icon.lit){background:var(--on-bg);box-shadow:none}
+     hover    a soft wash behind the icon
+     on       a toggle that's on (metronome, loop, stickings, toms, sections): the icon turns blue (or the accent)
+     open     its menu is showing: the icon goes dark, like hover, and stays */
+:root{--on-ink:var(--acc,#2563EB)}
+:root[data-theme="dark"]{--on-ink:var(--acc,#60A5FA)}
+.lay-e .ly-cap{background:transparent;padding:0;gap:4px}
+.lay-e .ly-playbar .ly-ib.on,.lay-e .ly-playbar .ly-ib.on:hover,.lay-e .ly-split:has(.ly-car-btn.on){background:var(--hov-soft);box-shadow:none;color:var(--pri)}
+.lay-e .ly-split:has(.ly-icon.lit){background:transparent;box-shadow:none}
 .lay-e .ly-split .ly-icon.lit,.lay-e .ly-split .ly-icon.lit:hover{color:var(--on-ink)}
-.lay-e .ly-play-car.looping{background:var(--on-bg)}
 .lay-e .ly-play-car.looping>.ph:first-child,.lay-e .ly-play-car.looping:hover{color:var(--on-ink)}
-.lay-e .ly-play-car.looping.on{background:var(--seg-on);box-shadow:var(--seg-on-sh)}
-.lay-e .gt-tog.lit,.lay-e .gt-tog.lit:hover:not(:disabled){background:var(--on-bg);color:var(--on-ink)}
-:root[data-theme="dark"] .lay-e .gt-tog.lit{background:var(--on-bg)}
-/* icon-only: Mixer, Share, and the grid bar; square 32px slots */
-.lay-e #mixBtn .ly-lbl,.lay-e #exportBtn .ly-lbl,.lay-e .gt-lbl{display:none}
+.lay-e .gt-tog.lit,.lay-e .gt-tog.lit:hover:not(:disabled),:root[data-theme="dark"] .lay-e .gt-tog.lit{background:transparent;color:var(--on-ink)}
+.lay-e .gt-tog.lit:hover:not(:disabled){background:var(--hov-soft)}
+/* icon-only, ghost: Mixer, Share, Copy image, and the grid bar; square 32px slots */
+.lay-e #mixBtn .ly-lbl,.lay-e #exportBtn .ly-lbl,.lay-e .gt-lbl,.lay-e #copyPngBtn span{display:none}
 .lay-e #mixBtn,.lay-e .gt-b:has(.gt-lbl){width:var(--ico-slot);padding:0;justify-content:center}
-.lay-e #exportBtn.ly-outline{width:var(--ctl-h);padding:0;justify-content:center}
+.lay-e #exportBtn.ly-outline{width:var(--ico-slot);height:var(--ico-slot);padding:0;justify-content:center;border:0;background:transparent;box-shadow:none;color:var(--ico-c)}
+.lay-e #exportBtn.ly-outline:hover,.lay-e #exportBtn.ly-outline.on{background:var(--hov-soft);color:var(--pri)}
+.lay-e #copyPngBtn.ly-primary,:root[data-accent] .lay-e #copyPngBtn.ly-primary{width:var(--ico-slot);height:var(--ico-slot);padding:0;justify-content:center;background:transparent;color:var(--ico-c);box-shadow:none}
+.lay-e #copyPngBtn.ly-primary:hover,:root[data-accent] .lay-e #copyPngBtn.ly-primary:hover{background:var(--hov-soft);color:var(--pri)}
+.lay-e .ly-out{gap:4px}
 /* the grid bar: one row, left to right — fold | undo · redo | stickings · toms · sections … clear */
 .lay-e .gt{display:flex;gap:2px}
 .lay-e .gt-grp{display:flex;align-items:center;gap:2px}
