@@ -52,13 +52,13 @@ function saveMix(){ try{localStorage.setItem('ritmo.mix',JSON.stringify({v:MIX,m
    - Saturation: a touch of soft distortion on all the drums, for warmth (tape-like).
    - Reverb: a room around the kit. Each drum sends some of itself to it; the kick
      least, so the low end stays tight.
-   Punchy is the default; Original = exactly the sound Ritmo always had. Each preset has a makeup level so
+   Default (id 'original') = exactly the sound Ritmo always had. Each preset has a makeup level so
    they play at about the same loudness (louder always seems "better").
    A preference, not part of the groove: localStorage 'ritmo.sound'. */
 const FX_CH=['hh','sn','kk','tom'];
 // eq per drum: [low shelf Hz, dB], [bell Hz, dB, Q], [high shelf Hz, dB]
 const SOUND_PRESETS={
-  original:{nm:'Original',note:'The samples as they are. No EQ, reverb or warmth.',
+  original:{nm:'Default',note:'The samples as they are. No EQ, reverb or warmth.',
     eq:{},sat:0,rev:{decay:1,send:{}},gain:0},
   punchy:{nm:'Punchy',note:'Tighter kick, crisper snare, cleaner hi-hat, a small studio room.',
     eq:{kk:[[70,4],[380,-4,1.4],[4000,3]],sn:[[180,2],[900,-2,1.2],[6000,4]],
@@ -73,7 +73,7 @@ const SOUND_PRESETS={
         hh:[[400,-4],[3000,-3,1],[8000,-5]],tom:[[120,3],[500,-1,1],[4000,-3]]},
     sat:0.35,rev:{decay:1.1,send:{kk:0.03,sn:0.2,hh:0.05,tom:0.18}},gain:-0.5}
 };
-let SOUND='punchy',fx=null; // the default (Arturo, 2026-12-06): Original stays one click away
+let SOUND='original',fx=null;
 try{const v=localStorage.getItem('ritmo.sound');if(SOUND_PRESETS[v])SOUND=v}catch(e){}
 function setSound(id){
   if(!SOUND_PRESETS[id]) return;
