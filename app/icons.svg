@@ -13,6 +13,7 @@
   <symbol id="metronome" viewBox="0 0 24 24"><path d="M9.6 3.5h4.8a1 1 0 0 1 1 .8l3.3 15a1 1 0 0 1-1 1.2H6.3a1 1 0 0 1-1-1.2l3.3-15a1 1 0 0 1 1-.8z"/><path d="M12 16 17.5 7"/><path d="M7.5 16h9"/></symbol>
   <symbol id="pause-fill" viewBox="0 0 24 24"><rect fill="currentColor" stroke="none" x="6.5" y="5" width="4" height="14" rx="1.2"/><rect fill="currentColor" stroke="none" x="13.5" y="5" width="4" height="14" rx="1.2"/></symbol>
   <symbol id="play-fill" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 5.6v12.8c0 .9 1 1.4 1.7.9l9.4-6.4c.6-.4.6-1.4 0-1.8L9.7 4.7C9 4.2 8 4.7 8 5.6z"/></symbol>
+  <symbol id="stop-fill" viewBox="0 0 24 24"><rect fill="currentColor" stroke="none" x="6.5" y="6.5" width="11" height="11" rx="1.5"/></symbol>
   <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="shuffle" viewBox="0 0 24 24"><path d="M16 3.5h4.5V8"/><path d="M3.5 20.5 20.5 3.5"/><path d="M20.5 16v4.5H16"/><path d="m14.5 14.5 6 6"/><path d="M3.5 3.5 9 9"/></symbol>

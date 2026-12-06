@@ -18,7 +18,7 @@ groove → copy the notation to clipboard → paste into Figma.
   `<svg class="ph"><use href="app/icons.svg#name"/></svg>` (sized by font-size).
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
   `state` → `notation` → `audio` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
-  `library` → `export` → `midi` → `onboarding` → `main` (`main` calls `init()`). Top-level code in a
+  `library` → `export` → `midi` → `onboarding` → `layouts` → `about` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
 - `engine/` — Groove Scribe's `groove_utils.js`, `abc2svg-1.js`, `jsmidgen.js`,
@@ -75,7 +75,9 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   Settings (gear) is one small modal (`buildSettings()`): appearance, plus Staff lines 5 / 3 / 1
   (`ritmo.staff`; `staffLines()` in notation.js redraws the engine's 5-line staff in the SVG, notes don't move;
   1 line = one instrument: the grid shows only the snare row and `shownPattern()` drops the other voices from
-  notation, playback and MIDI without deleting them) and section names.
+  notation, playback and MIDI without deleting them) and section names. Its footer has "About Ritmo"
+  (`app/about.js`): the RITMO wordmark as drum tab that plays ("Play it"), Arturo's name + liranzo.art,
+  and the Groove Scribe credit (Lou Montulli, Mike Johnston, GPL v2).
   Corners: one radius token, `--r` (6px); the notation `.sheet` keeps 4px.
   Popovers and menus call `keepInView()` so they never leave the screen.
 - **Theme**: chrome colors are CSS variables on `:root`; `:root[data-theme="dark"]`

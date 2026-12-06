@@ -1090,3 +1090,32 @@ body.song-off .ly-song{display:none}
 .gt-tog[hidden]{display:none}
 .song-off .pb-view,.perm-on .pb-view{display:none}
 @media(max-width:640px){.lay-e .ly-view{display:none}} /* phones: Sheet view is in the ⋯ menu */
+
+/* ─── ABOUT ─── from Settings (app/about.js): the RITMO wordmark is drum tab, and it plays */
+.ly-set-f{justify-content:space-between;align-items:center}
+.ab-open{display:inline-flex;align-items:center;gap:6px;height:var(--ctl-h);padding:0 var(--sp-2);margin-left:calc(-1 * var(--sp-2));border:0;border-radius:var(--r);background:transparent;font-family:inherit;font-weight:var(--fw-medium);font-size:var(--fs-sm);color:var(--sec);cursor:pointer;transition:background .12s,color .12s}
+.ab-open .ph{font-size:16px;color:var(--ico-c)}
+.ab-open:hover{background:var(--hov-soft);color:var(--pri)}
+.ab{width:400px;gap:20px}
+.ab-head{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);margin:-20px -20px 0;padding:28px 16px 16px;border-bottom:1px solid var(--brd);background:var(--desk);border-radius:var(--r) var(--r) 0 0}
+.ab-tab{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;line-height:16px;color:var(--mut);white-space:pre;user-select:none;font-variant-ligatures:none}
+.ab-line{display:flex}
+.ab-c,.ab-lbl{display:inline-block;width:1ch;text-align:center;border-radius:2px;transition:background .06s,color .06s}
+.ab-lbl{width:auto;color:var(--mut);opacity:.7}
+.ab-line .ab-lbl:first-child{margin-right:2px}
+.ab-c{opacity:.28}
+.ab-hit{opacity:1;color:var(--pri);font-weight:700}
+.ab-c.ph{opacity:1;background:color-mix(in srgb,var(--on-ink) 22%,transparent)}
+.ab-hit.ph{color:var(--on-ink)}
+.ab-play{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;border:1px solid var(--brd);border-radius:999px;background:var(--surf);box-shadow:var(--sh-xs);font-family:inherit;font-weight:var(--fw-medium);font-size:var(--fs-xs);color:var(--sec);cursor:pointer;transition:background .12s,color .12s}
+.ab-play .ph{font-size:14px}
+.ab-play:hover{background:var(--hov-soft);color:var(--pri)}
+.ab-play.on{color:var(--on-ink)}
+.ab-body{display:flex;flex-direction:column;gap:var(--sp-3)}
+.ab-p{margin:0;font-size:var(--fs-sm);line-height:var(--lh-sm);color:var(--sec)}
+.ab-p b{font-weight:var(--fw-semi);color:var(--pri)}
+.ab a{color:var(--pri);font-weight:var(--fw-medium);text-decoration:underline;text-decoration-color:var(--brd-h);text-underline-offset:3px}
+.ab a:hover{text-decoration-color:currentColor}
+.ab-credit{display:flex;flex-direction:column;gap:4px;padding:var(--sp-3);border-radius:var(--r);background:var(--tray);font-size:var(--fs-xs);line-height:var(--lh-xs);color:var(--mut)}
+.ab-credit-h{font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--pri)}
+@media(max-width:600px){.ab-ov,.lay-e .ab-ov{align-items:center;padding:16px 12px}.ab-tab{font-size:11.5px;line-height:14px}}
