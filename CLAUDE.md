@@ -38,7 +38,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   engine's `tablatureToABCNotationPerNote` (groove_utils.js:548).
 - **Audio** (`app/audio.js`): real Groove Scribe drum samples (`samples/`)
   loaded into `Tone.Players`, triggered by Ritmo's sequencer (`SAMPLE_FILES`). Drums run through
-  `buildFx()` (EQ, saturation, reverb; Mixer › Sound presets, `SOUND_PRESETS`); the click skips it.
+  `buildFx()` (EQ, saturation, reverb; Mixer › Sound presets, `SOUND_PRESETS`, Punchy by default); the click skips it.
 - **Playhead**: reuses the engine's `highlightNoteInABCSVGByIndex()` +
   `#abcNoteNum_<uid>_<N>` rects; `onStep` highlights `#sounding-steps-so-far`.
 - **Export** (`app/export.js`): copy-PNG rasterizes the engine SVG to the clipboard.
