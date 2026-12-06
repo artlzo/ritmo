@@ -47,6 +47,7 @@ function wireLayouts(){
   const _sync=syncControls; syncControls=function(){_sync();syncLayout()};
   syncLayout();
   syncPractice(); // the panels above were built after init's syncAll: fill them in
+  studioTips();
   if(typeof alignNotation==='function') requestAnimationFrame(alignNotation);
 }
 
@@ -125,7 +126,7 @@ function layoutCommon(){
   LY.swing=mk('div','ly-field');LY.swing.append(lq('#swingRow'),lq('#swingR'));
   ctrlOf('[data-pop="bpm"]').classList.add('ly-gone');
   // Output: Share ▾ (quiet) and Copy image (the one filled button)
-  const cp=lq('#copyPngBtn');cp.className='ly-primary';cp.innerHTML=ico('image')+'<span>Copy image</span>';
+  const cp=lq('#copyPngBtn');cp.className='ly-primary';cp.innerHTML=ico(LAYOUT==='e'?'copy':'image')+'<span>Copy image</span>';
   trayBtn(lq('#exportBtn'),'export','Share',{caret:false});lq('#exportBtn').classList.add('ly-outline');
   lq('#shareBtn').classList.add('ly-gone'); // no Copy link
   lq('#moreBtn').className='ly-ib ly-ghost ly-icon';
@@ -178,7 +179,7 @@ function playSplit(){
 function syncPlayCar(){
   const c=document.querySelector('.ly-play-car');if(!c) return;
   c.classList.toggle('looping',PR.loop);c.classList.toggle('ci',PR.countIn>0);
-  c.title='Playback: '+(PR.countIn?'count-in '+PR.countIn+(PR.countIn>1?' bars':' bar')+', ':'')+(PR.loop?'loop':'play once');
+  c.removeAttribute('title'); // its tip reads the state when shown (studioTips)
 }
 
 /* ─── the grid toolbar ─── one bar on top of the grid, in groups:
@@ -338,12 +339,17 @@ function layoutE(){
   LY.saveInList=true;
   const lib=libraryPanel(),libSec=sideSec('Library',true,[lib]);
   lib.querySelector('.ly-lib-head').remove();
-  // Metronome: on/off in the playbar next to BPM (it runs the whole song, not just the grid);
-  // its settings are a sidebar section (picking a rate turns it on)
+  // Metronome: one button in the playbar, like Playback: it opens the metronome's popover —
+  // on/off, rate, sound, beat-1 accent, volume (Arturo, 2026-12-06: Playback and Metronome work the same way)
   LY.met.querySelector('.ly-car-btn').remove();
-  // The metronome has its own section: rate, sound, beat-1 accent, volume
-  const rate=LY.met.querySelector('#segMetRate');rate.style.marginBottom='0';
-  scroll.append(sideSec('Groove',true,groovePanel()),sideSec('Metronome',true,[lyBlock('Rate',rate),LY.met.querySelector('#metMore')]),sideSec('Practice',false,practicePanels(false)),libSec);
+  const mb=LY.metTog.cloneNode(true);LY.metTog.replaceWith(mb);LY.metTog=mb; // drops the old click-to-toggle
+  mb.dataset.pop='met';wirePop(mb);
+  const metPop=LY.met.querySelector('#pop-met');metPop.classList.add('pop-play','pop-metro');
+  metPop.querySelector('.pop-cap').textContent='Metronome';
+  const rate=metPop.querySelector('#segMetRate');rate.style.marginBottom='0';
+  rate.parentNode.insertBefore(lyBlock('Rate',rate),metPop.querySelector('#metMore'));
+  metPop.addEventListener('click',e=>e.stopPropagation());
+  scroll.append(sideSec('Groove',true,groovePanel()),sideSec('Practice',false,practicePanels(false)),libSec);
   const main=lq('.main');
   playSplit();
   playbar(main);
@@ -369,6 +375,7 @@ function layoutE(){
   const mxC=lq('#mixCtrl');mxC.classList.remove('m-hide');
   trayBtn(lq('#mixBtn'),'sliders-horizontal','Mixer',{caret:false});
   lq('.ly-playbar .ly-tempo').append(mk('span','ly-cap-sep'),mxC);
+  phoneMore(); // phones: everything but Play and tempo goes under ⋯
   // the song's sections: a row of cards under the grid, each one edited on itself
   songStrip(main);
   try{if(localStorage.getItem(SONG_OFF_KEY)==='1') document.body.classList.add('song-off')}catch(e){}
@@ -517,7 +524,7 @@ function viewSwitch(parent){
   try{LY.view=localStorage.getItem(VIEW_KEY)==='sheet'?'sheet':'groove'}catch(e){LY.view='groove'}
   const seg=mk('div','seg ly-view');seg.setAttribute('role','group');seg.setAttribute('aria-label','Show on the sheet');
   [['groove','Groove','Just the section you’re editing'],['sheet','Sheet','Every section, in order']].forEach(([v,lbl,tip])=>{
-    const b=mk('button','seg-b',lbl);b.type='button';b.dataset.v=v;b.title=tip;
+    const b=mk('button','seg-b',LAYOUT==='e'?ico(v==='sheet'?'file-text':'groove'):lbl);b.type='button';b.dataset.v=v;b.title=tip;
     b.addEventListener('click',()=>setView(v));seg.appendChild(b)});
   parent.appendChild(seg);LY.viewSeg=seg;refView();
   // phones: the playbar is one slim row with no room left, so the switch sits over the sheet instead
@@ -529,6 +536,7 @@ function setView(v){LY.view=v;try{localStorage.setItem(VIEW_KEY,v)}catch(e){}ref
 function refView(){
   if(!LY.viewSeg) return;
   LY.viewSeg.querySelectorAll('.seg-b').forEach(b=>{const on=b.dataset.v===LY.view;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  if(LY.viewBtn){const on=LY.view==='sheet';LY.viewBtn.classList.toggle('lit',on);LY.viewBtn.setAttribute('aria-pressed',String(on))}
 }
 // One section's ABC, from its saved groove: S is swapped to it just for the engine call
 function sectionABC(g,width){
@@ -615,7 +623,7 @@ function renderSong(){
     const top=mk('div','ly-sc-top');
     const nm=mk('span','ly-sc-nm',sec.nm);
     top.append(mk('span','ly-sc-i',String(i+1)),nm);
-    const more=mk('button','ly-card-more ly-sc-more',ico('dots-three'));more.type='button';more.title=sec.nm+' options';more.setAttribute('aria-label',sec.nm+' options');
+    const more=mk('button','ly-card-more ly-sc-more',ico('dots-three'));more.type='button';more.setAttribute('aria-label',sec.nm+' options');tip(more,'Section options','Rename, duplicate, move, delete');
     c.append(top,mk('div','ly-sc-sheet',thumbSvg(sec.g)),more);
     // a click picks the card; on the picked card, a click on its name renames it
     c.addEventListener('click',e=>{if(e.target.closest('.ly-sc-more')||nm.isContentEditable) return;
@@ -631,7 +639,7 @@ function renderSong(){
       ...(n>1?[['Delete',()=>deleteSection(i),'rm-danger']]:[])])});
     row.appendChild(c);
   });
-  const add=mk('button','ly-sc-add',ico('plus')+'<span>Section</span>');add.type='button';add.title='Add a section: a copy of the selected one, to change';
+  const add=mk('button','ly-sc-add',ico('plus')+'<span>Section</span>');add.type='button';tip(add,'Add section','Starts as a copy of the selected one');
   add.addEventListener('click',()=>addSection(SONG.active,false));
   row.appendChild(add);
   const cur=row.querySelector('.ly-sc.on');if(cur) cur.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -733,4 +741,57 @@ function syncMeta(){
   const tt=LY.meta.querySelector('.ly-meta-t'),aa=LY.meta.querySelector('.ly-meta-a');
   tt.textContent=t||'Untitled groove';tt.classList.toggle('ly-ph',!t);
   aa.textContent=a||'Add an author';aa.classList.toggle('ly-ph',!a);
+}
+
+/* ─── tooltips ─── every control in the bars says what it is: a name, a line on what
+   it does, and its key. Names match the menus they open; state shows in the hint. */
+function studioTips(){
+  const q=s=>document.querySelector(s);
+  const dyn=(el,fn)=>{if(!el) return;el._tip=fn;if(!el.getAttribute('aria-label')) el.setAttribute('aria-label',fn()[0]);el.dataset.tip='';el.removeAttribute('title')}; // the words are read when it shows
+  dyn(q('#playBtn'),()=>[isPlaying?'Pause':'Play',isPlaying?'Stops and goes back to the start':(PR.countIn?'After a '+PR.countIn+'-bar count-in':''),'Space']);
+  dyn(q('.ly-play-car'),()=>['Playback',(PR.countIn?'Count-in '+PR.countIn+(PR.countIn>1?' bars':' bar')+' · ':'')+(PR.loop?'Loops':'Plays once')]);
+  tip(q('#bpmDn'),'Slower','−1 BPM');tip(q('#bpmUp'),'Faster','+1 BPM');
+  tip(q('#bpmV'),'Tempo','Type a BPM, 40 to 240');
+  dyn(LY.metTog,()=>['Metronome',(S.met==='off'?'Off':'On')+' · rate, sound and volume']);
+  tip(q('#mixBtn'),'Mixer','Volume for each drum and the click');
+  tip(q('#exportBtn'),'Share','Print, SVG or MIDI');
+  tip(q('#copyPngBtn'),'Copy image','Paste the notation anywhere you write music');
+  tip(LY.gear,'Settings','Theme and accent');
+  tip(LY.meta,'Title and author');
+  tip(LY.save,'Save','Adds this groove to My grooves');
+  document.querySelectorAll('.ly-side-open').forEach(b=>tip(b,'Show sidebar'));
+  document.querySelectorAll('.ly-side-head .ly-ib').forEach(b=>tip(b,'Hide sidebar'));
+  document.querySelectorAll('.ly-view .seg-b').forEach(b=>b.dataset.v==='groove'?tip(b,'Groove','Just the section on the grid'):tip(b,'Sheet','Every section, in order'));
+  dyn(q('#dockTab'),()=>gridHidden?['Show grid','Back to editing']:['Hide grid','See the whole sheet']);
+  tip(LY.undo,'Undo','','⌘Z');tip(LY.redo,'Redo','','⌘Y');
+  tip(LY.gtStick,'Stickings','Adds a row for R and L');
+  tip(LY.gtToms,'Toms','Rows for the high and low tom');
+  tip(LY.gtSec,'Sections','The song’s parts, as cards under the grid');
+  const clr=q('#gridTools .gt-end .gt-b');tip(clr,'Clear','Removes every note in this section');
+  tip(q('#addMeasBtn'),'Add measure');
+}
+
+/* ─── phones: a calm playbar ─── ☰ · ▶ − 80 + · ⋯  (Arturo, 2026-12-06: seven icons was too much).
+   The ⋯ lists what the bar holds on desktop; each row opens that same popover as a card. */
+function phoneMore(){
+  const wrap=mk('div','tb-ctrl ly-pbmore');
+  const btn=mk('button','ly-ib ly-icon',ico('dots-three'));btn.type='button';btn.id='pbMoreBtn';btn.dataset.pop='pbmore';
+  const pop=mk('div','pop pop-menu pop-pbmore');pop.id='pop-pbmore';
+  const list=mk('div','pop-acts');pop.appendChild(list);
+  const openPop=id=>{closePops(id);const p=document.getElementById('pop-'+id);p.classList.add('open');keepInView(p)};
+  const rows=[
+    ['repeat','Playback',()=>PR.loop?'Loops':'Plays once',()=>openPop('play')],
+    ['metronome','Metronome',()=>S.met==='off'?'Off':'On',()=>openPop('met')],
+    ['sliders-horizontal','Mixer',null,()=>openPop('mix')],
+    ['export','Share',null,()=>openPop('export')],
+    ['copy','Copy image',null,()=>{closePops(null);lq('#copyPngBtn').click()}],
+  ];
+  const refresh=()=>list.querySelectorAll('.pb-st').forEach((el,i)=>{const f=rows.filter(r=>r[2])[i][2];el.textContent=f()});
+  rows.forEach(([ic,lb,st,fn])=>{
+    const b=mk('button','pop-act pb-row',ico(ic)+`<span class="pb-lb">${lb}</span>`+(st?'<span class="pb-st"></span>':'')+(lb==='Copy image'?'':ico('caret-right','pb-car')));
+    b.type='button';b.addEventListener('click',e=>{e.stopPropagation();fn()});list.appendChild(b)});
+  btn.addEventListener('click',refresh);
+  wirePop(btn);
+  wrap.append(btn,pop);
+  lq('.ly-playbar .ly-out').appendChild(wrap);
 }

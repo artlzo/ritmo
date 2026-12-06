@@ -70,8 +70,8 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   Stickings · Toms · Sections ··· Clear. Sections shows/hides the whole
   row of section cards under the grid (`ritmo.songOff`); each card has its own ⋯
   (Rename, Duplicate, Clear notes, Move, Delete), and a click on the picked card's
-  name renames it. Metronome on/off is in the top playbar next to BPM (it runs
-  the whole song, not just the grid); its rate is in the sidebar's Groove section.
+  name renames it. Metronome is one icon in the top playbar, like Playback: it opens a popover with on/off,
+  rate, sound, accent and volume (it runs the whole song, not just the grid). Groove · Sheet is a two-icon switch at the playbar's left end. On phones the playbar is ☰ · Play · − BPM + · ⋯ (`phoneMore()`), the rest opens from ⋯.
   Settings (gear) is one small modal, Appearance only (`buildSettings()`).
   Corners: one radius token, `--r` (6px); the notation `.sheet` keeps 4px.
   Popovers and menus call `keepInView()` so they never leave the screen.

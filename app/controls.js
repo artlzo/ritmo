@@ -267,3 +267,52 @@ function wireTheme(){
   THEME_MQ.addEventListener('change',applyTheme); // follow the system while on System
   applyTheme();
 }
+
+/* ═══ TOOLTIPS ═══ One look for every hint: the name, an optional line on what it
+   does, and its key. tip(el,label,hint,key) sets them (el._tip=()=>[label,hint,key]
+   for ones that change, like Play / Pause); any other title= is shown the same way,
+   without the browser's slow native box. Mouse and pen only: never on touch. */
+const IS_MAC=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||'');
+function keyLbl(k){return IS_MAC?k:k.replace('⌘','Ctrl+').replace('⇧','Shift+')}
+function tip(el,label,hint,key){
+  if(!el) return el;
+  el.dataset.tip=label;
+  if(hint) el.dataset.tipHint=hint; else delete el.dataset.tipHint;
+  if(key) el.dataset.kbd=key; else delete el.dataset.kbd;
+  el.removeAttribute('title');
+  if(!el.getAttribute('aria-label')&&!el.textContent.trim()) el.setAttribute('aria-label',label);
+  return el;
+}
+let tipBox=null,tipT=null,tipOn=null,tipShut=0;
+function hideTip(){clearTimeout(tipT);if(tipOn){tipShut=Date.now();tipOn=null}if(tipBox) tipBox.classList.remove('show')}
+function showTip(el){
+  if(el.title){el.dataset.tip=el.title;delete el.dataset.tipHint;el.removeAttribute('title')} // code that sets title= later still wins
+  const [l,h,k]=el._tip?el._tip():[el.dataset.tip,el.dataset.tipHint,el.dataset.kbd];
+  if(!l||!el.isConnected) return;
+  const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+  tipBox.innerHTML=`<span class="tip-l">${esc(l)}${k?`<kbd>${esc(keyLbl(k))}</kbd>`:''}</span>${h?`<span class="tip-h">${esc(h)}</span>`:''}`;
+  const r=el.getBoundingClientRect();tipBox.style.left='0';tipBox.style.top='0';tipBox.classList.add('show');
+  const tw=tipBox.offsetWidth,th=tipBox.offsetHeight,g=8;
+  let y=r.bottom+g; if(y+th>innerHeight-g) y=r.top-g-th;
+  const x=Math.max(g,Math.min(innerWidth-tw-g,r.left+r.width/2-tw/2));
+  tipBox.style.left=x+'px';tipBox.style.top=y+'px';tipOn=el;
+}
+function wireTips(){
+  tipBox=document.createElement('div');tipBox.className='tip';tipBox.setAttribute('role','tooltip');document.body.appendChild(tipBox);
+  document.addEventListener('pointerover',e=>{
+    if(e.pointerType==='touch') return;
+    const el=e.target.closest&&e.target.closest('[data-tip],[title]');
+    if(el===tipOn) return;
+    hideTip();
+    if(!el||el.classList.contains('on')&&el.dataset.pop) return; // its menu is open: the menu says it all
+    // moving along a bar: the next tip shows at once
+    const wait=Date.now()-tipShut<500?0:450;
+    tipT=setTimeout(()=>showTip(el),wait);
+  });
+  document.addEventListener('pointerout',e=>{const el=e.target.closest&&e.target.closest('[data-tip],[title]');if(el&&!el.contains(e.relatedTarget)) hideTip()});
+  ['pointerdown','keydown','wheel'].forEach(t=>document.addEventListener(t,()=>{clearTimeout(tipT);if(tipOn){tipOn=null;tipShut=0}tipBox.classList.remove('show')},true));
+  document.addEventListener('scroll',hideTip,true);
+  // keyboard: show on focus-visible, so tabbing through a bar explains it too
+  document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-tip],[title]');if(el&&el.matches(':focus-visible')){hideTip();tipT=setTimeout(()=>showTip(el),300)}});
+  document.addEventListener('focusout',hideTip);
+}
