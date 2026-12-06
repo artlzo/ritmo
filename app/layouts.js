@@ -761,7 +761,7 @@ function studioTips(){
   tip(q('#bpmV'),'Tempo','Type a BPM, 40 to 240');
   dyn(LY.metTog,()=>['Metronome',(S.met==='off'?'Off':'On')+' · rate, sound and volume']);
   tip(q('#mixBtn'),'Mixer','Volume for each drum and the click');
-  tip(q('#exportBtn'),'Share','Print, SVG or MIDI');
+  tip(q('#exportBtn'),'Share','Print, SVG, MIDI or video');
   tip(q('#copyPngBtn'),'Copy image','Paste the notation anywhere you write music');
   tip(LY.gear,'Settings','Theme and accent');
   tip(LY.meta,'Title and author');
