@@ -82,9 +82,10 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   On top: Settings › Theme (Neutral / Warm / Slate / Contrast, `data-palette`, `ritmo.palette`)
   and Accent (Mono / Blue / Green / Orange / Violet / Pink, `data-accent`, `ritmo.accent`), both
   set by the same `<head>` script; the defaults are no attribute. CSS at the end of styles.css.
-- **Practice** (`app/practice.js`, sidebar › Practice above Permutations): count-in
-  (Off / 1 / 2 bars, counts in the Play button), Loop (bar range, ∞/2/4/8×; off = play
-  once), Speed trainer (start → target BPM, step every N loops; tempo goes back on Stop).
+- **Playback + Practice** (`app/practice.js`): Playback = count-in
+  (Off / 1 / 2 bars, counts in the Play button) and Loop (bar range, ∞/2/4/8×; off = play
+  once), in Studio a popover on the loop button first in the playbar tray (`playSplit()` in `app/layouts.js`; its
+  loop icon is lit while Play loops). Sidebar › Practice keeps the Speed trainer (start → target BPM, step every N loops; tempo goes back on Stop).
   Saved in `localStorage` `ritmo.practice`, not in the groove. `PM.from/to` = the looped steps.
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new
   sequence on the next step at the same spot in the bar — never restart from 0.

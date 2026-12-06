@@ -1,5 +1,5 @@
 // Ritmo — Practice playback: count-in, loop (range of bars, how many times) and
-// the speed trainer. The settings are saved in localStorage 'ritmo.practice';
+// the speed trainer. Count-in and loop are Playback (Play's ▾ in Studio). The settings are saved in localStorage 'ritmo.practice';
 // they're practice, not part of the groove, so they don't go into the URL,
 // the saved grooves or the song's sections.
 //
@@ -100,21 +100,36 @@ function showStat(){
   if(show) el.textContent='Loop '+(RUN.pass+1)+(lim?' of '+lim:'');
 }
 
-/* ─── the Practice panel ─── (sidebar › Practice, above Permutations) */
-function practicePanel(){
-  const p=document.createElement('div');p.className='pnl pr';p.id='practice';
-  const tog=id=>`<label class="tog"><input type="checkbox" id="${id}"><span class="tog-s"></span></label>`;
-  const num=(id,min,max,lbl)=>`<input type="number" class="pr-in" id="${id}" min="${min}" max="${max}" inputmode="numeric" aria-label="${lbl}">`;
+/* ─── the panels ───
+   Playback (count-in, loop): how Play plays. In Studio it's the popover on Play's ▾;
+   in the other layouts it sits at the top of Practice.
+   Practice (speed trainer): sidebar › Practice, above Permutations. */
+function prTog(id){return `<label class="tog"><input type="checkbox" id="${id}"><span class="tog-s"></span></label>`}
+function prChanged(replay){savePractice();syncPractice();if(replay) recreateSeq();}
+function playbackPanel(){
+  const p=document.createElement('div');p.className='pnl pr';p.id='playback';
   p.innerHTML=
     `<div class="pr-blk"><span class="ly-blk-h">Count-in</span>
       <div class="seg" id="segCountIn"><button class="seg-b" type="button" data-ci="0">Off</button><button class="seg-b" type="button" data-ci="1">1 bar</button><button class="seg-b" type="button" data-ci="2">2 bars</button></div></div>
-    <div class="pr-blk"><div class="pop-row-between"><span class="pop-cap">Loop</span>${tog('loopTog')}</div>
+    <div class="pr-blk"><div class="pop-row-between"><span class="pop-cap">Loop</span>${prTog('loopTog')}</div>
       <p class="pop-note" id="loopNote"></p>
       <div class="pr-body" id="loopBody">
         <div class="pr-row" id="loopRange"><span class="pr-lbl">Bars</span><select class="sel" id="loopFrom" aria-label="First bar"></select><span class="pr-to">to</span><select class="sel" id="loopTo" aria-label="Last bar"></select></div>
         <div class="pr-row"><span class="pr-lbl">Repeat</span><div class="seg" id="segLoopTimes"><button class="seg-b" type="button" data-t="0" title="Until you stop">∞</button><button class="seg-b" type="button" data-t="2">2×</button><button class="seg-b" type="button" data-t="4">4×</button><button class="seg-b" type="button" data-t="8">8×</button></div></div>
-      </div></div>
-    <div class="pr-blk"><div class="pop-row-between"><span class="pop-cap">Speed trainer</span>${tog('trainTog')}</div>
+      </div></div>`;
+  const $=s=>p.querySelector(s);
+  p.querySelectorAll('#segCountIn .seg-b').forEach(b=>b.addEventListener('click',()=>{PR.countIn=+b.dataset.ci;prChanged()}));
+  $('#loopTog').addEventListener('change',e=>{PR.loop=e.target.checked;if(!PR.loop)PR.trainer=false;prChanged(true)});
+  $('#loopFrom').addEventListener('change',e=>{PR.from=+e.target.value;const t=loopBars()[1];if(PR.from>t)PR.to=PR.from;prChanged(true)});
+  $('#loopTo').addEventListener('change',e=>{const v=+e.target.value;PR.to=v===S.measures-1?-1:v;if(PR.from>v)PR.from=v;prChanged(true)});
+  p.querySelectorAll('#segLoopTimes .seg-b').forEach(b=>b.addEventListener('click',()=>{PR.times=+b.dataset.t;prChanged()}));
+  return p;
+}
+function practicePanel(){
+  const p=document.createElement('div');p.className='pnl pr';p.id='practice';
+  const num=(id,min,max,lbl)=>`<input type="number" class="pr-in" id="${id}" min="${min}" max="${max}" inputmode="numeric" aria-label="${lbl}">`;
+  p.innerHTML=
+    `<div class="pr-blk"><div class="pop-row-between"><span class="pop-cap">Speed trainer</span>${prTog('trainTog')}</div>
       <p class="pop-note" id="trainNote"></p>
       <div class="pr-body pr-grid" id="trainBody">
         <label class="pr-f"><span class="pr-lbl">Start</span>${num('trStart',40,240,'Start tempo')}<span class="pr-u">BPM</span></label>
@@ -123,41 +138,39 @@ function practicePanel(){
         <label class="pr-f"><span class="pr-lbl">Every</span>${num('trEvery',1,32,'Loops per step')}<span class="pr-u">loops</span></label>
       </div></div>`;
   const $=s=>p.querySelector(s);
-  const changed=(replay)=>{savePractice();syncPractice();if(replay) recreateSeq();};
-  p.querySelectorAll('#segCountIn .seg-b').forEach(b=>b.addEventListener('click',()=>{PR.countIn=+b.dataset.ci;changed()}));
-  $('#loopTog').addEventListener('change',e=>{PR.loop=e.target.checked;if(!PR.loop)PR.trainer=false;changed(true)});
-  $('#loopFrom').addEventListener('change',e=>{PR.from=+e.target.value;const t=loopBars()[1];if(PR.from>t)PR.to=PR.from;changed(true)});
-  $('#loopTo').addEventListener('change',e=>{const v=+e.target.value;PR.to=v===S.measures-1?-1:v;if(PR.from>v)PR.from=v;changed(true)});
-  p.querySelectorAll('#segLoopTimes .seg-b').forEach(b=>b.addEventListener('click',()=>{PR.times=+b.dataset.t;changed()}));
-  $('#trainTog').addEventListener('change',e=>{PR.trainer=e.target.checked;if(PR.trainer)PR.loop=true;changed(true)});
+  $('#trainTog').addEventListener('change',e=>{PR.trainer=e.target.checked;if(PR.trainer)PR.loop=true;prChanged(true)});
   [['#trStart','tStart',clampBpm],['#trTarget','tTarget',clampBpm],['#trStep','tStep',v=>Math.max(1,Math.min(40,Math.round(+v)||5))],['#trEvery','tEvery',v=>Math.max(1,Math.min(32,Math.round(+v)||1))]]
-    .forEach(([s,k,f])=>$(s).addEventListener('change',e=>{PR[k]=f(e.target.value);changed()}));
+    .forEach(([s,k,f])=>$(s).addEventListener('change',e=>{PR[k]=f(e.target.value);prChanged()}));
   return p;
 }
 function syncPractice(){
   markLoopRange();
-  const p=document.getElementById('practice');if(!p) return;
-  const $=s=>p.querySelector(s);
-  p.querySelectorAll('#segCountIn .seg-b').forEach(b=>b.classList.toggle('on',+b.dataset.ci===PR.countIn));
-  $('#loopTog').checked=PR.loop;
-  $('#loopBody').classList.toggle('off',!PR.loop);
-  const perm=permActive(),many=S.measures>1&&!perm,[f,t]=loopBars();
-  $('#loopRange').hidden=!many;
-  if(many){
-    const opts=sel=>{if(sel.options.length!==S.measures) sel.innerHTML=Array.from({length:S.measures},(_,i)=>`<option value="${i}">${i+1}</option>`).join('')};
-    opts($('#loopFrom'));opts($('#loopTo'));$('#loopFrom').value=f;$('#loopTo').value=t;
+  const $=s=>document.querySelector(s);
+  if(typeof syncPlayCar==='function') syncPlayCar();
+  if($('#playback')){
+    document.querySelectorAll('#segCountIn .seg-b').forEach(b=>b.classList.toggle('on',+b.dataset.ci===PR.countIn));
+    $('#loopTog').checked=PR.loop;
+    $('#loopBody').classList.toggle('off',!PR.loop);
+    const perm=permActive(),many=S.measures>1&&!perm,[f,t]=loopBars();
+    $('#loopRange').hidden=!many;
+    if(many){
+      const opts=sel=>{if(sel.options.length!==S.measures) sel.innerHTML=Array.from({length:S.measures},(_,i)=>`<option value="${i}">${i+1}</option>`).join('')};
+      opts($('#loopFrom'));opts($('#loopTo'));$('#loopFrom').value=f;$('#loopTo').value=t;
+    }
+    const times=PR.times,reps=!PR.loop?'':times?times+' times':'until you stop';
+    $('#loopNote').textContent=!PR.loop?'Plays the groove once, then stops.'
+      :perm?'Loops the whole permutation sheet, '+reps+'.'
+      :(S.measures>1&&(f>0||t<S.measures-1)?'Loops '+(f===t?'bar '+(f+1):'bars '+(f+1)+'–'+(t+1))+', '+reps+'.':'Loops the groove, '+reps+'.');
+    document.querySelectorAll('#segLoopTimes .seg-b').forEach(b=>b.classList.toggle('on',+b.dataset.t===PR.times));
   }
-  const times=PR.times,reps=!PR.loop?'':times?times+' times':'until you stop';
-  $('#loopNote').textContent=!PR.loop?'Plays the groove once, then stops.'
-    :perm?'Loops the whole permutation sheet, '+reps+'.'
-    :(S.measures>1&&(f>0||t<S.measures-1)?'Loops '+(f===t?'bar '+(f+1):'bars '+(f+1)+'–'+(t+1))+', '+reps+'.':'Loops the groove, '+reps+'.');
-  p.querySelectorAll('#segLoopTimes .seg-b').forEach(b=>b.classList.toggle('on',+b.dataset.t===PR.times));
-  $('#trainTog').checked=PR.trainer;
-  $('#trainBody').classList.toggle('off',!PR.trainer);
-  $('#trStart').value=PR.tStart;$('#trTarget').value=PR.tTarget;$('#trStep').value=PR.tStep;$('#trEvery').value=PR.tEvery;
-  const up=PR.tTarget>=PR.tStart;
-  $('#trainNote').textContent=PR.tStart===PR.tTarget?'Start and target are the same: it stays at '+PR.tStart+' BPM.'
-    :'Starts at '+PR.tStart+' BPM and '+(up?'adds ':'takes off ')+PR.tStep+' every '+(PR.tEvery>1?PR.tEvery+' loops':'loop')+' until '+PR.tTarget+'.';
+  if($('#practice')){
+    $('#trainTog').checked=PR.trainer;
+    $('#trainBody').classList.toggle('off',!PR.trainer);
+    $('#trStart').value=PR.tStart;$('#trTarget').value=PR.tTarget;$('#trStep').value=PR.tStep;$('#trEvery').value=PR.tEvery;
+    const up=PR.tTarget>=PR.tStart;
+    $('#trainNote').textContent=PR.tStart===PR.tTarget?'Start and target are the same: it stays at '+PR.tStart+' BPM.'
+      :'Starts at '+PR.tStart+' BPM and '+(up?'adds ':'takes off ')+PR.tStep+' every '+(PR.tEvery>1?PR.tEvery+' loops':'loop')+' until '+PR.tTarget+'.'+(PR.trainer?'':' Turns Loop on.');
+  }
 }
 // Bars outside the loop fade in the grid
 function markLoopRange(){
