@@ -76,8 +76,8 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   (`ritmo.staff`; `staffLines()` in notation.js redraws the engine's 5-line staff in the SVG, notes don't move;
   1 line = one instrument: the grid shows only the snare row and `shownPattern()` drops the other voices from
   notation, playback and MIDI without deleting them) and section names. Its footer has "About Ritmo"
-  (`app/about.js`): RITMO in ASCII block letters that decode out of noise, then hop and shine in the accent color on a loop, Arturo's name + liranzo.art,
-  and the Groove Scribe credit (Lou Montulli, Mike Johnston, GPL v2).
+  (`app/about.js`): RITMO in ASCII block letters that decode out of noise, then hop and shine in the accent color on a loop, a note from Arturo + liranzo.art,
+  and Acknowledgements thanking Lou Montulli and Mike Johnston for Groove Scribe.
   Corners: one radius token, `--r` (6px); the notation `.sheet` keeps 4px.
   Popovers and menus call `keepInView()` so they never leave the screen.
 - **Theme**: chrome colors are CSS variables on `:root`; `:root[data-theme="dark"]`
