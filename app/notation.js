@@ -10,7 +10,7 @@ const T_MAP={o:'o'};
 const STK_MAP={R:'R',L:'L'};
 function encVoice(arr,map){return '|'+arr.map(v=>(v&&map[v])?map[v]:'-').join('')+'|';}
 function stateToGrooveUrl(){
-  const p=S.pattern;
+  const p=shownPattern(S.pattern);
   let u='?TimeSig='+S.tsNum+'/'+S.tsDen+'&Div='+S.div+'&measures='+S.measures+'&tempo='+S.bpm+'&swing='+S.swing;
   u+='&H='+encVoice(p.hihat,H_MAP)+'&S='+encVoice(p.snare,S_MAP)+'&K='+encVoice(p.kick,K_MAP);
   if(S.showToms) u+='&T1='+encVoice(p.tom1,T_MAP)+'&T4='+encVoice(p.tom2,T_MAP);
@@ -142,6 +142,42 @@ function titleSpace(abc){
   if(!/^T: *\S/m.test(abc)) return abc;
   return abc.replace(/^K:/m,'%%musicspace 36px\nK:');
 }
+// Staff lines (Settings): the classic 5, or 3 or 1 for a lighter drum staff.
+// The engine always draws 5 lines and places every note on them; this only
+// redraws the staff in its SVG, so nothing moves. 3 lines run through the
+// kick, snare and hi-hat (a line each); 1 line runs through the snare, kick
+// below it, cymbals above. Bar lines, clef and time signature follow the
+// staff; ledger lines (5-line only) go. Copy, print and download read this SVG.
+const STAFF_KEY='ritmo.staff';
+function staffPref(){try{const v=localStorage.getItem(STAFF_KEY);return v==='3'||v==='1'?v:'5'}catch(e){return '5'}}
+// 1 line = one instrument: the grid keeps only the snare row (and stickings),
+// and the notation, playback and MIDI leave the other voices out. Their notes
+// stay in the groove and come back with 3 or 5 lines. Permutations move a voice
+// against the others, so they keep 5 lines.
+const ONE_LINE_OFF=['hihat','kick','tom1','tom2'];
+function oneLine(){return staffPref()==='1'&&!permActive()}
+function shownPattern(p){
+  if(!oneLine()) return p;
+  const q=Object.assign({},p);ONE_LINE_OFF.forEach(k=>{if(q[k]) q[k]=q[k].map(()=>0)});return q;
+}
+function staffLines(svg,n){
+  n=n||(staffPref()==='1'&&permActive()?'5':staffPref());if(n==='5') return svg;
+  const bots={};
+  svg=svg.replace(/<path class="stroke" d="m([\d.]+) ([\d.]+)\nh([\d.]+)(?:m-[\d.]+ -6h[\d.]+){4}"(?:\/>|><\/path>)/g,(m,x,y,w)=>{
+    bots[y]=1;y=+y;
+    const ls=n==='3'?[3,15,27]:[15];
+    return '<path class="stroke" d="'+ls.map(d=>'M'+x+' '+(y-d).toFixed(2)+'h'+w).join('')+'"></path>';
+  });
+  const on=y=>bots[y];
+  // bar lines: 3 lines span kick to hi-hat; 1 line, a space each side
+  svg=svg.replace(/d="m([\d.]+) ([\d.]+)v-24\.00"/g,(m,x,y)=>!on(y)?m:
+    n==='3'?'d="m'+x+' '+(+y-3).toFixed(2)+'v-24.00"':'d="m'+x+' '+(+y-7).toFixed(2)+'v-16.00"');
+  // clef and time signature: centered on the staff, which sits 3px higher now
+  svg=svg.replace(/(<use x="[\d.]+" y=")([\d.]+)(" xlink:href="#pclef")/g,(m,a,y,b)=>on((+y+12).toFixed(2))?a+(+y-3).toFixed(2)+b:m);
+  svg=svg.replace(/transform="translate\(([\d.]+),([\d.]+)\) scale\(1\.2,1\)"/g,(m,x,y)=>on(y)?'transform="translate('+x+','+(+y-3).toFixed(2)+') scale(1.2,1)"':m);
+  // ledger lines belong to the 5-line staff
+  return svg.replace(/<use x="[\d.]+" y="[\d.]+" xlink:href="#g?hl[12]?"\/>\n?/g,'');
+}
 function renderNotation(){
   try{
     let abc;
@@ -151,7 +187,7 @@ function renderNotation(){
       abc=joinMeasureLines(abc,measuresPerLine());
     }
     abc=titleSpace(abc);
-    document.getElementById('notArea').innerHTML=GU.renderABCtoSVG(abc).svg;
+    document.getElementById('notArea').innerHTML=staffLines(GU.renderABCtoSVG(abc).svg);
     alignNotation();
   }catch(e){document.getElementById('notArea').innerHTML='<div style="color:#b00;padding:8px;font-size:12px">notation error: '+(e&&e.message||e)+'</div>';}
 }

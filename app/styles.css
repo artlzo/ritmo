@@ -1084,3 +1084,9 @@ body.song-off .ly-song{display:none}
    flush with the bar's 16px edge, like Copy image on the right */
 .lay-e .ly-view{margin-left:0;gap:2px;padding:3px}
 .lay-e .ly-view .seg-b{width:30px;height:30px;flex:none}
+/* Settings › Staff lines: a small staff before each label */
+.st-seg .seg-b{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.st-ico{width:16px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round}
+.gt-tog[hidden]{display:none}
+.song-off .pb-view,.perm-on .pb-view{display:none}
+@media(max-width:640px){.lay-e .ly-view{display:none}} /* phones: Sheet view is in the ⋯ menu */

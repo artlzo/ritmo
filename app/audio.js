@@ -107,7 +107,7 @@ async function previewMet(){
 let PM=null;
 function buildPlayModel(){
   if(!permActive()){
-    const v={};INSTS.forEach(i=>v[i.id]=S.pattern[i.id]);
+    const v={},p=shownPattern(S.pattern);INSTS.forEach(i=>v[i.id]=p[i.id]);
     const [f,t]=loopBars(); // the bars that loop (Practice › Loop)
     return {len:numSteps(),from:f*spm(),to:(t+1)*spm(),spb:spb(),sub:TONE_SUB[S.div]||'16n',v,grid:i=>i};
   }

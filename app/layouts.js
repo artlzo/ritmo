@@ -223,6 +223,7 @@ function gridExtras(){
   gt.append(left,tog,end);
   LY.refHist=()=>{
     LY.undo.disabled=!undoStack.length;LY.redo.disabled=!redoStack.length;
+    LY.gtToms.hidden=oneLine(); // 1-line staff: one instrument, no toms
     [[LY.gtStick,S.showStick],[LY.gtToms,S.showToms],[LY.gtSec,!songOff()]].forEach(([b,on])=>{if(!b) return;b.classList.toggle('lit',on);b.setAttribute('aria-pressed',String(on))});
   };
   LY.refHist();
@@ -407,15 +408,16 @@ function loadSaved(g){
 const THUMB_GU=new GrooveUtils();
 const thumbCache={};
 function thumbSvg(g){
-  const p=g.p,len=(p.hihat||p.snare||p.kick||[]).length,ns=Math.round(len/(g.measures||1));
+  const p=shownPattern(g.p),len=(p.hihat||p.snare||p.kick||[]).length,ns=Math.round(len/(g.measures||1));
   const v=(k,map)=>encVoice((p[k]||[]).slice(0,ns).concat(Array(Math.max(0,ns-(p[k]||[]).length)).fill(0)),map);
   let u='?TimeSig='+g.ts.replace('-','/')+'&Div='+g.div+'&measures=1&tempo='+g.bpm+'&swing=0&H='+v('hihat',H_MAP)+'&S='+v('snare',S_MAP)+'&K='+v('kick',K_MAP);
   if(g.toms) u+='&T1='+v('tom1',T_MAP)+'&T4='+v('tom2',T_MAP);
   if(g.stick) u+='&Stickings='+v('sticking',STK_MAP);
+  u+='#'+staffPref();
   if(thumbCache[u]) return thumbCache[u];
   let svg='';
   try{
-    svg=THUMB_GU.renderABCtoSVG(THUMB_GU.createABCFromGrooveData(THUMB_GU.getGrooveDataFromUrlString(u),460)).svg;
+    svg=staffLines(THUMB_GU.renderABCtoSVG(THUMB_GU.createABCFromGrooveData(THUMB_GU.getGrooveDataFromUrlString(u.split('#')[0]),460)).svg);
     // scale to the card: give each <svg> a viewBox from its own size
     svg=svg.replace(/<svg([^>]*?)width="([\d.]+)(?:px)?"([^>]*?)height="([\d.]+)(?:px)?"/g,(m,a,w,b,h)=>/viewBox/.test(m)?m:`<svg${a}width="${w}"${b}height="${h}" viewBox="0 0 ${w} ${h}"`);
   }catch(e){svg='';}
@@ -527,10 +529,7 @@ function viewSwitch(parent){
     const b=mk('button','seg-b',LAYOUT==='e'?ico(v==='sheet'?'file-text':'groove'):lbl);b.type='button';b.dataset.v=v;b.title=tip;
     b.addEventListener('click',()=>setView(v));seg.appendChild(b)});
   parent.appendChild(seg);LY.viewSeg=seg;refView();
-  // phones: the playbar is one slim row with no room left, so the switch sits over the sheet instead
-  const bar=mk('div','ly-viewbar'),nw=lq('#notWrap');nw.parentNode.insertBefore(bar,nw);
-  const mq=matchMedia('(max-width:640px)'),place=()=>(mq.matches?bar:parent).appendChild(seg);
-  place();mq.addEventListener('change',place);
+  // phones: the playbar has no room for it; it's Sheet view in the ⋯ menu (phoneMore)
 }
 function setView(v){LY.view=v;try{localStorage.setItem(VIEW_KEY,v)}catch(e){}refView();renderNotation()}
 function refView(){
@@ -574,7 +573,7 @@ function renderSheet(){
         // one long piece: the time signature only where it changes
         if(SONG.sections[i-1].g.ts===(on?S.tsNum+'-'+S.tsDen:sec.g.ts)) abc=abc.replace(/^M:.*$/m,'M:none');
       }
-      let svg=GU.renderABCtoSVG(abc).svg;
+      let svg=staffLines(GU.renderABCtoSVG(abc).svg);
       // the playing note is only lit in the section on the grid (it's the one that plays)
       if(!on) svg=svg.replace(/id="abcNoteNum_/g,'data-n="');
       const box=mk('div','sheet-sec'+(on?' on':''),svg);box.title=on?'':'Edit '+sec.nm;
@@ -693,6 +692,14 @@ function buildSettings(){
   ACCENTS.forEach(([v,lbl])=>{const b=mk('button','th-acc');b.type='button';b.title=lbl;b.setAttribute('aria-label',lbl+' accent');b.dataset.pref='accent';b.dataset.v=v;
     b.addEventListener('click',()=>setThemePref('accent',v,'mono'));accs.appendChild(b)});
   m.appendChild(fld('Accent',accs));
+  // Staff lines: 5 / 3 / 1 (notation.js: staffLines); the groove, the sheet, the cards, copy and print
+  const stf=mk('div','seg st-seg');stf.id='segStaff';
+  const glyph=n=>'<svg class="st-ico" viewBox="0 0 16 12" aria-hidden="true">'+({5:[2,4,6,8,10],3:[2,6,10],1:[6]})[n].map(y=>`<path d="M1 ${y}h14"/>`).join('')+'</svg>';
+  [['5','5 lines'],['3','3 lines'],['1','1 line']].forEach(([v,lbl])=>{const b=mk('button','seg-b',glyph(v)+lbl);b.type='button';b.dataset.v=v;
+    b.addEventListener('click',()=>{try{localStorage.setItem(STAFF_KEY,v)}catch(e){}refStaff();syncAll();if(LY.song) renderSong();if(typeof renderLibList==='function') renderLibList()});stf.appendChild(b)});
+  const refStaff=()=>stf.querySelectorAll('.seg-b').forEach(b=>{const on=b.dataset.v===staffPref();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  refStaff();
+  m.appendChild(fld('Staff lines',stf));
   // Sheet view: section names over each section, or the song as one long piece
   const names=mk('div','seg');names.id='segSecNames';
   [['1','Shown'],['0','Hidden']].forEach(([v,lbl])=>{const b=mk('button','seg-b',lbl);b.type='button';b.dataset.v=v;
@@ -785,10 +792,12 @@ function phoneMore(){
     ['sliders-horizontal','Mixer',null,()=>openPop('mix')],
     ['export','Share',null,()=>openPop('export')],
     ['copy','Copy image',null,()=>{closePops(null);lq('#copyPngBtn').click()}],
+    ['file-text','Sheet view',()=>LY.view==='sheet'?'On':'Off',()=>{setView(LY.view==='sheet'?'groove':'sheet');refresh()}],
   ];
   const refresh=()=>list.querySelectorAll('.pb-st').forEach((el,i)=>{const f=rows.filter(r=>r[2])[i][2];el.textContent=f()});
   rows.forEach(([ic,lb,st,fn])=>{
-    const b=mk('button','pop-act pb-row',ico(ic)+`<span class="pb-lb">${lb}</span>`+(st?'<span class="pb-st"></span>':'')+(lb==='Copy image'?'':ico('caret-right','pb-car')));
+    const b=mk('button','pop-act pb-row',ico(ic)+`<span class="pb-lb">${lb}</span>`+(st?'<span class="pb-st"></span>':'')+(lb==='Copy image'||lb==='Sheet view'?'':ico('caret-right','pb-car')));
+    if(lb==='Sheet view') b.classList.add('pb-view'); // hidden with the sections off or permutations on
     b.type='button';b.addEventListener('click',e=>{e.stopPropagation();fn()});list.appendChild(b)});
   btn.addEventListener('click',refresh);
   wirePop(btn);
