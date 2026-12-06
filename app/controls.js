@@ -21,7 +21,7 @@ function wireControls(){
   document.querySelectorAll('#segMetRate .seg-b').forEach(b=>b.addEventListener('click',()=>{metLastRate=b.dataset.rate;S.met=b.dataset.rate;syncControls()}));
   document.querySelectorAll('#segMetSound .seg-b').forEach(b=>b.addEventListener('click',()=>{MET.sound=b.dataset.snd;saveMet();syncControls();previewMet()}));
   document.getElementById('metAcc').addEventListener('change',function(){MET.accent=this.checked;saveMet()});
-  document.getElementById('metVol').addEventListener('input',function(){MIX.met=+this.value;if(MIX.met>0)MUTE.met=false;applyMix();saveMix();buildMixer()});
+  document.getElementById('metVol').addEventListener('input',function(){MIX.met=+this.value;applyMix();saveMix();if(MIX.met>0)setMetOn(true);syncMixer()});
   wirePopovers();
   // Stickings toolbar popover: toggle + presets (incl. reverse)
   document.getElementById('stickTog').addEventListener('change',function(){S.showStick=this.checked;syncAll()});
@@ -79,8 +79,8 @@ let metLastRate='4';
 // the metronome's volume slider mirrors the mixer's Click channel
 function syncMetVol(){
   const r=document.getElementById('metVol'),v=document.getElementById('metVolV');
-  if(r){r.value=MUTE.met?0:MIX.met;paintRange(r)}
-  if(v) v.textContent=MUTE.met?'Off':MIX.met;
+  if(r){r.value=MIX.met;paintRange(r)}
+  if(v) v.textContent=MIX.met;
 }
 function divFor(val,feel){ return feel==='triplet' ? ({8:12,16:24,32:48})[val] : val; }
 function valFeelFor(div){ return ({8:[8,'straight'],16:[16,'straight'],32:[32,'straight'],12:[8,'triplet'],24:[16,'triplet'],48:[32,'triplet']})[div] || [16,'straight']; }
@@ -108,6 +108,7 @@ function syncControls(){
   document.querySelectorAll('#segMetSound .seg-b').forEach(b=>b.classList.toggle('on',b.dataset.snd===MET.sound));
   set('metAcc',el=>el.checked=MET.accent);
   syncMetVol();
+  syncMixer(); // the mixer's Click strip is the metronome's on/off
   const trip=isTriplet();
   set('swingV',el=>el.textContent=trip?'N/A':S.swing+'%');
   set('swingR',el=>{el.value=S.swing;el.disabled=trip;});
@@ -246,6 +247,17 @@ function applyTheme(){
   const c=themeChoice();
   document.documentElement.dataset.theme=c==='system'?(THEME_MQ.matches?'dark':'light'):c;
   document.querySelectorAll('#segTheme .seg-b').forEach(b=>b.classList.toggle('on',b.dataset.theme===c));
+}
+// Theme (palette) and accent, on top of System / Light / Dark: see "Themes" at
+// the end of styles.css. Saved as 'ritmo.palette' / 'ritmo.accent'; the default
+// (Neutral, Mono) is no attribute at all, so it's exactly the look from before.
+const PALETTES=[['neutral','Neutral'],['warm','Warm'],['slate','Slate'],['contrast','Contrast']];
+const ACCENTS=[['mono','Mono'],['blue','Blue'],['green','Green'],['orange','Orange'],['violet','Violet'],['pink','Pink']];
+function themePref(key,def){let v=null;try{v=localStorage.getItem('ritmo.'+key)}catch(e){}return v||def}
+function setThemePref(key,v,def){
+  try{v===def?localStorage.removeItem('ritmo.'+key):localStorage.setItem('ritmo.'+key,v)}catch(e){}
+  const d=document.documentElement.dataset;if(v===def) delete d[key];else d[key]=v;
+  document.querySelectorAll('[data-pref="'+key+'"]').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
 }
 function wireTheme(){
   document.querySelectorAll('#segTheme .seg-b').forEach(b=>b.addEventListener('click',()=>{
