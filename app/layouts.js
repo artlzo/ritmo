@@ -375,11 +375,7 @@ function layoutE(){
   const mxC=lq('#mixCtrl');mxC.classList.remove('m-hide');
   trayBtn(lq('#mixBtn'),'sliders-horizontal','Mixer',{caret:false});
   lq('.ly-playbar .ly-tempo').append(mk('span','ly-cap-sep'),mxC);
-  // Groove · Sheet as one icon toggle, at the end of the tray (lit = Sheet: every section in order)
-  const vw=mk('div','ly-viewtog');vw.append(mk('span','ly-cap-sep'));
-  LY.viewBtn=mk('button','ly-ib ly-icon ly-viewbtn',ico('file-text'));LY.viewBtn.type='button';
-  LY.viewBtn.addEventListener('click',()=>setView(LY.view==='sheet'?'groove':'sheet'));
-  vw.append(LY.viewBtn);lq('.ly-playbar .ly-tempo').append(vw);refView();
+  phoneMore(); // phones: everything but Play and tempo goes under ⋯
   // the song's sections: a row of cards under the grid, each one edited on itself
   songStrip(main);
   try{if(localStorage.getItem(SONG_OFF_KEY)==='1') document.body.classList.add('song-off')}catch(e){}
@@ -528,7 +524,7 @@ function viewSwitch(parent){
   try{LY.view=localStorage.getItem(VIEW_KEY)==='sheet'?'sheet':'groove'}catch(e){LY.view='groove'}
   const seg=mk('div','seg ly-view');seg.setAttribute('role','group');seg.setAttribute('aria-label','Show on the sheet');
   [['groove','Groove','Just the section you’re editing'],['sheet','Sheet','Every section, in order']].forEach(([v,lbl,tip])=>{
-    const b=mk('button','seg-b',lbl);b.type='button';b.dataset.v=v;b.title=tip;
+    const b=mk('button','seg-b',LAYOUT==='e'?ico(v==='sheet'?'file-text':'groove'):lbl);b.type='button';b.dataset.v=v;b.title=tip;
     b.addEventListener('click',()=>setView(v));seg.appendChild(b)});
   parent.appendChild(seg);LY.viewSeg=seg;refView();
   // phones: the playbar is one slim row with no room left, so the switch sits over the sheet instead
@@ -757,7 +753,6 @@ function studioTips(){
   tip(q('#bpmDn'),'Slower','−1 BPM');tip(q('#bpmUp'),'Faster','+1 BPM');
   tip(q('#bpmV'),'Tempo','Type a BPM, 40 to 240');
   dyn(LY.metTog,()=>['Metronome',(S.met==='off'?'Off':'On')+' · rate, sound and volume']);
-  dyn(LY.viewBtn,()=>['Sheet view',LY.view==='sheet'?'On · every section, in order':'Off · just the section on the grid']);
   tip(q('#mixBtn'),'Mixer','Volume for each drum and the click');
   tip(q('#exportBtn'),'Share','Print, SVG or MIDI');
   tip(q('#copyPngBtn'),'Copy image','Paste the notation anywhere you write music');
@@ -774,4 +769,29 @@ function studioTips(){
   tip(LY.gtSec,'Sections','The song’s parts, as cards under the grid');
   const clr=q('#gridTools .gt-end .gt-b');tip(clr,'Clear','Removes every note in this section');
   tip(q('#addMeasBtn'),'Add measure');
+}
+
+/* ─── phones: a calm playbar ─── ☰ · ▶ − 80 + · ⋯  (Arturo, 2026-12-06: seven icons was too much).
+   The ⋯ lists what the bar holds on desktop; each row opens that same popover as a card. */
+function phoneMore(){
+  const wrap=mk('div','tb-ctrl ly-pbmore');
+  const btn=mk('button','ly-ib ly-icon',ico('dots-three'));btn.type='button';btn.id='pbMoreBtn';btn.dataset.pop='pbmore';
+  const pop=mk('div','pop pop-menu pop-pbmore');pop.id='pop-pbmore';
+  const list=mk('div','pop-acts');pop.appendChild(list);
+  const openPop=id=>{closePops(id);const p=document.getElementById('pop-'+id);p.classList.add('open');keepInView(p)};
+  const rows=[
+    ['repeat','Playback',()=>PR.loop?'Loops':'Plays once',()=>openPop('play')],
+    ['metronome','Metronome',()=>S.met==='off'?'Off':'On',()=>openPop('met')],
+    ['sliders-horizontal','Mixer',null,()=>openPop('mix')],
+    ['export','Share',null,()=>openPop('export')],
+    ['copy','Copy image',null,()=>{closePops(null);lq('#copyPngBtn').click()}],
+  ];
+  const refresh=()=>list.querySelectorAll('.pb-st').forEach((el,i)=>{const f=rows.filter(r=>r[2])[i][2];el.textContent=f()});
+  rows.forEach(([ic,lb,st,fn])=>{
+    const b=mk('button','pop-act pb-row',ico(ic)+`<span class="pb-lb">${lb}</span>`+(st?'<span class="pb-st"></span>':'')+(lb==='Copy image'?'':ico('caret-right','pb-car')));
+    b.type='button';b.addEventListener('click',e=>{e.stopPropagation();fn()});list.appendChild(b)});
+  btn.addEventListener('click',refresh);
+  wirePop(btn);
+  wrap.append(btn,pop);
+  lq('.ly-playbar .ly-out').appendChild(wrap);
 }
