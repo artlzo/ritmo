@@ -412,10 +412,11 @@ function thumbSvg(g){
   let u='?TimeSig='+g.ts.replace('-','/')+'&Div='+g.div+'&measures=1&tempo='+g.bpm+'&swing=0&H='+v('hihat',H_MAP)+'&S='+v('snare',S_MAP)+'&K='+v('kick',K_MAP);
   if(g.toms) u+='&T1='+v('tom1',T_MAP)+'&T4='+v('tom2',T_MAP);
   if(g.stick) u+='&Stickings='+v('sticking',STK_MAP);
+  u+='#'+staffPref();
   if(thumbCache[u]) return thumbCache[u];
   let svg='';
   try{
-    svg=THUMB_GU.renderABCtoSVG(THUMB_GU.createABCFromGrooveData(THUMB_GU.getGrooveDataFromUrlString(u),460)).svg;
+    svg=staffLines(THUMB_GU.renderABCtoSVG(THUMB_GU.createABCFromGrooveData(THUMB_GU.getGrooveDataFromUrlString(u.split('#')[0]),460)).svg);
     // scale to the card: give each <svg> a viewBox from its own size
     svg=svg.replace(/<svg([^>]*?)width="([\d.]+)(?:px)?"([^>]*?)height="([\d.]+)(?:px)?"/g,(m,a,w,b,h)=>/viewBox/.test(m)?m:`<svg${a}width="${w}"${b}height="${h}" viewBox="0 0 ${w} ${h}"`);
   }catch(e){svg='';}
@@ -574,7 +575,7 @@ function renderSheet(){
         // one long piece: the time signature only where it changes
         if(SONG.sections[i-1].g.ts===(on?S.tsNum+'-'+S.tsDen:sec.g.ts)) abc=abc.replace(/^M:.*$/m,'M:none');
       }
-      let svg=GU.renderABCtoSVG(abc).svg;
+      let svg=staffLines(GU.renderABCtoSVG(abc).svg);
       // the playing note is only lit in the section on the grid (it's the one that plays)
       if(!on) svg=svg.replace(/id="abcNoteNum_/g,'data-n="');
       const box=mk('div','sheet-sec'+(on?' on':''),svg);box.title=on?'':'Edit '+sec.nm;
@@ -693,6 +694,14 @@ function buildSettings(){
   ACCENTS.forEach(([v,lbl])=>{const b=mk('button','th-acc');b.type='button';b.title=lbl;b.setAttribute('aria-label',lbl+' accent');b.dataset.pref='accent';b.dataset.v=v;
     b.addEventListener('click',()=>setThemePref('accent',v,'mono'));accs.appendChild(b)});
   m.appendChild(fld('Accent',accs));
+  // Staff lines: 5 / 3 / 1 (notation.js: staffLines); the groove, the sheet, the cards, copy and print
+  const stf=mk('div','seg st-seg');stf.id='segStaff';
+  const glyph=n=>'<svg class="st-ico" viewBox="0 0 16 12" aria-hidden="true">'+({5:[2,4,6,8,10],3:[2,6,10],1:[6]})[n].map(y=>`<path d="M1 ${y}h14"/>`).join('')+'</svg>';
+  [['5','5 lines'],['3','3 lines'],['1','1 line']].forEach(([v,lbl])=>{const b=mk('button','seg-b',glyph(v)+lbl);b.type='button';b.dataset.v=v;
+    b.addEventListener('click',()=>{try{localStorage.setItem(STAFF_KEY,v)}catch(e){}refStaff();renderNotation();if(LY.song) renderSong();if(typeof renderLibList==='function') renderLibList()});stf.appendChild(b)});
+  const refStaff=()=>stf.querySelectorAll('.seg-b').forEach(b=>{const on=b.dataset.v===staffPref();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  refStaff();
+  m.appendChild(fld('Staff lines',stf));
   // Sheet view: section names over each section, or the song as one long piece
   const names=mk('div','seg');names.id='segSecNames';
   [['1','Shown'],['0','Hidden']].forEach(([v,lbl])=>{const b=mk('button','seg-b',lbl);b.type='button';b.dataset.v=v;
