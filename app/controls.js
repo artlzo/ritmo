@@ -52,6 +52,7 @@ function wireControls(){
   document.getElementById('printBtn').addEventListener('click',()=>window.print());
   document.getElementById('dlBtn').addEventListener('click',downloadSVG);
   document.getElementById('midiBtn').addEventListener('click',openMidiDialog);
+  document.getElementById('videoBtn').addEventListener('click',openVideoDialog);
   document.getElementById('copyPngBtn').addEventListener('click',copyPNG);
 
   document.addEventListener('click',e=>{

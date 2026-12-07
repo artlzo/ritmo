@@ -1093,6 +1093,24 @@ body.song-off .ly-song{display:none}
 .gt-tog[hidden]{display:none}
 .song-off .pb-view,.perm-on .pb-view{display:none}
 @media(max-width:640px){.lay-e .ly-view{display:none}} /* phones: Sheet view is in the ⋯ menu */
+/* Record video dialog (app/video.js): the preview on the left, the choices on the right; stacked on phones */
+.vid-dlg{width:760px;flex-direction:row;align-items:stretch;gap:20px;max-height:calc(100dvh - 14vh - 16px);overflow:auto}
+.vid-prev{flex:0 0 280px;display:flex;align-items:center;justify-content:center;padding:16px;border-radius:var(--r);background:var(--bg-c)}
+.vid-prev[data-fmt="1x1"],.vid-prev[data-fmt="16x9"]{flex-basis:340px}
+.vid-cv{display:block;max-width:100%;max-height:440px;border-radius:4px;box-shadow:var(--sh-md),0 0 0 1px var(--card-edge)}
+.vid-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-4)}
+.vid-dlg .seg{margin:0}
+.vid-dlg .ly-fld[hidden]{display:none}
+.vid-hint{font-size:var(--fs-xs);line-height:var(--lh-xs);color:var(--mut)}
+.vid-f{gap:var(--sp-2);align-items:center;margin-top:auto}
+.vid-len{margin-right:auto;font-size:var(--fs-xs);color:var(--mut);font-variant-numeric:tabular-nums}
+.vid-dlg .ly-primary:disabled{opacity:1;cursor:progress}
+@media(max-width:720px){
+  .vid-dlg{flex-direction:column}
+  .vid-prev,.vid-prev[data-fmt]{flex:none;padding:12px}
+  .vid-cv{max-height:30vh}
+  .vid-f{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:var(--sp-3) 20px 20px;background:var(--surf)}
+}
 
 /* Hi-hat row menu › Change all to: a check marks the sound the whole row is on */
 .row-menu .rm-chk{gap:var(--sp-4);justify-content:space-between}
