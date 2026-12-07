@@ -180,20 +180,10 @@ function staffLines_(svg,n){
   return svg.replace(/<use x="[\d.]+" y="[\d.]+" xlink:href="#g?hl[12]?"\/>\n?/g,'');
 }
 // Music font: the engine draws its clef as a thin box and its time signatures in
-// the browser's bold serif. Swap them for a SMuFL font's (app/glyphs.js), in the
-// SVG itself, so screen, print and the copied image match. Notes don't move.
-// Settings › Music font: Leland (default), Bravura, Modern (Inter digits), or
-// Classic = the engine's own.
-// ?font=leland|bravura|inter|classic overrides it (for screenshots).
-const FONT_KEY='ritmo.musicFont';
-function musicFontPref(){
-  const q=(location.search.match(/[?&]font=(\w+)/)||[])[1];
-  let v=q;if(!v) try{v=localStorage.getItem(FONT_KEY)}catch(e){}
-  return v==='classic'||MUSIC_FONTS[v]?v:'leland';
-}
-function musicFont(){return MUSIC_FONTS[musicFontPref()]||null}
+// the browser's bold serif. Swap them for Bravura's (app/glyphs.js), in the SVG
+// itself, so screen, print and the copied image match. Notes don't move.
 function musicGlyphs(svg){
-  const F=musicFont();if(!F) return svg;
+  const F=BRAVURA;
   const n=v=>(+v).toFixed(2);
   const word=(str,cx,y)=>{ // a row of digits centered on cx, baseline y
     const gs=str.split('').map(c=>F[c]).filter(Boolean);
