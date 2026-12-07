@@ -17,8 +17,8 @@ groove → copy the notation to clipboard → paste into Figma.
 - `app/styles.css` — all styles. `app/icons.svg` — Phosphor icons used, as
   `<svg class="ph"><use href="app/icons.svg#name"/></svg>` (sized by font-size).
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
-  `state` → `notation` → `audio` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
-  `library` → `export` → `midi` → `onboarding` → `main` (`main` calls `init()`). Top-level code in a
+  `state` → `glyphs` → `notation` → `audio` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
+  `library` → `export` → `midi` → `onboarding` → `layouts` → `about` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
 - `engine/` — Groove Scribe's `groove_utils.js`, `abc2svg-1.js`, `jsmidgen.js`,
@@ -34,10 +34,13 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
 
 - **Notation** (`app/notation.js`): `stateToGrooveUrl()` maps Ritmo's pattern → a Groove Scribe URL
   string, then `GU.getGrooveDataFromUrlString()` → `GU.createABCFromGrooveData()`
-  → `GU.renderABCtoSVG().svg` into `#notArea`. Note-letter map mirrors the
+  → `GU.renderABCtoSVG().svg` into `#notArea`. Every render goes through `staffLines()`, which
+  ends in `musicGlyphs()`: the engine's box clef and bold-serif time signatures become Bravura
+  outlines (`app/glyphs.js`, loaded before notation.js; paths, not a webfont, so copy/print/Figma match). Note-letter map mirrors the
   engine's `tablatureToABCNotationPerNote` (groove_utils.js:548).
 - **Audio** (`app/audio.js`): real Groove Scribe drum samples (`samples/`)
-  loaded into `Tone.Players`, triggered by Ritmo's sequencer (`SAMPLE_FILES`).
+  loaded into `Tone.Players`, triggered by Ritmo's sequencer (`SAMPLE_FILES`). Drums run through
+  `buildFx()` (EQ, saturation, reverb; Mixer › Sound presets, `SOUND_PRESETS`, Default = no effects); the click skips it.
 - **Playhead**: reuses the engine's `highlightNoteInABCSVGByIndex()` +
   `#abcNoteNum_<uid>_<N>` rects; `onStep` highlights `#sounding-steps-so-far`.
 - **Export** (`app/export.js`): copy-PNG rasterizes the engine SVG to the clipboard.
@@ -75,7 +78,9 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   Settings (gear) is one small modal (`buildSettings()`): appearance, plus Staff lines 5 / 3 / 1
   (`ritmo.staff`; `staffLines()` in notation.js redraws the engine's 5-line staff in the SVG, notes don't move;
   1 line = one instrument: the grid shows only the snare row and `shownPattern()` drops the other voices from
-  notation, playback and MIDI without deleting them) and section names.
+  notation, playback and MIDI without deleting them) and section names. Its footer has "About Ritmo"
+  (`app/about.js`): RITMO in ASCII block letters that decode out of noise, then hop and shine in the accent color on a loop, "Made by Arturo Liranzo" + liranzo.art,
+  and Acknowledgements (Lou Montulli and Mike Johnston for Groove Scribe; also abc2svg, jsmidgen, Tone.js, Lucide). No background box.
   Corners: one radius token, `--r` (6px); the notation `.sheet` keeps 4px.
   Popovers and menus call `keepInView()` so they never leave the screen.
 - **Theme**: chrome colors are CSS variables on `:root`; `:root[data-theme="dark"]`

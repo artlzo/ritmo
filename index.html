@@ -183,6 +183,16 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
       <div class="pop pop-mix" id="pop-mix">
         <span class="pop-cap">Mixer</span>
         <div class="mixer" id="mixer"></div>
+        <!-- Sound: how the drums are finished (EQ, warmth, room). app/audio.js SOUND_PRESETS -->
+        <div class="mix-sound">
+          <div class="pop-lbl"><span>Sound</span></div>
+          <div class="seg" id="segSound">
+            <button class="seg-b" type="button" data-snd="original">Default</button>
+            <button class="seg-b" type="button" data-snd="punchy">Punchy</button>
+            <button class="seg-b" type="button" data-snd="room">Room</button>
+            <button class="seg-b" type="button" data-snd="warm">Warm</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -247,6 +257,7 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
 <script src="engine/groove_utils.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/15.3.5/Tone.min.js"></script>
 <script src="app/state.js"></script>
+<script src="app/glyphs.js"></script>
 <script src="app/notation.js"></script>
 <script src="app/audio.js"></script>
 <script src="app/practice.js"></script>
@@ -260,6 +271,7 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
 <script src="app/video.js"></script>
 <script src="app/onboarding.js"></script>
 <script src="app/layouts.js"></script>
+<script src="app/about.js"></script>
 <script src="app/main.js"></script>
 </body>
 </html>
