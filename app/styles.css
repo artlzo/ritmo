@@ -1112,7 +1112,9 @@ body.song-off .ly-song{display:none}
 .ab-p b{font-weight:var(--fw-semi);color:var(--pri)}
 .ab a{color:var(--pri);font-weight:var(--fw-medium);text-decoration:underline;text-decoration-color:var(--brd-h);text-underline-offset:3px}
 .ab a:hover{text-decoration-color:currentColor}
-.ab-credit{display:flex;flex-direction:column;gap:6px;padding:var(--sp-3) var(--sp-4);border-radius:var(--r);background:var(--tray);font-size:var(--fs-sm);line-height:var(--lh-sm);color:var(--sec)}
+.ab-credit{display:flex;flex-direction:column;gap:6px;padding-top:var(--sp-4);border-top:1px solid var(--brd)}
 .ab-credit-h{font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--pri)}
 @media(max-width:600px){.ab-ov,.lay-e .ab-ov{align-items:center;padding:16px 12px}.ab-art{font-size:9.5px}}
 .ab:focus{outline:none}
+.ab-libs{margin:4px 0 0;font-size:var(--fs-xs);line-height:var(--lh-xs);color:var(--mut)}
+.ab .ab-libs a{color:var(--sec);font-weight:var(--fw-normal)}

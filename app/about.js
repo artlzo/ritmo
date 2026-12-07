@@ -23,7 +23,8 @@ function buildAbout(){
   body.innerHTML=
     '<p class="ab-p">Made by Arturo Liranzo · <a href="https://liranzo.art" target="_blank" rel="noopener">liranzo.art</a></p>'+
     '<div class="ab-credit"><span class="ab-credit-h">Acknowledgements</span>'+
-    '<span>Thank you, Lou Montulli and Mike Johnston. Without your work on <a href="https://github.com/montulli/GrooveScribe" target="_blank" rel="noopener">Groove Scribe</a>, Ritmo wouldn’t exist. I’m forever grateful.</span></div>';
+    '<p class="ab-p">Thank you, Lou Montulli and Mike Johnston. Without your work on <a href="https://github.com/montulli/GrooveScribe" target="_blank" rel="noopener">Groove Scribe</a>, Ritmo wouldn’t exist. I’m forever grateful.</p>'+
+    '<p class="ab-libs">Also built with <a href="https://moinejf.free.fr" target="_blank" rel="noopener">abc2svg</a> by Jean-François Moine, <a href="https://github.com/dingram/jsmidgen" target="_blank" rel="noopener">jsmidgen</a> by David Ingram, <a href="https://tonejs.github.io" target="_blank" rel="noopener">Tone.js</a> by Yotam Mann, and icons from <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a>.</p></div>';
   const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
   const foot=mk('div','ly-modal-f');foot.appendChild(done);
   m.append(head,body,foot);ov.appendChild(m);document.body.appendChild(ov);
