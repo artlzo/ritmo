@@ -16,6 +16,15 @@ function setMetOn(on){
 function unmuteLevel(ch){ if(MIX[ch]===0){MIX[ch]=80;applyMix();saveMix();} }
 let mixSyncs=[];
 function syncMixer(){ mixSyncs.forEach(f=>f()); }
+// Mixer › Sound: Default · Punchy · Room · Warm (setSound in app/audio.js).
+// Switch while it plays to compare.
+function syncSound(){
+  document.querySelectorAll('#segSound .seg-b').forEach(b=>b.classList.toggle('on',b.dataset.snd===SOUND));
+}
+function wireSound(){
+  document.querySelectorAll('#segSound .seg-b').forEach(b=>b.addEventListener('click',()=>{setSound(b.dataset.snd);syncSound()}));
+  syncSound();
+}
 function buildMixer(){
   const box=document.getElementById('mixer');
   if(MUTE.met){MUTE.met=false;saveMix();} // the Click no longer has a mute of its own

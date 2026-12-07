@@ -21,7 +21,9 @@ function initAudio(){
   const master=new Tone.Compressor(-18,4).toDestination();
   const urls={};
   Object.keys(SAMPLE_FILES).forEach(k=>{urls[k]=SAMPLE_BASE+encodeURIComponent(SAMPLE_FILES[k])});
-  players=new Tone.Players(urls).connect(master);
+  players=new Tone.Players(urls);
+  fx=buildFx(master);fx.set(SOUND);
+  routePlayers(players,fx,master);
   metOut=master;
   applyMix();
   audioReady=true;
@@ -40,6 +42,84 @@ function applyMix(){
   if(metSyn&&metSyn.beep){ const d=mixDb('met'); metSyn.beep.volume.value=d-8; metSyn.wood.volume.value=d-2; }
 }
 function saveMix(){ try{localStorage.setItem('ritmo.mix',JSON.stringify({v:MIX,m:MUTE}))}catch(e){} }
+
+/* ═══ SOUND ═══ How the drums are finished, like a mix engineer would: a preset
+   (Mixer › Sound) sets four things on the drums (never on the click):
+   - EQ: per drum, boost or cut some frequencies (more thump in the kick, crack in
+     the snare, less mud under the hi-hat). Three filters per drum: low shelf, one
+     bell, high shelf.
+   - Compression: the master compressor that was always there (evens out the hits).
+   - Saturation: a touch of soft distortion on all the drums, for warmth (tape-like).
+   - Reverb: a room around the kit. Each drum sends some of itself to it; the kick
+     least, so the low end stays tight.
+   Default (id 'original') = exactly the sound Ritmo always had. Each preset has a makeup level so
+   they play at about the same loudness (louder always seems "better").
+   A preference, not part of the groove: localStorage 'ritmo.sound'. */
+const FX_CH=['hh','sn','kk','tom'];
+// eq per drum: [low shelf Hz, dB], [bell Hz, dB, Q], [high shelf Hz, dB]
+const SOUND_PRESETS={
+  original:{nm:'Default',note:'The samples as they are. No EQ, reverb or warmth.',
+    eq:{},sat:0,rev:{decay:1,send:{}},gain:0},
+  punchy:{nm:'Punchy',note:'Tighter kick, crisper snare, cleaner hi-hat, a small studio room.',
+    eq:{kk:[[70,4],[380,-4,1.4],[4000,3]],sn:[[180,2],[900,-2,1.2],[6000,4]],
+        hh:[[350,-6],[3000,-2,1],[10000,3]],tom:[[100,3],[500,-3,1.2],[5000,2]]},
+    sat:0.12,rev:{decay:0.7,send:{kk:0.02,sn:0.16,hh:0.04,tom:0.12}},gain:-0.6},
+  room:{nm:'Room',note:'The kit in a live room: the snare and toms ring out around you.',
+    eq:{kk:[[70,2],[400,-2,1],[4000,1]],sn:[[200,1],[900,0,1],[6000,2]],
+        hh:[[300,-4],[3000,0,1],[10000,1]],tom:[[100,2],[500,-2,1],[5000,1]]},
+    sat:0.06,rev:{decay:1.8,send:{kk:0.06,sn:0.4,hh:0.12,tom:0.35}},gain:-2.5},
+  warm:{nm:'Warm',note:'Softer highs and tape-like warmth, like an old record.',
+    eq:{kk:[[90,3],[400,-1,1],[3000,-2]],sn:[[220,3],[1000,0,1],[5000,-4]],
+        hh:[[400,-4],[3000,-3,1],[8000,-5]],tom:[[120,3],[500,-1,1],[4000,-3]]},
+    sat:0.35,rev:{decay:1.1,send:{kk:0.03,sn:0.2,hh:0.05,tom:0.18}},gain:-0.5}
+};
+let SOUND='original',fx=null;
+try{const v=localStorage.getItem('ritmo.sound');if(SOUND_PRESETS[v])SOUND=v}catch(e){}
+function setSound(id){
+  if(!SOUND_PRESETS[id]) return;
+  SOUND=id;try{localStorage.setItem('ritmo.sound',id)}catch(e){}
+  if(fx) fx.set(id);
+}
+// The effects chain, into `out`. Works in any Tone context (also Tone.Offline,
+// which is how the before/after clips are rendered).
+function buildFx(out){
+  const bus=new Tone.Gain(),dry=new Tone.Gain(1),sat=new Tone.Distortion({distortion:0.4,oversample:'2x',wet:1}),satAmt=new Tone.Gain(0);
+  const make=new Tone.Gain(1),rev=new Tone.Reverb({decay:1,preDelay:0.012,wet:1}),revIn=new Tone.Gain(8); // the convolver comes out quiet: sends are scaled up here
+  bus.connect(dry);bus.connect(sat);sat.connect(satAmt);
+  dry.connect(make);satAmt.connect(make);make.connect(out);
+  revIn.connect(rev);rev.connect(make);
+  const ch={},eqs={},sends={};
+  FX_CH.forEach(c=>{
+    const inp=new Tone.Gain(),lo=new Tone.Filter({type:'lowshelf',frequency:100,gain:0}),
+      mid=new Tone.Filter({type:'peaking',frequency:1000,Q:1,gain:0}),hi=new Tone.Filter({type:'highshelf',frequency:6000,gain:0}),
+      send=new Tone.Gain(0);
+    inp.chain(lo,mid,hi,bus);hi.connect(send);send.connect(revIn);
+    ch[c]=inp;eqs[c]=[lo,mid,hi];sends[c]=send;
+  });
+  let decay=1;
+  function set(id){
+    const P=SOUND_PRESETS[id]||SOUND_PRESETS.original;
+    FX_CH.forEach(c=>{
+      const e=P.eq[c]||[[100,0],[1000,0,1],[6000,0]],[lo,mid,hi]=eqs[c];
+      lo.frequency.value=e[0][0];lo.gain.value=e[0][1];
+      mid.frequency.value=e[1][0];mid.gain.value=e[1][1];mid.Q.value=e[1][2]||1;
+      hi.frequency.value=e[2][0];hi.gain.value=e[2][1];
+      sends[c].gain.value=P.rev.send[c]||0;
+    });
+    // saturation: blend the distorted copy in under the clean one
+    satAmt.gain.value=P.sat;dry.gain.value=1-P.sat*0.5;
+    make.gain.value=Tone.dbToGain(P.gain);
+    if(P.rev.decay!==decay){decay=P.rev.decay;rev.decay=decay;}
+  }
+  return {ch,set,ready:rev.ready};
+}
+// Drums go through the effects, the metronome straight to the master
+function routePlayers(pl,f,master){
+  Object.keys(SAMPLE_FILES).forEach(k=>{
+    const p=pl.player(k);p.disconnect();
+    p.connect(/^met_/.test(k)?master:f.ch[mixChOf(k)]);
+  });
+}
 
 function play(key,time){ if(players&&players.loaded&&players.has(key)) players.player(key).start(time); }
 

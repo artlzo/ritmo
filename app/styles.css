@@ -441,6 +441,9 @@ body.grid-hidden .grid-outer{height:0;overflow:hidden}
 .mix-row.muted .mix-v{color:var(--mut)}
 .mix-row.muted .mix-mute{background:var(--seg-on);color:var(--pri);box-shadow:var(--sh-xs)}
 .mix-row.muted .mix-rng{opacity:.45}
+.mix-sound{margin-top:var(--sp-4);padding-top:var(--sp-4);border-top:1px solid var(--brd-lt)}
+.mix-sound .pop-lbl{margin-bottom:var(--sp-2)}
+.mix-sound .seg{margin-bottom:0}
 
 /* ─── LAYOUT EXPLORATIONS ─── (dawgie branch, app/layouts.js; desktop only) */
 :root{--strip:var(--bg-sb);--tray:var(--bg-c)}
