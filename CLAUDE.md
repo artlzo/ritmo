@@ -17,7 +17,7 @@ groove → copy the notation to clipboard → paste into Figma.
 - `app/styles.css` — all styles. `app/icons.svg` — Phosphor icons used, as
   `<svg class="ph"><use href="app/icons.svg#name"/></svg>` (sized by font-size).
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
-  `state` → `notation` → `audio` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
+  `state` → `glyphs` → `notation` → `audio` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
   `library` → `export` → `midi` → `onboarding` → `layouts` → `about` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
@@ -34,7 +34,9 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
 
 - **Notation** (`app/notation.js`): `stateToGrooveUrl()` maps Ritmo's pattern → a Groove Scribe URL
   string, then `GU.getGrooveDataFromUrlString()` → `GU.createABCFromGrooveData()`
-  → `GU.renderABCtoSVG().svg` into `#notArea`. Note-letter map mirrors the
+  → `GU.renderABCtoSVG().svg` into `#notArea`. Every render goes through `staffLines()`, which
+  ends in `musicGlyphs()`: the engine's box clef and bold-serif time signatures become Bravura
+  outlines (`app/glyphs.js`, loaded before notation.js; paths, not a webfont, so copy/print/Figma match). Note-letter map mirrors the
   engine's `tablatureToABCNotationPerNote` (groove_utils.js:548).
 - **Audio** (`app/audio.js`): real Groove Scribe drum samples (`samples/`)
   loaded into `Tone.Players`, triggered by Ritmo's sequencer (`SAMPLE_FILES`). Drums run through

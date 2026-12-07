@@ -160,7 +160,8 @@ function shownPattern(p){
   if(!oneLine()) return p;
   const q=Object.assign({},p);ONE_LINE_OFF.forEach(k=>{if(q[k]) q[k]=q[k].map(()=>0)});return q;
 }
-function staffLines(svg,n){
+function staffLines(svg,n){return musicGlyphs(staffLines_(svg,n))}
+function staffLines_(svg,n){
   n=n||(staffPref()==='1'&&permActive()?'5':staffPref());if(n==='5') return svg;
   const bots={};
   svg=svg.replace(/<path class="stroke" d="m([\d.]+) ([\d.]+)\nh([\d.]+)(?:m-[\d.]+ -6h[\d.]+){4}"(?:\/>|><\/path>)/g,(m,x,y,w)=>{
@@ -177,6 +178,29 @@ function staffLines(svg,n){
   svg=svg.replace(/transform="translate\(([\d.]+),([\d.]+)\) scale\(1\.2,1\)"/g,(m,x,y)=>on(y)?'transform="translate('+x+','+(+y-3).toFixed(2)+') scale(1.2,1)"':m);
   // ledger lines belong to the 5-line staff
   return svg.replace(/<use x="[\d.]+" y="[\d.]+" xlink:href="#g?hl[12]?"\/>\n?/g,'');
+}
+// Music font: the engine draws its clef as a thin box and its time signatures in
+// the browser's bold serif. Swap them for Bravura's (app/glyphs.js), in the SVG
+// itself, so screen, print and the copied image match. Notes don't move.
+function musicGlyphs(svg){
+  const F=BRAVURA;
+  const n=v=>(+v).toFixed(2);
+  const word=(str,cx,y)=>{ // a row of digits centered on cx, baseline y
+    const gs=str.split('').map(c=>F[c]).filter(Boolean);
+    let x=cx-gs.reduce((a,g)=>a+g.w,0)/2;
+    return gs.map(g=>{const t='<path class="fill" transform="translate('+n(x)+','+n(y)+')" d="'+g.d+'"/>';x+=g.w;return t}).join('');
+  };
+  // clef: the glyph's middle sits on the staff's middle line, like the engine's box
+  svg=svg.replace(/<path id="pclef"[^>]*?(?:\/>|><\/path>)/,'<path id="pclef" class="fill" transform="translate(-4.5,0)" d="'+F.clef.d+'"/>');
+  // numeric time signatures: top digits on the 4th line, bottom on the 2nd
+  svg=svg.replace(/<g style="font:bold 1[68]px serif"\s*transform="translate\(([\d.]+),([\d.]+)\) scale\(1\.2,1\)">\s*<text y="(-?\d+)" text-anchor="middle">([^<]*)<\/text>\s*(?:<text text-anchor="middle">([^<]*)<\/text>\s*)?<\/g>/g,
+    (m,x,y,dy,top,bot)=>{x=+x;y=+y;
+      return '<g class="tsig">'+(bot!==undefined?word(top,x,y-18)+word(bot,x,y-6):word(top,x,y-12))+'</g>';});
+  // common and cut time
+  const cs=(id,g)=>'<path id="'+id+'" class="fill" transform="translate(-1,0)" d="'+g.d+'"/>';
+  svg=svg.replace(/<path id="csig"[\s\S]*?(?:\/>|><\/path>)/,cs('csig',F.C));
+  svg=svg.replace(/<g id="ctsig">[\s\S]*?<\/g>/,cs('ctsig',F['C|']));
+  return svg;
 }
 function renderNotation(){
   try{
