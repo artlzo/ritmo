@@ -1,0 +1,81 @@
+# Checks on every pull request:
+# 1. Smoke check: plays, changes tempo, metronome, loop, Sheet view, dark, copy image, print,
+#    on desktop and phone. Fails (red) if a step breaks or the app throws an error.
+# 2. Visual check: screenshots of the branch and of main (5 screens × light/dark × desktop/phone),
+#    every changed pixel marked. Never red: a change can be on purpose. It tells you where to look.
+name: Checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install the browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Smoke check
+        id: smoke
+        continue-on-error: true
+        run: node .github/visual/smoke.cjs
+
+      - name: Visual check (screenshots vs main)
+        run: node .github/visual/run.cjs
+
+      - name: Summary
+        if: always()
+        run: |
+          cat smoke-report/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+          cat visual-report/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+          n=$(cat visual-report/changed.txt 2>/dev/null || echo 0)
+          if [ "$n" != "0" ]; then echo "::warning title=Visual check::$n screens look different from main. Open the visual-report download to see them."; fi
+
+      - name: Save the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-report
+          path: |
+            visual-report
+            smoke-report
+          retention-days: 30
+
+      - name: Comment on the pull request
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const mark = '<!-- ritmo-visual-check -->';
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const read = f => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
+            const body = `${mark}\n${read('smoke-report/summary.md')}\n${read('visual-report/summary.md')}\n[Open the check](${run}) · the report is under **Artifacts** at the bottom of that page.`;
+            const { data } = await github.rest.issues.listComments({ ...context.repo, issue_number: context.issue.number, per_page: 100 });
+            const old = data.find(c => c.body.startsWith(mark));
+            if (old) await github.rest.issues.updateComment({ ...context.repo, comment_id: old.id, body });
+            else await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
+
+      - name: Fail if the smoke check failed
+        if: steps.smoke.outcome == 'failure'
+        run: exit 1
