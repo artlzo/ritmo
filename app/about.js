@@ -16,7 +16,7 @@ function buildAbout(){
   const ov=mk('div','ly-modal-ov ab-ov');ov.hidden=true;
   const m=mk('div','ly-modal ab');m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','About Ritmo');m.tabIndex=-1;
   // one block per letter, so they can hop one after another
-  const art=mk('div','ab-art');art.setAttribute('role','img');art.setAttribute('aria-label','Ritmo');art.title='Again';
+  const art=mk('div','ab-art');art.setAttribute('role','img');art.setAttribute('aria-label','Ritmo');
   ABOUT_ART.forEach((rows,i)=>{const l=mk('span','ab-l');l.style.setProperty('--i',i);l.setAttribute('aria-hidden','true');l.textContent=rows.join('\n');art.appendChild(l)});
   const head=mk('div','ab-head');head.appendChild(art);
   const body=mk('div','ab-body');
