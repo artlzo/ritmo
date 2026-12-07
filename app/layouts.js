@@ -700,6 +700,13 @@ function buildSettings(){
   const refStaff=()=>stf.querySelectorAll('.seg-b').forEach(b=>{const on=b.dataset.v===staffPref();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
   refStaff();
   m.appendChild(fld('Staff lines',stf));
+  // Music font: the clef and time signatures (notation.js: musicGlyphs)
+  const mf=mk('div','seg');mf.id='segMusicFont';
+  [['leland','Leland'],['bravura','Bravura'],['inter','Modern'],['classic','Classic']].forEach(([v,lbl])=>{const b=mk('button','seg-b',lbl);b.type='button';b.dataset.v=v;
+    b.addEventListener('click',()=>{try{localStorage.setItem(FONT_KEY,v)}catch(e){}refFont();syncAll();if(LY.song) renderSong();if(typeof renderLibList==='function') renderLibList()});mf.appendChild(b)});
+  const refFont=()=>mf.querySelectorAll('.seg-b').forEach(b=>{const on=b.dataset.v===musicFontPref();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  refFont();
+  m.appendChild(fld('Music font',mf));
   // Sheet view: section names over each section, or the song as one long piece
   const names=mk('div','seg');names.id='segSecNames';
   [['1','Shown'],['0','Hidden']].forEach(([v,lbl])=>{const b=mk('button','seg-b',lbl);b.type='button';b.dataset.v=v;
