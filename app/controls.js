@@ -61,8 +61,10 @@ function wireControls(){
   });
 
   document.addEventListener('keydown',e=>{
-    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.isContentEditable) return;
+    if(typeof PMO!=='undefined'&&PMO.open) return; // practice mode has its own keys
     if(e.code==='Space'){e.preventDefault();togglePlay()}
+    if(e.code==='KeyP'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&typeof openPracticeMode==='function'&&!document.querySelector('.ly-modal-ov:not([hidden])')){e.preventDefault();openPracticeMode()}
     if(e.code==='KeyZ'&&(e.metaKey||e.ctrlKey)){e.preventDefault();undo()}
     if(e.code==='KeyY'&&(e.metaKey||e.ctrlKey)){e.preventDefault();redo()}
   });

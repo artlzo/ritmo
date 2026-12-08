@@ -255,6 +255,10 @@ function sideSec(name,open,nodes){
 function playbar(parent){
   const bar=mk('div','ly-playbar');parent.insertBefore(bar,parent.firstChild);// on top of the sheet
   const out=mk('div','ly-out');out.append(ctrlOf('#exportBtn'),lq('#copyPngBtn'));
+  // Practice mode (app/practicemode.js): the song full screen, measures side by side
+  LY.pmo=mk('button','ly-ib ly-ghost ly-icon ly-pmo',ico('practice'));LY.pmo.type='button';LY.pmo.id='practiceBtn';
+  LY.pmo.setAttribute('aria-label','Practice mode');LY.pmo.addEventListener('click',e=>{e.stopPropagation();openPracticeMode()});
+  out.insertBefore(LY.pmo,out.firstChild);
   bar.append(mk('div'),LY.transport,out);
 }
 function inspector(parent){
@@ -465,7 +469,11 @@ function libCard(key,g,num,opts={}){
 function cardMenu(btn,items){
   closeRowMenu();
   const m=mk('div','row-menu open');
-  items.forEach(([lb,fn,cls])=>{const b=mk('button','ctx-i'+(cls?' '+cls:''),lb);b.type='button';b.addEventListener('click',()=>{closeRowMenu();fn()});m.appendChild(b)});
+  items.forEach(it=>{
+    if(it==='-'){m.appendChild(mk('div','rm-div'));return}          // a divider
+    const [lb,fn,cls]=it;
+    if(!fn){m.appendChild(mk('div','rm-cap',lb));return}               // a caption
+    const b=mk('button','ctx-i'+(cls?' '+cls:''),lb);b.type='button';b.addEventListener('click',()=>{closeRowMenu();fn()});m.appendChild(b)});
   document.body.appendChild(m);
   const r=btn.getBoundingClientRect(),h=m.offsetHeight,w=m.offsetWidth;
   m.style.left=Math.min(r.left,innerWidth-w-8)+'px';
@@ -622,6 +630,7 @@ function renderSong(){
     const top=mk('div','ly-sc-top');
     const nm=mk('span','ly-sc-nm',sec.nm);
     top.append(mk('span','ly-sc-i',String(i+1)),nm);
+    if(secReps(sec)>1) top.appendChild(mk('span','ly-sc-rep','×'+secReps(sec)));
     const more=mk('button','ly-card-more ly-sc-more',ico('dots-three'));more.type='button';more.setAttribute('aria-label',sec.nm+' options');tip(more,'Section options','Rename, duplicate, move, delete');
     c.append(top,mk('div','ly-sc-sheet',thumbSvg(sec.g)),more);
     // a click picks the card; on the picked card, a click on its name renames it
@@ -635,7 +644,10 @@ function renderSong(){
       ['Clear notes',()=>{if(i!==SONG.active) openSection(i);lq('#clearBtn').click()}],
       ...(i>0?[['Move left',()=>moveSection(i,-1)]]:[]),
       ...(i<n-1?[['Move right',()=>moveSection(i,1)]]:[]),
-      ...(n>1?[['Delete',()=>deleteSection(i),'rm-danger']]:[])])});
+      // how many times it plays in a row (Practice mode plays the song in this order)
+      '-',['Plays'],
+      ...[[1,'Once'],[2,'2 times'],[3,'3 times'],[4,'4 times']].map(([r,lb])=>[`<span>${lb}</span>`+ico('check','rm-ck'),()=>setSecRep(i,r),'rm-chk'+(secReps(sec)===r?' on':'')]),
+      ...(n>1?['-',['Delete',()=>deleteSection(i),'rm-danger']]:[])])});
     row.appendChild(c);
   });
   const add=mk('button','ly-sc-add',ico('plus')+'<span>Section</span>');add.type='button';tip(add,'Add section','Starts as a copy of the selected one');
@@ -651,6 +663,7 @@ function addSection(from,dup){
   const sec={id:'s'+Date.now().toString(36),nm:dup?src.nm+' 2':nextSecName(),g:JSON.parse(JSON.stringify(src.g))};
   SONG.sections.splice(from+1,0,sec);storeSong();openSection(from+1);
 }
+function setSecRep(i,r){const sec=SONG.sections[i];if(r>1) sec.rep=r; else delete sec.rep;storeSong();renderSong()}
 function moveSection(i,d){
   const a=SONG.sections,[x]=a.splice(i,1);a.splice(i+d,0,x);
   if(SONG.active===i) SONG.active=i+d; else if(SONG.active===i+d) SONG.active=i;
@@ -765,6 +778,7 @@ function studioTips(){
   dyn(LY.metTog,()=>['Metronome',(S.met==='off'?'Off':'On')+' · rate, sound and volume']);
   tip(q('#mixBtn'),'Mixer','Volume for each drum and the click');
   tip(q('#exportBtn'),'Share','Print, SVG, MIDI or video');
+  tip(LY.pmo,'Practice mode','The song full screen, measure by measure','P');
   tip(q('#copyPngBtn'),'Copy image','Paste the notation anywhere you write music');
   tip(LY.gear,'Settings','Theme and accent');
   tip(LY.meta,'Title and author');
@@ -790,6 +804,7 @@ function phoneMore(){
   const list=mk('div','pop-acts');pop.appendChild(list);
   const openPop=id=>{closePops(id);const p=document.getElementById('pop-'+id);p.classList.add('open');keepInView(p)};
   const rows=[
+    ['practice','Practice mode',null,()=>{closePops(null);openPracticeMode()}],
     ['repeat','Playback',()=>PR.loop?'Loops':'Plays once',()=>openPop('play')],
     ['metronome','Metronome',()=>S.met==='off'?'Off':'On',()=>openPop('met')],
     ['sliders-horizontal','Mixer',null,()=>openPop('mix')],
@@ -799,7 +814,7 @@ function phoneMore(){
   ];
   const refresh=()=>list.querySelectorAll('.pb-st').forEach((el,i)=>{const f=rows.filter(r=>r[2])[i][2];el.textContent=f()});
   rows.forEach(([ic,lb,st,fn])=>{
-    const b=mk('button','pop-act pb-row',ico(ic)+`<span class="pb-lb">${lb}</span>`+(st?'<span class="pb-st"></span>':'')+(lb==='Copy image'||lb==='Sheet view'?'':ico('caret-right','pb-car')));
+    const b=mk('button','pop-act pb-row',ico(ic)+`<span class="pb-lb">${lb}</span>`+(st?'<span class="pb-st"></span>':'')+(lb==='Copy image'||lb==='Sheet view'||lb==='Practice mode'?'':ico('caret-right','pb-car')));
     if(lb==='Sheet view') b.classList.add('pb-view'); // hidden with the sections off or permutations on
     b.type='button';b.addEventListener('click',e=>{e.stopPropagation();fn()});list.appendChild(b)});
   btn.addEventListener('click',refresh);

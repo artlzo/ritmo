@@ -18,7 +18,7 @@ groove → copy the notation to clipboard → paste into Figma.
   `<svg class="ph"><use href="app/icons.svg#name"/></svg>` (sized by font-size).
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
   `state` → `glyphs` → `notation` → `audio` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
-  `library` → `export` → `midi` → `onboarding` → `layouts` → `about` → `main` (`main` calls `init()`). Top-level code in a
+  `library` → `export` → `midi` → `video` → `onboarding` → `layouts` → `practicemode` → `about` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
 - `engine/` — Groove Scribe's `groove_utils.js`, `abc2svg-1.js`, `jsmidgen.js`,
@@ -95,6 +95,12 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   once), in Studio a popover on the loop button first in the playbar tray (`playSplit()` in `app/layouts.js`; its
   loop icon is lit while Play loops). Sidebar › Practice keeps the Speed trainer (start → target BPM, step every N loops; tempo goes back on Stop).
   Saved in `localStorage` `ritmo.practice`, not in the groove. `PM.from/to` = the looped steps.
+- **Practice mode** (`app/practicemode.js`): the playbar's screen-with-play icon (or P; phones: ⋯ › Practice mode)
+  opens the song full screen on white paper (every theme): every measure its own engine render, side by side in one
+  row, the playing one centered (`pmoLayout()`/`pmoCenter()`), zoom = measures across (`ritmo.pmZoom`). It plays the
+  whole song in order with its own `Tone.Part`: each section `SONG.sections[i].rep` times (section card ⋯ › Plays),
+  each section at its own tempo/meter/subdivision; count-in and metronome are the editor's. Space play/pause, ← → measure,
+  ↑ ↓ practice tempo (not saved), Esc exit; keycap hints show on open and while paused, hidden while playing.
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new
   sequence on the next step at the same spot in the bar — never restart from 0.
 - **Layout**: the grid is ALWAYS one line (all measures side by side) and
