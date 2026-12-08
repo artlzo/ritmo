@@ -98,7 +98,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
 - **Practice mode** (`app/practicemode.js`): the playbar's screen-with-play icon (or P; phones: ⋯ › Practice mode)
   opens the song full screen on white paper (every theme): every measure its own engine render, side by side in one
   row, the playing one centered (`pmoLayout()`/`pmoCenter()`), zoom = measures across (`ritmo.pmZoom`). It plays the
-  whole song in order with its own `Tone.Part`: each section `SONG.sections[i].rep` times (section card ⋯ › Plays),
+  whole song in order with its own `Tone.Part`: a section that repeats (`SONG.sections[i].rep`, section card ⋯ › Plays) is drawn once between |: :| (×3 over the end for 3+) and the row slides back to the |: each time (`pmoOrder()`),
   each section at its own tempo/meter/subdivision; count-in and metronome are the editor's. Space play/pause, ← → measure,
   ↑ ↓ practice tempo (not saved), Esc exit; keycap hints show on open and while paused, hidden while playing.
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new

@@ -1180,6 +1180,7 @@ body.pmo-on{overflow:hidden}
 .pmo-num,.pmo-lbl{position:absolute;top:calc(-1 * var(--y,0px) - 26px);line-height:20px;white-space:nowrap;pointer-events:none}
 .pmo-num{left:2px;font-size:11px;font-weight:var(--fw-medium,500);color:var(--pmo-fnt);font-variant-numeric:tabular-nums}
 .pmo-lbl{left:22px;display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border:1.5px solid #18181b;border-radius:var(--r,6px);font-size:12px;font-weight:var(--fw-semi,600);color:#18181b}
+.pmo-lbl i:empty{display:none}
 .pmo-lbl i{font-style:normal;font-weight:var(--fw-medium,500);color:var(--pmo-mut);font-variant-numeric:tabular-nums}
 .pmo-count{position:absolute;left:50%;top:14%;transform:translate(-50%,0) scale(.9);font-size:56px;font-weight:var(--fw-semi,600);line-height:1;color:var(--on-ink);font-variant-numeric:tabular-nums;opacity:0;transition:opacity .08s,transform .12s;pointer-events:none}
 .pmo-count.on{opacity:1;transform:translate(-50%,0) scale(1)}
@@ -1209,3 +1210,5 @@ body.pmo-on{overflow:hidden}
 .ly-sc-rep{font-size:10px;font-weight:var(--fw-semi);color:var(--mut);font-variant-numeric:tabular-nums}
 .pmo-turn{display:none}
 @media (orientation:portrait) and (max-width:640px){.pmo-turn{display:inline-flex;color:var(--pmo-fnt)}.pmo-keys{flex-direction:column;align-items:center;gap:4px}}
+/* a repeat that plays 3+ times: ×3 over its closing :| (a plain :| means twice) */
+.pmo-times{position:absolute;right:14px;top:calc(-1 * var(--y,0px) - 26px);line-height:20px;font-size:13px;font-weight:var(--fw-semi,600);color:#18181b;font-variant-numeric:tabular-nums;pointer-events:none}

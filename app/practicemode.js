@@ -1,8 +1,10 @@
 // Ritmo — Practice mode: the song full screen on white paper, its measures side
 // by side in one row, the playing measure in the middle of the screen, so you
 // read what's coming on the right. Space plays and pauses, ← → move a measure,
-// Esc leaves. It plays the whole song in order: every section, each as many
-// times as it repeats (SONG.sections[i].rep, set in the section's ⋯ menu).
+// Esc leaves. It plays the whole song in order. A section that plays more than
+// once (SONG.sections[i].rep, set in the section's ⋯ menu) is written once,
+// between repeat signs |: :| (×3 over the end for 3 or more), and the row
+// slides back to the |: for each repeat, like reading a chart.
 //
 // It has its own player (a Tone.Part over the song) so the editor's sequencer,
 // loop range and speed trainer are left alone. The drums go through the same
@@ -11,7 +13,7 @@
 //
 //   openPracticeMode()  /  closePracticeMode()
 
-const PMO={el:null,open:false,bars:[],cur:0,playing:false,part:null,ids:[],rate:1,k:1,
+const PMO={el:null,open:false,bars:[],ord:[],at:0,cur:0,playing:false,part:null,ids:[],rate:1,k:1,
   zoom:null,starts:[],total:0,hl:null,lastFocus:null};
 const PMO_GU=new GrooveUtils();
 const PMO_ZOOMS=[4,3,2,1.5,1.2]; // measures across the screen
@@ -33,13 +35,23 @@ function pmoBars(){
   secs.forEach((sec,si)=>{
     const g=sec.g,[n,d]=g.ts.split('-').map(Number),steps=GU.calc_notes_per_measure(g.div,n,d);
     const p=shownPattern(g.p),reps=secReps(sec),ms=g.measures||1;
-    for(let pass=0;pass<reps;pass++) for(let m=0;m<ms;m++){
+    for(let m=0;m<ms;m++){
       const v={};INSTS.forEach(x=>{const a=p[x.id]||[];v[x.id]=a.slice(m*steps,(m+1)*steps)});
-      bars.push({si,nm:named?sec.nm:'',pass,of:reps,m,ms,g,ts:g.ts,tsNum:n,tsDen:d,steps,div:g.div,
+      bars.push({si,nm:named?sec.nm:'',of:reps,m,ms,repStart:reps>1&&m===0,repEnd:reps>1&&m===ms-1,g,ts:g.ts,tsNum:n,tsDen:d,steps,div:g.div,
         sub:TONE_SUB[g.div]||'16n',spb:steps/n,bpm:g.bpm||S.bpm,swing:g.swing||0,toms:!!g.toms,stick:!!g.stick,v});
     }
   });
   return bars;
+}
+// The playing order: each section's measures, again for each repeat
+function pmoOrder(bars){
+  const ord=[];let i=0;
+  while(i<bars.length){
+    let j=i;while(j<bars.length&&bars[j].si===bars[i].si) j++;
+    for(let pass=0;pass<bars[i].of;pass++) for(let k=i;k<j;k++) ord.push({b:k,pass,of:bars[i].of});
+    i=j;
+  }
+  return ord;
 }
 
 /* ─── one measure, drawn by the engine ─── Clef only on the first measure, the
@@ -56,7 +68,13 @@ function pmoBarSvg(b,i,bars){
   abc=abc.replace(/^T:.*\n/m,'').replace(/^%%topspace.*$/m,'%%topspace 0');
   if(!clef) abc=abc.replace(/clef=perc/,'clef=none');
   if(!tsig) abc=abc.replace(/^M:.*$/m,'M:none');
-  abc=abc.replace(/\|\|(\s*)$/gm,(m,s)=>(last?'|]':'|')+s);
+  // repeat signs on every voice's music line: |: at the section's start, :| at its end
+  const L=abc.split('\n'),k0=L.findIndex(l=>/^K:/.test(l));
+  for(let j=k0+1;j<L.length;j++){
+    if(!L[j].trim()||/^[A-Za-z]:|^%/.test(L[j])) continue;
+    L[j]=(b.repStart?'|:':'')+L[j].replace(/\|\|(\s*)$/,(m,s)=>(b.repEnd?':|':last?'|]':'|')+s);
+  }
+  abc=L.join('\n');
   let svg=PMO_GU.renderABCtoSVG(abc).svg;
   const sc=+(svg.match(/<g transform="scale\(([\d.]+)\)">/)||[0,1])[1];
   const st=svg.match(/<path class="stroke" d="m[\d.]+ ([\d.]+)\nh[\d.]+(?:m-[\d.]+ -6h[\d.]+){4}"/);
@@ -89,7 +107,7 @@ function buildPracticeMode(){
     const a=e.target.closest('[data-a]');
     if(a){e.stopPropagation();({slower:()=>pmoTempo(-1),faster:()=>pmoTempo(1),zout:()=>pmoZoom(-1),zin:()=>pmoZoom(1),close:closePracticeMode,play:pmoToggle})[a.dataset.a]();return}
     const bar=e.target.closest('.pmo-bar');
-    if(bar){pmoGo(+bar.dataset.i,true);return}
+    if(bar){pmoGoBar(+bar.dataset.i);return}
     if(pmoTouch()&&e.target.closest('.pmo-stage')) pmoToggle(); // phones: tap the music to play or pause
   });
   // keys win over the editor's while it's open (capture), and stay here
@@ -99,8 +117,8 @@ function buildPracticeMode(){
     if(e.metaKey||e.ctrlKey||e.altKey) return;
     if(e.code==='Space'){stop();pmoToggle()}
     else if(k==='Escape'){stop();closePracticeMode()}
-    else if(k==='ArrowRight'){stop();pmoGo(PMO.cur+1,true)}
-    else if(k==='ArrowLeft'){stop();pmoGo(PMO.cur-1,true)}
+    else if(k==='ArrowRight'){stop();pmoGo(PMO.at+1,true)}
+    else if(k==='ArrowLeft'){stop();pmoGo(PMO.at-1,true)}
     else if(k==='Home'){stop();pmoGo(0,true)}
     else if(k==='ArrowUp'){stop();pmoTempo(1)}
     else if(k==='ArrowDown'){stop();pmoTempo(-1)}
@@ -126,7 +144,7 @@ function openPracticeMode(){
   if(isPlaying) togglePlay(); // one player at a time
   closePops(null);
   PMO.bars=pmoBars();
-  PMO.rate=1;PMO.cur=0;PMO.hl=null;
+  PMO.rate=1;PMO.cur=0;PMO.at=0;PMO.hl=null;
   try{const z=+localStorage.getItem(PMO_ZOOM_KEY);PMO.zoom=PMO_ZOOMS.includes(z)?z:null}catch(e){PMO.zoom=null}
   if(PMO.zoom==null) PMO.zoom=innerWidth<700?1.2:2;
   const t=(lq('#titleIn').value||'').trim();
@@ -144,13 +162,16 @@ function openPracticeMode(){
     const svg=el.querySelector('svg');
     if(svg){svg.removeAttribute('width');svg.removeAttribute('height');svg.setAttribute('preserveAspectRatio','xMinYMin meet');}
     // the section's name over its first measure (and each repeat of it), the measure number over every one
-    if(b.nm&&b.m===0) el.appendChild(mk('span','pmo-lbl',b.nm.replace(/[<&]/g,'')+(b.of>1?`<i>${b.pass+1} of ${b.of}</i>`:'')));
+    if(b.nm&&b.m===0){b.lbl=mk('span','pmo-lbl',b.nm.replace(/[<&]/g,'')+(b.of>1?'<i></i>':''));el.appendChild(b.lbl)}
+    if(b.repEnd&&b.of>2) el.appendChild(mk('span','pmo-times','×'+b.of)); // a plain :| means twice
     el.appendChild(mk('span','pmo-num',String(i+1)));
     PMO.strip.appendChild(el);b.el=el;
   });
-  // song-time of each measure, in ticks
+  // song-time of each measure as it's played (repeats included), in ticks
+  PMO.ord=pmoOrder(PMO.bars);PMO.at=0;
+  PMO.bars.forEach(b=>{b.stepT=Tone.Time(b.sub).toTicks()});
   PMO.starts=[];let t0=0;
-  PMO.bars.forEach(b=>{PMO.starts.push(t0);b.stepT=Tone.Time(b.sub).toTicks();t0+=b.steps*b.stepT});
+  PMO.ord.forEach(o=>{const b=PMO.bars[o.b];PMO.starts.push(t0);t0+=b.steps*b.stepT});
   PMO.total=t0;
   PMO.el.hidden=false;PMO.open=true;document.body.classList.add('pmo-on');
   PMO.lastFocus=document.activeElement;PMO.el.focus({preventScroll:true});
@@ -191,21 +212,31 @@ function pmoLayout(animate){
   pmoCenter(animate);
 }
 function pmoCenter(animate){
-  const b=PMO.bars[PMO.cur];if(!b) return;
+  const o=PMO.ord[PMO.at];if(!o) return;
+  PMO.cur=o.b;const b=PMO.bars[o.b];
   PMO.strip.classList.toggle('pmo-slide',!!animate);
   PMO.strip.style.transform=`translateX(${Math.round(PMO.stage.clientWidth/2-(b.x+b.w/2))}px)`;
   PMO.bars.forEach((x,i)=>{x.el.classList.toggle('pmo-cur',i===PMO.cur);x.el.classList.toggle('pmo-past',i<PMO.cur)});
   const parts=[];
-  if(b.nm) parts.push(b.nm+(b.of>1?' '+(b.pass+1)+'/'+b.of:''));
+  if(b.nm) parts.push(b.nm+(b.of>1?' · time '+(o.pass+1)+' of '+o.of:''));
+  // the repeating section's label counts the times: "2 of 3"
+  PMO.bars.forEach(x=>{const i=x.lbl&&x.lbl.querySelector('i');if(i) i.textContent=x.si===b.si?(o.pass+1)+' of '+o.of:''});
   parts.push('Measure '+(PMO.cur+1)+' of '+PMO.bars.length);
   PMO.pos.textContent=parts.join(' · ');
   PMO.bpmV.textContent=Math.round(b.bpm*PMO.rate);
 }
+// i = a place in the playing order (the arrows walk through repeats too)
 function pmoGo(i,user){
-  i=Math.max(0,Math.min(PMO.bars.length-1,i));
-  if(user&&PMO.playing){pmoStop(true);PMO.cur=i;pmoCenter(true);pmoPlay(true);return} // jump there and keep playing
-  if(i===PMO.cur&&user) return;
-  PMO.cur=i;pmoHighlight(null);pmoCenter(true);
+  i=Math.max(0,Math.min(PMO.ord.length-1,i));
+  if(user&&PMO.playing){pmoStop(true);PMO.at=i;pmoCenter(true);pmoPlay(true);return} // jump there and keep playing
+  if(i===PMO.at&&user) return;
+  PMO.at=i;pmoHighlight(null);pmoCenter(true);
+}
+// A click on a measure: that measure in the time you're on if it's in the same section, else its first time
+function pmoGoBar(bi){
+  const o=PMO.ord[PMO.at],same=o&&PMO.bars[o.b].si===PMO.bars[bi].si;
+  const i=PMO.ord.findIndex(x=>x.b===bi&&(!same||x.pass===o.pass));
+  pmoGo(i<0?PMO.ord.findIndex(x=>x.b===bi):i,true);
 }
 function pmoZoom(d){
   const z=PMO_ZOOMS,i=Math.max(0,Math.min(z.length-1,z.indexOf(PMO.zoom)+d));
@@ -229,7 +260,7 @@ async function pmoPlay(jump){
   const T=Tone.getTransport();
   if(isPlaying) togglePlay();
   T.stop();T.position=0;
-  const bars=PMO.bars,from=PMO.cur,b0=bars[from];
+  const bars=PMO.bars,ord=PMO.ord,from=PMO.at,b0=bars[ord[from].b];
   T.bpm.value=b0.bpm*PMO.rate;
   T.swing=isTripletDiv(b0.div)?0:b0.swing/100;T.swingSubdivision='8n';
   // count-in: the editor's Playback setting, in the first measure's meter
@@ -243,19 +274,19 @@ async function pmoPlay(jump){
   if(n) PMO.ids.push(T.schedule(t=>Tone.Draw.schedule(()=>pmoCount(null),t),ci+'i'));
   // the song, from the measure you're on
   const ev=[];
-  bars.forEach((b,i)=>{for(let s=0;s<b.steps;s++) ev.push({time:(PMO.starts[i]+s*b.stepT)+'i',b:i,s})});
+  ord.forEach((o,i)=>{const b=bars[o.b];for(let s=0;s<b.steps;s++) ev.push({time:(PMO.starts[i]+s*b.stepT)+'i',o:i,s})});
   const loop=PR.loop!==false;
   PMO.part=new Tone.Part((time,e)=>{
-    const b=bars[e.b];
+    const b=bars[ord[e.o].b];
     if(e.s===0){
       T.bpm.setValueAtTime(b.bpm*PMO.rate,time);
-      if(e.b===0||bars[e.b-1].si!==b.si) T.swing=isTripletDiv(b.div)?0:b.swing/100;
+      if(e.o===0||bars[ord[e.o-1].b].si!==b.si) T.swing=isTripletDiv(b.div)?0:b.swing/100;
     }
     INSTS.forEach(x=>{if(x.id==='sticking')return;if(!b.toms&&(x.id==='tom1'||x.id==='tom2'))return;trig(x.id,b.v[x.id][e.s],time)});
     pmoMet(b,e.s,time);
-    Tone.Draw.schedule(()=>pmoStep(e.b,e.s),time);
-    if(!loop&&e.b===bars.length-1&&e.s===b.steps-1)
-      Tone.Draw.schedule(()=>{if(PMO.playing){pmoStop();PMO.cur=0;pmoCenter(true)}},time+Tone.Time(b.sub).toSeconds());
+    Tone.Draw.schedule(()=>pmoStep(e.o,e.s),time);
+    if(!loop&&e.o===ord.length-1&&e.s===b.steps-1)
+      Tone.Draw.schedule(()=>{if(PMO.playing){pmoStop();PMO.at=0;pmoCenter(true)}},time+Tone.Time(b.sub).toSeconds());
   },ev);
   PMO.part.loop=loop;PMO.part.loopStart=0;PMO.part.loopEnd=PMO.total+'i';
   PMO.part.start(ci+'i',PMO.starts[from]+'i');
@@ -277,10 +308,10 @@ function pmoPaused(on){
   p.innerHTML=ico(on?'play-fill':'pause-fill');p.setAttribute('aria-label',on?'Play':'Pause');
 }
 function pmoCount(c){PMO.countEl.textContent=c||'';PMO.countEl.classList.toggle('on',!!c)}
-function pmoStep(bi,s){
+function pmoStep(oi,s){
   if(!PMO.playing) return;
-  if(bi!==PMO.cur){PMO.cur=bi;pmoCenter(true)}
-  const b=PMO.bars[bi],v=b.v,snd=j=>!!(v.hihat[j]||v.snare[j]||v.kick[j]||(b.toms&&(v.tom1[j]||v.tom2[j])));
+  if(oi!==PMO.at){PMO.at=oi;pmoCenter(true)}
+  const b=PMO.bars[PMO.ord[oi].b],v=b.v,snd=j=>!!(v.hihat[j]||v.snare[j]||v.kick[j]||(b.toms&&(v.tom1[j]||v.tom2[j])));
   if(!snd(s)) return; // a rest: the last note stays lit, like the editor
   let n=-1;for(let j=0;j<=s;j++) if(snd(j)) n++;
   pmoHighlight(b.el.querySelector(`[data-n="${n}"]`));
