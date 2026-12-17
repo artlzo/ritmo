@@ -123,7 +123,7 @@ function layoutCommon(){
   LY.transport.append(lq('#playBtn'),tray);
   const stat=mk('span','pr-stat');stat.id='prStat';stat.hidden=true;stat.setAttribute('aria-live','polite');LY.transport.appendChild(stat); // "Loop 2 of 4" while practising
   // Swing (the tempo popover is gone)
-  LY.swing=mk('div','ly-field');LY.swing.append(lq('#swingRow'),lq('#swingR'));
+  LY.swing=mk('div','ly-field');LY.swingR=lq('#swingR');LY.swing.append(lq('#swingRow'),LY.swingR);
   ctrlOf('[data-pop="bpm"]').classList.add('ly-gone');
   // Output: Share ▾ (quiet) and Copy image (the one filled button)
   const cp=lq('#copyPngBtn');cp.className='ly-primary';cp.innerHTML=ico(LAYOUT==='e'?'copy':'image')+'<span>Copy image</span>';
@@ -145,18 +145,50 @@ function syncLayout(){
   syncMeta();
   const mx=lq('#mixBtn');if(mx) mx.classList.toggle('lit',MIX_CH.some(c=>MUTE[c.id]||MIX[c.id]!==80));
   const sr=lq('#swingR');if(sr) paintRange(sr);
+  if(LY.gpSync) LY.gpSync();
+  document.querySelectorAll('.gp-sum').forEach(el=>el.textContent=S.tsNum+'/'+S.tsDen+' · '+subdivLabel());
 }
 function lyBlock(title,...nodes){
   const b=mk('div','ly-blk');
   if(title) b.appendChild(mk('span','ly-blk-h',title));
   nodes.forEach(n=>b.appendChild(n));return b;
 }
-// The groove settings as panel blocks: Time signature, Subdivision, Swing
+// The groove settings as compact rows, label left, control right (after Arturo's
+// Ritmo Transport prototype): Beats − 4 + · Note value 4 8 16 · Grid · Feel · Swing.
+// The time signature's selects stay (hidden) as the source of truth: the stepper and
+// the Note value buttons set them and fire 'change', so controls.js does the rest.
 function groovePanel(){
   const ts=lq('#pop-groove [data-from="ts"]'),sd=lq('#pop-groove [data-from="subdiv"]');
-  [ts,sd].forEach(s=>{s.className='ly-blk';const c=s.querySelector('.pop-cap');if(c)c.className='ly-blk-h'});
-  if(!sd.querySelector('.ly-blk-h')) sd.insertBefore(mk('span','ly-blk-h','Subdivision'),sd.firstChild);
-  return [ts,sd,lyBlock(null,LY.swing)];
+  const num=ts.querySelector('#tsNumSel'),den=ts.querySelector('#tsDenSel');
+  const box=mk('div','gp');
+  const row=(label,...nodes)=>{const r=mk('div','gp-row');r.appendChild(mk('span','gp-l',label));const c=mk('div','gp-c');nodes.forEach(n=>c.appendChild(n));r.appendChild(c);box.appendChild(r);return r};
+  const pick=(sel,v)=>{if(sel.value==v) return;sel.value=v;sel.dispatchEvent(new Event('change'))};
+  // Beats: − 4 +
+  const stp=mk('div','gp-stp'),dn=mk('button','',ico('minus')),up=mk('button','',ico('plus')),val=mk('span','gp-stp-v');
+  dn.type=up.type='button';dn.setAttribute('aria-label','Fewer beats');up.setAttribute('aria-label','More beats');
+  const opts=[...num.options].map(o=>+o.value);
+  const step=d=>{const i=opts.indexOf(+num.value)+d;if(i>=0&&i<opts.length) pick(num,opts[i])};
+  dn.addEventListener('click',()=>step(-1));up.addEventListener('click',()=>step(1));
+  stp.append(dn,val,up);
+  // Note value: 4 8 16
+  const nv=mk('div','seg gp-seg');
+  [...den.options].forEach(o=>{const b=mk('button','seg-b',o.value);b.type='button';b.dataset.den=o.value;b.addEventListener('click',()=>pick(den,o.value));nv.appendChild(b)});
+  row('Beats',stp);row('Note value',nv);
+  const segNote=sd.querySelector('#segNote'),segFeel=sd.querySelector('#segFeel');
+  [segNote,segFeel].forEach(g=>g.classList.add('gp-seg'));
+  row('Grid',segNote);row('Feel',segFeel);
+  // Swing: slider, then its value
+  const sv=LY.swing.querySelector('#swingV'),sr=LY.swing.querySelector('#swingR'),swRow=LY.swing.querySelector('#swingRow');
+  const swing=row('Swing',sr,sv);swing.id='gpSwing';
+  swRow.style.display='none';box.appendChild(swRow); // kept: syncControls() greys it out with triplets
+  ts.hidden=true;sd.hidden=true;box.append(ts,sd);
+  LY.gpSync=()=>{
+    val.textContent=num.value;dn.disabled=num.value==opts[0];up.disabled=num.value==opts[opts.length-1];
+    nv.querySelectorAll('.seg-b').forEach(b=>b.classList.toggle('on',b.dataset.den===den.value));
+    swing.classList.toggle('off',swRow.classList.contains('off'));
+  };
+  LY.gpSync();
+  return [box];
 }
 // Practice = count-in, loop, speed trainer (app/practice.js), then permutations.
 // Studio passes false: its count-in and loop are Playback, on Play's ▾ (playSplit()).
@@ -350,7 +382,8 @@ function layoutE(){
   const rate=metPop.querySelector('#segMetRate');rate.style.marginBottom='0';
   rate.parentNode.insertBefore(lyBlock('Rate',rate),metPop.querySelector('#metMore'));
   metPop.addEventListener('click',e=>e.stopPropagation());
-  scroll.append(sideSec('Groove',true,groovePanel()),sideSec('Practice',false,practicePanels(false)),libSec);
+  const grSec=sideSec('Groove',true,groovePanel());grSec.querySelector('.ly-sec-t').after(mk('span','ly-sec-sum gp-sum'));
+  scroll.append(grSec,sideSec('Practice',false,practicePanels(false)),libSec);
   const main=lq('.main');
   playSplit();
   playbar(main);
@@ -515,7 +548,7 @@ function songStrip(parent){
   ['#titleIn','#authorIn'].forEach(q=>lq(q).addEventListener('input',()=>{if(sheetView()) renderSheet()}));
   // tempo and swing don't redraw the notation: save those too
   const _sb=setBpm;setBpm=function(v){_sb(v);songCommitSoon()};
-  LY.swing.querySelector('#swingR').addEventListener('input',songCommitSoon); // (not lq: in D it isn't on the page yet)
+  LY.swingR.addEventListener('input',songCommitSoon); // (not lq: in D it isn't on the page yet)
 }
 /* ─── Groove / Sheet ─── what the sheet of paper shows: just the section you're
    editing (Groove), or the whole song, every section in order under its name
@@ -764,19 +797,19 @@ function studioTips(){
   tip(q('#bpmV'),'Tempo','Type a BPM, 40 to 240');
   dyn(LY.metTog,()=>['Metronome',(S.met==='off'?'Off':'On')+' · rate, sound and volume']);
   tip(q('#mixBtn'),'Mixer','Volume for each drum and the click');
-  tip(q('#exportBtn'),'Share','Print, SVG, MIDI or video');
-  tip(q('#copyPngBtn'),'Copy image','Paste the notation anywhere you write music');
-  tip(LY.gear,'Settings','Theme and accent');
+  tip(q('#exportBtn'),'Share','Print, or export SVG, MIDI or video');
+  tip(q('#copyPngBtn'),'Copy image','Copies the notation, ready to paste');
+  tip(LY.gear,'Settings','Theme, accent and staff lines');
   tip(LY.meta,'Title and author');
   tip(LY.save,'Save','Adds this groove to My grooves');
   document.querySelectorAll('.ly-side-open').forEach(b=>tip(b,'Show sidebar'));
   document.querySelectorAll('.ly-side-head .ly-ib').forEach(b=>tip(b,'Hide sidebar'));
-  document.querySelectorAll('.ly-view .seg-b').forEach(b=>b.dataset.v==='groove'?tip(b,'Groove','Just the section on the grid'):tip(b,'Sheet','Every section, in order'));
-  dyn(q('#dockTab'),()=>gridHidden?['Show grid','Back to editing']:['Hide grid','See the whole sheet']);
+  document.querySelectorAll('.ly-view .seg-b').forEach(b=>b.dataset.v==='groove'?tip(b,'Groove','The section you’re editing'):tip(b,'Sheet','The whole song, in order'));
+  dyn(q('#dockTab'),()=>gridHidden?['Show grid','Back to editing']:['Hide grid','More room for the notation']);
   tip(LY.undo,'Undo','','⌘Z');tip(LY.redo,'Redo','','⌘Y');
-  tip(LY.gtStick,'Stickings','Adds a row for R and L');
-  tip(LY.gtToms,'Toms','Rows for the high and low tom');
-  tip(LY.gtSec,'Sections','The song’s parts, as cards under the grid');
+  tip(LY.gtStick,'Stickings','Show or hide the R and L row');
+  tip(LY.gtToms,'Toms','Show or hide the tom rows');
+  dyn(LY.gtSec,()=>songOff()?['Show sections','The song’s parts, under the grid']:['Hide sections','More room for the grid']);
   const clr=q('#gridTools .gt-end .gt-b');tip(clr,'Clear','Removes every note in this section');
   tip(q('#addMeasBtn'),'Add measure');
 }
