@@ -738,6 +738,13 @@ function buildSettings(){
   const refNames=()=>names.querySelectorAll('.seg-b').forEach(b=>{const on=(b.dataset.v==='1')===secNames();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
   refNames();
   const nf=fld('Section names on the sheet',names);nf.classList.add('ly-set-names');m.appendChild(nf);
+  // Interface sounds: a quiet click on presses (app/uisound.js)
+  const snd=mk('div','seg');snd.id='segUiSnd';
+  [['1','On'],['0','Off']].forEach(([v,lbl])=>{const b=mk('button','seg-b',lbl);b.type='button';b.dataset.v=v;
+    b.addEventListener('click',()=>{setUiSound(v==='1');refSnd()});snd.appendChild(b)});
+  const refSnd=()=>snd.querySelectorAll('.seg-b').forEach(b=>{const on=(b.dataset.v==='1')===uiSoundOn();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  refSnd();
+  m.appendChild(fld('Interface sounds',snd));
   const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
   // About: who made it, and the Groove Scribe credit (app/about.js)
   const about=mk('button','ab-open',ico('info')+'About Ritmo');about.type='button';
