@@ -1151,7 +1151,7 @@ body.song-off .ly-song{display:none}
 .gp-l{color:var(--sec)}
 .gp-c{display:flex;align-items:center;gap:var(--sp-3);min-width:0}
 .gp-row.off .gp-l{color:var(--fnt)}
-.lay .gp .seg.gp-seg{display:inline-flex;flex:none;height:28px;padding:2px;margin:0}
+.lay .gp .seg.gp-seg{display:flex;flex:1;height:28px;padding:2px;margin:0}
 .gp .gp-seg .seg-b{flex:none;min-width:32px;padding:0 var(--sp-2);font-size:var(--fs-xs)}
 .gp-stp{display:inline-flex;align-items:stretch;height:28px;border-radius:var(--r);background:var(--bg-c);overflow:hidden}
 .gp-stp button{width:28px;border:0;background:none;padding:0;color:var(--sec);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:var(--ico-xs)}
@@ -1163,3 +1163,7 @@ body.song-off .ly-song{display:none}
 .ly-sec-body:has(> .gp){padding-top:0;padding-bottom:var(--sp-3)}
 .ly-sec-sum{margin-right:var(--sp-2);font-size:var(--fs-xs);font-weight:var(--fw-normal);color:var(--mut);font-variant-numeric:tabular-nums}
 .gp-row.off #swingV{color:var(--fnt)}
+/* every control runs to the panel's right edge (Arturo, 2026-12-17) */
+.gp-c>.gp-seg,.gp-c>.gp-stp{flex:1}
+.gp .gp-seg .seg-b{flex:1}
+.gp-stp-v{flex:1}
