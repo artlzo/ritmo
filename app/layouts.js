@@ -146,7 +146,6 @@ function syncLayout(){
   const mx=lq('#mixBtn');if(mx) mx.classList.toggle('lit',MIX_CH.some(c=>MUTE[c.id]||MIX[c.id]!==80));
   const sr=lq('#swingR');if(sr) paintRange(sr);
   if(LY.gpSync) LY.gpSync();
-  document.querySelectorAll('.gp-sum').forEach(el=>el.textContent=S.tsNum+'/'+S.tsDen+' · '+subdivLabel());
 }
 function lyBlock(title,...nodes){
   const b=mk('div','ly-blk');
@@ -370,7 +369,7 @@ function layoutD(){
 function layoutE(){
   const side=sideShell(),scroll=mk('div','ly-side-scroll');side.appendChild(scroll);
   LY.saveInList=true;
-  const lib=libraryPanel(),libSec=sideSec('Library',true,[lib]);
+  const lib=libraryPanel(),libSec=sideSec('Library',false,[lib]); // folded on load (Arturo, 2026-12-17)
   lib.querySelector('.ly-lib-head').remove();
   // Metronome: one button in the playbar, like Playback: it opens the metronome's popover —
   // on/off, rate, sound, beat-1 accent, volume (Arturo, 2026-12-06: Playback and Metronome work the same way)
@@ -382,8 +381,7 @@ function layoutE(){
   const rate=metPop.querySelector('#segMetRate');rate.style.marginBottom='0';
   rate.parentNode.insertBefore(lyBlock('Rate',rate),metPop.querySelector('#metMore'));
   metPop.addEventListener('click',e=>e.stopPropagation());
-  const grSec=sideSec('Groove',true,groovePanel());grSec.querySelector('.ly-sec-t').after(mk('span','ly-sec-sum gp-sum'));
-  scroll.append(grSec,sideSec('Practice',false,practicePanels(false)),libSec);
+  scroll.append(sideSec('Groove',true,groovePanel()),sideSec('Practice',false,practicePanels(false)),libSec);
   const main=lq('.main');
   playSplit();
   playbar(main);

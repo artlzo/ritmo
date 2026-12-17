@@ -1161,9 +1161,6 @@ body.song-off .ly-song{display:none}
 .gp #swingR{flex:1;min-width:0}
 .gp #swingV{flex:none;min-width:32px;text-align:right;font-size:var(--fs-xs);color:var(--pri);font-variant-numeric:tabular-nums}
 .ly-sec-body:has(> .gp){padding-top:0;padding-bottom:var(--sp-3)}
-.ly-sec-sum{margin-right:var(--sp-2);font-size:var(--fs-xs);font-weight:var(--fw-normal);color:var(--mut);font-variant-numeric:tabular-nums}
 .gp-row.off #swingV{color:var(--fnt)}
-/* controls keep their own size, flush with the panel's right edge; no lines between rows (Arturo, 2026-12-17) */
-.gp-c{justify-content:flex-end}
+/* controls keep their own size, left-aligned; no lines between rows (Arturo, 2026-12-17) */
 .gp-row+.gp-row{border-top:0}
-.gp #swingR{flex:none;width:140px}
