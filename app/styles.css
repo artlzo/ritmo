@@ -1093,18 +1093,6 @@ body.song-off .ly-song{display:none}
 .gt-tog[hidden]{display:none}
 .song-off .pb-view,.perm-on .pb-view{display:none}
 @media(max-width:640px){.lay-e .ly-view{display:none}} /* phones: Sheet view is in the ⋯ menu */
-/* Top bar (2026-12-18): Play and its tray lead on the left, right after the sidebar; Groove · Sheet
-   sits on the right as two ghost icons (no gray tray), a hairline before Share and Copy */
-@media(min-width:641px){
-  .lay-e .ly-playbar{grid-template-columns:auto auto 1fr}
-  .lay-e .ly-playbar .ly-transport{justify-self:start}
-  .lay-e .ly-side-open{margin-right:var(--sp-2)}
-}
-.lay-e .ly-out .ly-view{height:auto;margin:0;padding:0;gap:4px;background:none;align-items:center}
-.lay-e .ly-out .ly-view .seg-b{width:var(--ico-slot);height:var(--ico-slot);border-radius:var(--r);background:none;box-shadow:none}
-.lay-e .ly-out .ly-view .seg-b:hover{background:var(--hov-soft);color:var(--pri)}
-.lay-e .ly-out .ly-view .seg-b.on{color:var(--on-ink)}
-.lay-e .ly-out .ly-view::after{content:'';width:1px;height:16px;margin:0 var(--sp-1);background:var(--brd)}
 /* Record video dialog (app/video.js): the preview on the left, the choices on the right; stacked on phones */
 .vid-dlg{width:760px;flex-direction:row;align-items:stretch;gap:20px;max-height:calc(100dvh - 14vh - 16px);overflow:auto}
 .vid-prev{flex:0 0 280px;display:flex;align-items:center;justify-content:center;padding:16px;border-radius:var(--r);background:var(--bg-c)}
@@ -1176,3 +1164,13 @@ body.song-off .ly-song{display:none}
 .gp-row.off #swingV{color:var(--fnt)}
 /* controls keep their own size, left-aligned; no lines between rows (Arturo, 2026-12-17) */
 .gp-row+.gp-row{border-top:0}
+/* Top bar hierarchy (2026-12-18, Arturo: the solid Play was an eyesore, the gray tray out of place).
+   Play is a soft circle (a light fill, the icon in ink), the same in every accent; Groove · Sheet
+   is two ghost icons, the picked one in the accent ink, no tray */
+.lay-e .ly-playbar .tb-play,:root[data-accent] .lay-e .ly-playbar .tb-play{background:var(--hov-soft);color:var(--pri);box-shadow:none}
+.lay-e .ly-playbar .tb-play:hover,:root[data-accent] .lay-e .ly-playbar .tb-play:hover,.lay-e .ly-playbar .tb-play.on{background:var(--brd)}
+.lay-e .ly-playbar .tb-play .ph-fill{font-size:16px}
+.lay-e .ly-pb-left .ly-view{height:auto;padding:0;gap:4px;align-items:center;background:none}
+.lay-e .ly-pb-left .ly-view .seg-b{width:var(--ico-slot);height:var(--ico-slot);border-radius:var(--r);background:none;box-shadow:none}
+.lay-e .ly-pb-left .ly-view .seg-b:hover{background:var(--hov-soft);color:var(--pri)}
+.lay-e .ly-pb-left .ly-view .seg-b.on{color:var(--on-ink)}
