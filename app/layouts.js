@@ -403,7 +403,9 @@ function layoutE(){
   let off=false;try{off=localStorage.getItem('ritmo.sideOff')==='1'}catch(e){}
   if(off) document.body.classList.add('side-off');
   left.append(open);
-  viewSwitch(left); // Groove · Sheet
+  // Groove · Sheet: on the right, with Share and Copy (what's shown and where it goes);
+  // Play leads the bar on the left, by the sidebar (Arturo, 2026-12-18: the left toggles were out of place)
+  const outEl=lq('.ly-playbar .ly-out');viewSwitch(outEl);outEl.prepend(LY.viewSeg);
   const mxC=lq('#mixCtrl');mxC.classList.remove('m-hide');
   trayBtn(lq('#mixBtn'),'sliders-horizontal','Mixer',{caret:false});
   lq('.ly-playbar .ly-tempo').append(mk('span','ly-cap-sep'),mxC);
