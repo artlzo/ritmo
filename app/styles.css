@@ -1212,3 +1212,33 @@ body.pmo-on{overflow:hidden}
 @media (orientation:portrait) and (max-width:640px){.pmo-turn{display:inline-flex;color:var(--pmo-fnt)}.pmo-keys{flex-direction:column;align-items:center;gap:4px}}
 /* a repeat that plays 3+ times: ×3 over its closing :| (a plain :| means twice) */
 .pmo-times{position:absolute;right:14px;top:calc(-1 * var(--y,0px) - 26px);line-height:20px;font-size:13px;font-weight:var(--fw-semi,600);color:#18181b;font-variant-numeric:tabular-nums;pointer-events:none}
+/* ─── Groove panel: compact rows, label left, control right (after the Ritmo Transport prototype) ─── */
+.gp{display:flex;flex-direction:column}
+.gp-row{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:var(--sp-3);min-height:40px;font-size:var(--fs-sm)}
+.gp-row+.gp-row{border-top:1px solid var(--brd-lt)}
+.gp-l{color:var(--sec)}
+.gp-c{display:flex;align-items:center;gap:var(--sp-3);min-width:0}
+.gp-row.off .gp-l{color:var(--fnt)}
+.lay .gp .seg.gp-seg{display:inline-flex;flex:none;height:28px;padding:2px;margin:0}
+.gp .gp-seg .seg-b{flex:none;min-width:32px;padding:0 var(--sp-2);font-size:var(--fs-xs)}
+.gp-stp{display:inline-flex;align-items:stretch;height:28px;border-radius:var(--r);background:var(--bg-c);overflow:hidden}
+.gp-stp button{width:28px;border:0;background:none;padding:0;color:var(--sec);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:var(--ico-xs)}
+.gp-stp button:hover:not(:disabled){color:var(--pri);background:var(--hov-soft)}
+.gp-stp button:disabled{color:var(--fnt);cursor:default}
+.gp-stp-v{min-width:40px;display:flex;align-items:center;justify-content:center;background:var(--surf);box-shadow:inset 0 0 0 1px var(--brd);font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--pri);font-variant-numeric:tabular-nums}
+.gp #swingR{flex:1;min-width:0}
+.gp #swingV{flex:none;min-width:32px;text-align:right;font-size:var(--fs-xs);color:var(--pri);font-variant-numeric:tabular-nums}
+.ly-sec-body:has(> .gp){padding-top:0;padding-bottom:var(--sp-3)}
+.gp-row.off #swingV{color:var(--fnt)}
+/* controls keep their own size, left-aligned; no lines between rows (Arturo, 2026-12-17) */
+.gp-row+.gp-row{border-top:0}
+/* Top bar hierarchy (2026-12-18, Arturo: the solid Play was an eyesore, the gray tray out of place).
+   Play is a soft circle (a light fill, the icon in ink), the same in every accent; Groove · Sheet
+   is two ghost icons, the picked one in the accent ink, no tray */
+.lay-e .ly-playbar .tb-play,:root[data-accent] .lay-e .ly-playbar .tb-play{background:var(--hov-soft);color:var(--pri);box-shadow:none}
+.lay-e .ly-playbar .tb-play:hover,:root[data-accent] .lay-e .ly-playbar .tb-play:hover,.lay-e .ly-playbar .tb-play.on{background:var(--brd)}
+.lay-e .ly-playbar .tb-play .ph-fill{font-size:16px}
+.lay-e .ly-pb-left .ly-view{height:auto;padding:0;gap:4px;align-items:center;background:none}
+.lay-e .ly-pb-left .ly-view .seg-b{width:var(--ico-slot);height:var(--ico-slot);border-radius:var(--r);background:none;box-shadow:none}
+.lay-e .ly-pb-left .ly-view .seg-b:hover{background:var(--hov-soft);color:var(--pri)}
+.lay-e .ly-pb-left .ly-view .seg-b.on{color:var(--on-ink)}

@@ -17,7 +17,7 @@ groove → copy the notation to clipboard → paste into Figma.
 - `app/styles.css` — all styles. `app/icons.svg` — Phosphor icons used, as
   `<svg class="ph"><use href="app/icons.svg#name"/></svg>` (sized by font-size).
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
-  `state` → `glyphs` → `notation` → `audio` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
+  `state` → `glyphs` → `notation` → `audio` → `uisound` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
   `library` → `export` → `midi` → `video` → `onboarding` → `layouts` → `practicemode` → `about` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
@@ -41,6 +41,11 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
 - **Audio** (`app/audio.js`): real Groove Scribe drum samples (`samples/`)
   loaded into `Tone.Players`, triggered by Ritmo's sequencer (`SAMPLE_FILES`). Drums run through
   `buildFx()` (EQ, saturation, reverb; Mixer › Sound presets, `SOUND_PRESETS`, Default = no effects); the click skips it.
+- **Interface sounds** (`app/uisound.js`): a quiet click on presses, Kenney's Interface Sounds (CC0) in
+  `samples/ui/`. One capture-phase `click` listener on window picks the sound after the app updates
+  (grid note on/off, switch on/off, popover open, any other button); Play, sliders, text fields and
+  keyboard presses stay silent. Own AudioContext, not the Tone graph or mixer. Settings › Interface
+  sounds On / Off (`ritmo.uiSound`, '0' = off).
 - **Playhead**: reuses the engine's `highlightNoteInABCSVGByIndex()` +
   `#abcNoteNum_<uid>_<N>` rects; `onStep` highlights `#sounding-steps-so-far`.
 - **Export** (`app/export.js`): copy-PNG rasterizes the engine SVG to the clipboard.
