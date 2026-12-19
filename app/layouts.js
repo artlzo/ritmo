@@ -134,7 +134,7 @@ function layoutCommon(){
   lq('#shareBtn').classList.add('ly-gone'); // no Copy link
   lq('#moreBtn').className='ly-ib ly-ghost ly-icon';
   // Settings: a gear beside ⋯ (it travels with it); Studio's ⋯ had nothing else left, so it goes
-  LY.gear=mk('button','ly-ib ly-ghost ly-icon',ico('gear-six'));LY.gear.type='button';LY.gear.id='settingsBtn';
+  LY.gear=mk('button','aa-icon-btn',ico('gear-six'));LY.gear.type='button';LY.gear.dataset.variant='ghost';LY.gear.id='settingsBtn';
   LY.gear.title='Settings';LY.gear.setAttribute('aria-label','Settings');LY.gear.setAttribute('aria-haspopup','dialog');
   LY.gear.addEventListener('click',e=>{e.stopPropagation();openSettings()});
   ctrlOf('#moreBtn').insertBefore(LY.gear,lq('#moreBtn'));
@@ -394,8 +394,8 @@ function layoutE(){
   playbar(main);
   // the playbar's left end: show the sidebar (when it's folded away)
   const left=lq('.ly-playbar').firstElementChild;left.className='ly-pb-left';
-  const open=mk('button','ly-ib ly-icon ly-ghost ly-side-open',ico('sidebar-simple'));open.type='button';open.title='Show the sidebar';
-  const hide=mk('button','ly-ib ly-icon ly-ghost',ico('sidebar-simple'));hide.type='button';hide.title='Hide the sidebar';
+  const open=mk('button','aa-icon-btn ly-side-open',ico('sidebar-simple'));open.type='button';open.dataset.variant='ghost';open.title='Show the sidebar';
+  const hide=mk('button','aa-icon-btn ly-side-hide',ico('sidebar-simple'));hide.type='button';hide.dataset.variant='ghost';hide.title='Hide the sidebar';
   lq('.ly-side-head').insertBefore(hide,lq('.ly-side-head').lastChild);
   const setSide=off=>{document.body.classList.toggle('side-off',off);try{localStorage.setItem('ritmo.sideOff',off?'1':'')}catch(e){}
     if(typeof alignNotation==='function') requestAnimationFrame(alignNotation)};
@@ -825,7 +825,7 @@ function studioTips(){
   tip(LY.meta,'Title and author');
   tip(LY.save,'Save','Adds this groove to My grooves');
   document.querySelectorAll('.ly-side-open').forEach(b=>tip(b,'Show sidebar'));
-  document.querySelectorAll('.ly-side-head .ly-ib').forEach(b=>tip(b,'Hide sidebar'));
+  document.querySelectorAll('.ly-side-hide').forEach(b=>tip(b,'Hide sidebar'));
   document.querySelectorAll('.ly-view .seg-b').forEach(b=>b.dataset.v==='groove'?tip(b,'Groove','The section you’re editing'):tip(b,'Sheet','The whole song, in order'));
   dyn(q('#dockTab'),()=>gridHidden?['Show grid','Back to editing']:['Hide grid','More room for the notation']);
   tip(LY.undo,'Undo','','⌘Z');tip(LY.redo,'Redo','','⌘Y');
