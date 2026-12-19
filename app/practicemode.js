@@ -96,10 +96,11 @@ function pmoBarSvg(b,clef,tsig,last,stick){
 function pmoSeg(key,opts){
   return `<div class="seg pmo-seg" data-k="${key}">`+opts.map(([v,l])=>`<button type="button" class="seg-b" data-v="${v}">${l}</button>`).join('')+'</div>';
 }
-function pmoSw(key){return `<label class="tog"><input type="checkbox" data-k="${key}"><span class="tog-s"></span></label>`}
+function pmoSw(key){return `<label class="aa-switch"><input type="checkbox" role="switch" data-k="${key}"><span class="aa-switch-track"></span></label>`}
 function pmoRow(l,c){return `<div class="pmo-row"><span class="pmo-rl">${l}</span>${c}</div>`}
 function buildPracticeMode(){
   const el=mk('div','pmo');el.hidden=true;el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Practice mode');el.tabIndex=-1;
+  el.dataset.aaTheme='light'; // white paper in every theme, so aa-controls' switches there use the light tokens
   const k=s=>`<kbd>${s}</kbd>`;
   el.innerHTML=
     `<div class="pmo-top">

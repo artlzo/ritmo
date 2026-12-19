@@ -104,7 +104,7 @@ function showStat(){
    Playback (count-in, loop): how Play plays. In Studio it's the popover on Play's ▾;
    in the other layouts it sits at the top of Practice.
    Practice (speed trainer): sidebar › Practice, above Permutations. */
-function prTog(id){return `<label class="tog"><input type="checkbox" id="${id}"><span class="tog-s"></span></label>`}
+function prTog(id){return `<label class="aa-switch"><input type="checkbox" role="switch" id="${id}"><span class="aa-switch-track"></span></label>`}
 function prChanged(replay){savePractice();syncPractice();if(replay) recreateSeq();}
 function playbackPanel(){
   const p=document.createElement('div');p.className='pnl pr';p.id='playback';

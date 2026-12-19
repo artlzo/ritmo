@@ -33,7 +33,6 @@
   /* switch */
   --chip-on:light-dark(var(--aa-surface-secondary-hover),var(--aa-surface-tertiary));
   --rng-fill:var(--aa-accent);--rng-trk:light-dark(var(--aa-surface-secondary-hover),var(--aa-surface-tertiary));--rng-ring:color-mix(in srgb,var(--aa-content-primary) 14%,transparent); /* slider: filled part, empty part, thumb edge */
-  --tog-off:var(--aa-border-strong);--tog-on:var(--aa-accent);--knob:var(--aa-knob);--knob-on:var(--aa-content-on-accent);
   --sel-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236e6e6e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --brd:var(--aa-border-primary);--brd-lt:var(--aa-border-subtle);
   --bg:var(--aa-surface-raised);--bg-sb:var(--aa-surface-primary);
@@ -123,13 +122,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,s
 /* select */
 .sel{width:100%;height:var(--ctl-h);padding:0 var(--sp-3);border:1px solid var(--brd);border-radius:var(--rs);background:var(--surf) var(--sel-arrow) right var(--sp-3) center/10px no-repeat;font-family:inherit;font-weight:var(--fw-normal);font-size:var(--fs-sm);color:var(--pri);cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:24px;box-shadow:var(--sh-xs)}
 /* toggle */
-.tog{position:relative;width:36px;height:20px;flex-shrink:0}
-.tog input{opacity:0;width:0;height:0;position:absolute}
-.tog-s{position:absolute;inset:0;background:var(--tog-off);border-radius:10px;cursor:pointer;transition:background .2s}
-.tog-s::after{content:'';position:absolute;width:16px;height:16px;background:var(--knob);border-radius:50%;top:2px;left:2px;box-shadow:var(--sh-sm);transition:left .2s,background .2s}
-.tog input:checked+.tog-s{background:var(--tog-on)}
-.tog input:checked+.tog-s::after{background:var(--knob-on)}
-.tog input:checked+.tog-s::after{left:18px} /* 36 − 16 − 2 */
+/* switches: aa-controls' .aa-switch */
 
 /* library */
 .lib-item{display:flex;align-items:center;width:100%;min-height:var(--row-h);text-align:left;padding:0 var(--row-px);line-height:var(--lh-sm);border:none;background:transparent;font-family:inherit;font-weight:var(--fw-normal);font-size:var(--fs-sm);color:var(--sec);cursor:pointer;border-radius:var(--rs);transition:background .1s}
@@ -925,7 +918,7 @@ body.song-off .ly-song{display:none}
   --cell-ink:#000;
 }
 /* accent colors come from data-aa-accent (aa-controls; it takes violet and pink as names) */
-:root[data-accent]{--knob-on:var(--aa-knob);--acc:var(--aa-accent);--acc-h:color-mix(in srgb,var(--aa-accent) 88%,var(--aa-content-inverse))}
+:root[data-accent]{--acc:var(--aa-accent);--acc-h:color-mix(in srgb,var(--aa-accent) 88%,var(--aa-content-inverse))}
 :root[data-accent] .tb-btn.tb-play,:root[data-accent] .ly-primary,:root[data-accent] .ob-primary{background:var(--acc);color:var(--aa-content-on-accent)}
 :root[data-accent] .tb-btn.tb-play:hover,:root[data-accent] .ly-primary:hover,:root[data-accent] .ob-primary:hover{background:var(--acc-h)}
 :root[data-accent] .ly-dot{background:var(--acc)}
@@ -1088,7 +1081,7 @@ body.song-off .ly-song{display:none}
 body.pmo-on{overflow:hidden}
 .pmo{position:fixed;inset:0;z-index:950;display:grid;grid-template-rows:auto minmax(0,1fr);padding:0 0 132px;background:#fff;color:#333;opacity:0;transition:opacity .2s ease-out;
   --pri:#333;--pri-h:#444;--sec:#525252;--mut:#6e6e6e;--fnt:#949494;--brd:#E5E5E5;--brd-lt:#F0F0F0;--brd-h:#bbb;--bg:#fff;--bg-c:#F2F2F2;--surf:#fff;
-  --seg-on:#fff;--seg-on-ink:#333;--seg-on-sh:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tog-off:#E5E5E5;--tog-on:#525252;--knob:#fff;--knob-on:#fff;
+  --seg-on:#fff;--seg-on-ink:#333;--seg-on-sh:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);
   --hov-soft:rgba(0,0,0,.05);--ico-c:#525252;--sh-xs:0 1px 2px 0 rgba(0,0,0,.05);--sh-lg:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);
   --pmo-acc:var(--acc,#2563EB)}
 .pmo.pmo-in{opacity:1}
@@ -1140,7 +1133,7 @@ body.pmo-on{overflow:hidden}
 .pmo-row{display:grid;grid-template-columns:112px auto;align-items:center;gap:var(--sp-3);min-height:40px;font-size:var(--fs-sm);color:var(--sec)}
 .pmo-row .seg{display:inline-flex;flex:none;height:28px;padding:2px;margin:0;justify-self:start}
 .pmo-row .seg-b{flex:none;min-width:32px;padding:0 var(--sp-2);font-size:var(--fs-xs)}
-.pmo-row .tog{justify-self:start}
+.pmo-row .aa-switch{justify-self:start}
 .pmo-note{max-width:300px;margin:var(--sp-2) 0 0;font-size:var(--fs-xs);line-height:var(--lh-xs);color:var(--mut)}
 /* the floating transport: the playbar's parts in a popover box */
 .pmo-hud{position:fixed;z-index:3;left:50%;bottom:calc(48px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:var(--sp-2);height:52px;padding:0 var(--sp-2);border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);box-shadow:var(--sh-lg);transition:opacity .5s}

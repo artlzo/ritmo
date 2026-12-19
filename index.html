@@ -90,7 +90,7 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
       </button>
       <div class="pop" id="pop-met">
         <div class="pop-row-between"><span class="pop-cap">Metronome</span>
-          <label class="tog"><input type="checkbox" id="metTog"><span class="tog-s"></span></label></div>
+          <label class="aa-switch"><input type="checkbox" role="switch" id="metTog"><span class="aa-switch-track"></span></label></div>
         <div class="seg" id="segMetRate">
           <button class="seg-b" type="button" data-rate="4">4th</button>
           <button class="seg-b" type="button" data-rate="8">8th</button>
@@ -106,7 +106,7 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
             <button class="seg-b" type="button" data-snd="wood">Wood</button>
           </div></div>
           <label class="pop-lbl met-acc"><span>Accent beat 1</span>
-            <span class="tog"><input type="checkbox" id="metAcc"><span class="tog-s"></span></span></label>
+            <span class="aa-switch"><input type="checkbox" role="switch" id="metAcc"><span class="aa-switch-track"></span></span></label>
           <div><div class="pop-lbl"><span>Volume</span><span id="metVolV">80</span></div>
           <input type="range" class="rng" id="metVol" min="0" max="100" value="80" aria-label="Metronome volume"></div>
         </div>
@@ -120,7 +120,7 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
       <div class="pop" id="pop-stick">
         <button class="pop-back" type="button" data-back="tools"><i class="ph ph-caret-left" aria-hidden="true"></i>Back</button>
         <div class="pop-row-between"><span class="pop-cap">Stickings</span>
-          <label class="tog"><input type="checkbox" id="stickTog"><span class="tog-s"></span></label></div>
+          <label class="aa-switch"><input type="checkbox" role="switch" id="stickTog"><span class="aa-switch-track"></span></label></div>
         <div class="pop-acts">
           <button class="pop-act" type="button" data-sk="alt">Alternate R / L</button>
           <button class="pop-act" type="button" data-sk="R">All R</button>
@@ -139,7 +139,7 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
       <div class="pop pop-perm" id="pop-perm">
         <button class="pop-back" type="button" data-back="tools"><i class="ph ph-caret-left" aria-hidden="true"></i>Back</button>
         <div class="pop-row-between"><span class="pop-cap">Permutations</span>
-          <label class="tog"><input type="checkbox" id="permTog"><span class="tog-s"></span></label></div>
+          <label class="aa-switch"><input type="checkbox" role="switch" id="permTog"><span class="aa-switch-track"></span></label></div>
         <p class="pop-note" id="permNote">Turns measure 1 into a practice sheet: the hi-hat stays, and the kick or snare moves through every variation.</p>
         <div class="perm-body" id="permBody">
           <span class="pop-sub">Move</span>
@@ -149,7 +149,7 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
           </div>
           <div class="perm-groups" id="permGroups"></div>
           <label class="perm-opt" id="permSimplifyRow"><span>Simplify multiple kicks</span>
-            <span class="tog"><input type="checkbox" id="permSimplify"><span class="tog-s"></span></span></label>
+            <span class="aa-switch"><input type="checkbox" role="switch" id="permSimplify"><span class="aa-switch-track"></span></span></label>
           <div class="perm-snare" id="permSnareRow">
             <span class="pop-sub">Snare</span>
             <div class="seg" id="segPermSnare">
@@ -178,7 +178,7 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
         <div class="pop-acts">
           <button class="pop-act tl-row" type="button" data-open="stick"><span>Stickings</span><span class="tl-end"><span class="tl-on" id="tlStickOn">On</span><i class="ph ph-caret-right" aria-hidden="true"></i></span></button>
           <button class="pop-act tl-row" type="button" data-open="perm"><span>Permutations</span><span class="tl-end"><span class="tl-on" id="tlPermOn">On</span><i class="ph ph-caret-right" aria-hidden="true"></i></span></button>
-          <label class="pop-act tl-row"><span>Toms</span><span class="tog"><input type="checkbox" id="tlToms"><span class="tog-s"></span></span></label>
+          <label class="pop-act tl-row"><span>Toms</span><span class="aa-switch"><input type="checkbox" role="switch" id="tlToms"><span class="aa-switch-track"></span></span></label>
           <div class="pop-div"></div>
           <button class="pop-act" type="button" id="tlClear">Clear all</button>
         </div>
