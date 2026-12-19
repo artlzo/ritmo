@@ -101,14 +101,14 @@ function syncControls(){
   set('tsDenSel',el=>el.value=S.tsDen);
   set('subdivDisp',el=>el.textContent=subdivLabel());
   const vf=valFeelFor(S.div);
-  document.querySelectorAll('#segNote .seg-b').forEach(b=>{b.classList.toggle('on',+b.dataset.val===vf[0]);
+  document.querySelectorAll('#segNote .seg-b').forEach(b=>{segOn(b,+b.dataset.val===vf[0]);
     const fits=divFits(divFor(+b.dataset.val,vf[1]));b.disabled=!fits;b.title=fits?'':(vf[1]==='triplet'?'Triplets of this value':'This value')+" doesn't fit a 1/"+S.tsDen+' beat';});
-  document.querySelectorAll('#segFeel .seg-b').forEach(b=>b.classList.toggle('on',b.dataset.feel===vf[1]));
+  document.querySelectorAll('#segFeel .seg-b').forEach(b=>segOn(b,b.dataset.feel===vf[1]));
   const on=S.met!=='off';
   set('metTog',el=>el.checked=on);
   set('metBtn',el=>el.classList.toggle('lit',on));
-  document.querySelectorAll('#segMetRate .seg-b').forEach(b=>b.classList.toggle('on',on&&b.dataset.rate===S.met));
-  document.querySelectorAll('#segMetSound .seg-b').forEach(b=>b.classList.toggle('on',b.dataset.snd===MET.sound));
+  document.querySelectorAll('#segMetRate .seg-b').forEach(b=>segOn(b,on&&b.dataset.rate===S.met));
+  document.querySelectorAll('#segMetSound .seg-b').forEach(b=>segOn(b,b.dataset.snd===MET.sound));
   set('metAcc',el=>el.checked=MET.accent);
   syncMetVol();
   syncMixer(); // the mixer's Click strip is the metronome's on/off
@@ -129,8 +129,8 @@ function syncControls(){
     ?'Turns measure 1 into a practice sheet: the hi-hat stays, and the kick or snare moves through every variation.'
     :'Permutations work in 4/4 only. Switch the time signature to 4/4 to use them.');
   set('permBody',el=>el.classList.toggle('off',!perm));
-  document.querySelectorAll('#segPermVoice .seg-b').forEach(b=>b.classList.toggle('on',b.dataset.voice===S.perm.voice));
-  document.querySelectorAll('#segPermSnare .seg-b').forEach(b=>b.classList.toggle('on',b.dataset.style===S.perm.snareStyle));
+  document.querySelectorAll('#segPermVoice .seg-b').forEach(b=>segOn(b,b.dataset.voice===S.perm.voice));
+  document.querySelectorAll('#segPermSnare .seg-b').forEach(b=>segOn(b,b.dataset.style===S.perm.snareStyle));
   set('permSimplify',el=>el.checked=S.perm.simplify);
   // phone toolbar
   set('grooveDisp',el=>el.innerHTML=S.tsNum+'/'+S.tsDen+' · '+subdivLabel()+(on?' '+ico('metronome').replace('<i ','<i style="font-size:13px;vertical-align:-2px" '):''));
@@ -249,7 +249,7 @@ function themeChoice(){let t=null;try{t=localStorage.getItem('ritmo.theme')}catc
 function applyTheme(){
   const c=themeChoice();
   document.documentElement.dataset.theme=c==='system'?(THEME_MQ.matches?'dark':'light'):c;syncAATheme();
-  document.querySelectorAll('#segTheme .seg-b').forEach(b=>b.classList.toggle('on',b.dataset.theme===c));
+  document.querySelectorAll('#segTheme .seg-b').forEach(b=>segOn(b,b.dataset.theme===c));
 }
 // Theme (palette) and accent, on top of System / Light / Dark: see "Themes" at
 // the end of styles.css. Saved as 'ritmo.palette' / 'ritmo.accent'; the default

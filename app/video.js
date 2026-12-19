@@ -300,8 +300,8 @@ function buildVideoDialog(){
   side.appendChild(el('p','ly-modal-p','The groove playing, with its notation and sound, ready to post or send.'));
   const fld=(lbl,node)=>{const l=el('div','ly-fld');l.append(el('span','ly-fld-l',lbl),node);side.appendChild(l);return l};
   const seg=(key,opts)=>{
-    const s=el('div','seg');
-    opts.forEach(([v,lb])=>{const b=el('button','seg-b',lb);b.type='button';b.dataset.v=v;
+    const s=el('div','seg aa-group');s.dataset.variant='tray';
+    opts.forEach(([v,lb])=>{const b=el('button','seg-b aa-btn',lb);b.type='button';b.dataset.v=v;
       b.addEventListener('click',()=>{VID[key]=typeof VID[key]==='number'?+v:typeof VID[key]==='boolean'?v==='1':v;saveVid();syncVideoDialog(true)});s.appendChild(b)});
     s.dataset.key=key;return s;
   };
@@ -331,7 +331,7 @@ async function syncVideoDialog(rebuild){
   const D=VID_DLG;
   D.m.querySelectorAll('.seg[data-key]').forEach(s=>{
     const v=VID[s.dataset.key],sv=typeof v==='boolean'?(v?'1':'0'):String(v);
-    s.querySelectorAll('.seg-b').forEach(b=>b.classList.toggle('on',b.dataset.v===sv));
+    s.querySelectorAll('.seg-b').forEach(b=>segOn(b,b.dataset.v===sv));
   });
   D.hint.textContent=VID_FMT[VID.fmt].hint;
   D.gridF.hidden=permActive();

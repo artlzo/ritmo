@@ -94,7 +94,7 @@ function pmoBarSvg(b,clef,tsig,last,stick){
 
 /* ─── the screen ─── */
 function pmoSeg(key,opts){
-  return `<div class="seg pmo-seg" data-k="${key}">`+opts.map(([v,l])=>`<button type="button" class="seg-b" data-v="${v}">${l}</button>`).join('')+'</div>';
+  return `<div class="seg pmo-seg aa-group" data-variant="tray" data-size="sm" role="group" data-k="${key}">`+opts.map(([v,l])=>`<button type="button" class="seg-b aa-btn" data-v="${v}">${l}</button>`).join('')+'</div>';
 }
 function pmoSw(key){return `<label class="aa-switch"><input type="checkbox" role="switch" data-k="${key}"><span class="aa-switch-track"></span></label>`}
 function pmoRow(l,c){return `<div class="pmo-row"><span class="pmo-rl">${l}</span>${c}</div>`}
@@ -190,7 +190,7 @@ function buildPracticeMode(){
 }
 function pmoSyncPop(){
   const p=PMO.popEl,val={dir:PMO_P.dir,across:pmoAcross(),count:PR.countIn};
-  p.querySelectorAll('.pmo-seg').forEach(s=>s.querySelectorAll('.seg-b').forEach(b=>b.classList.toggle('on',String(val[s.dataset.k])===b.dataset.v)));
+  p.querySelectorAll('.pmo-seg').forEach(s=>s.querySelectorAll('.seg-b').forEach(b=>segOn(b,String(val[s.dataset.k])===b.dataset.v)));
   p.querySelectorAll('input[data-k]').forEach(i=>{i.checked=i.dataset.k==='click'?metOn():!!PMO_P[i.dataset.k]});
 }
 function pmoPop(on){

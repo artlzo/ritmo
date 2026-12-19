@@ -60,8 +60,8 @@ function layoutParam(){return new URLSearchParams(location.search).get('layout')
 function buildLayoutPicker(){
   const more=lq('#pop-more'),q=layoutParam();
   const box=mk('div','ly-pick');
-  box.innerHTML='<div class="pop-div"></div><span class="pop-cap">Layout</span><div class="seg" id="segLayout">'+
-    LAYOUTS.map(l=>`<button class="seg-b${l.id===q?' on':''}" type="button" data-lay="${l.id}">${l.nm}</button>`).join('')+'</div>';
+  box.innerHTML='<div class="pop-div"></div><span class="pop-cap">Layout</span><div class="seg aa-group" data-variant="tray" role="group" id="segLayout">'+
+    LAYOUTS.map(l=>`<button class="seg-b aa-btn${l.id===q?' on':''}" type="button" aria-pressed="${l.id===q}" data-lay="${l.id}">${l.nm}</button>`).join('')+'</div>';
   more.insertBefore(box,more.querySelector('.pop-div'));
   box.querySelectorAll('[data-lay]').forEach(b=>b.addEventListener('click',()=>{
     try{sessionStorage.setItem('ritmo.carry',JSON.stringify({S,t:lq('#titleIn').value,a:lq('#authorIn').value}))}catch(e){}
@@ -173,11 +173,11 @@ function groovePanel(){
   dn.addEventListener('click',()=>step(-1));up.addEventListener('click',()=>step(1));
   stp.append(dn,val,up);
   // Note value: 4 8 16
-  const nv=mk('div','seg gp-seg');
-  [...den.options].forEach(o=>{const b=mk('button','seg-b',o.value);b.type='button';b.dataset.den=o.value;b.addEventListener('click',()=>pick(den,o.value));nv.appendChild(b)});
+  const nv=mk('div','seg gp-seg aa-group');nv.dataset.variant='tray';nv.dataset.size='sm';
+  [...den.options].forEach(o=>{const b=mk('button','seg-b aa-btn',o.value);b.type='button';b.dataset.den=o.value;b.addEventListener('click',()=>pick(den,o.value));nv.appendChild(b)});
   row('Beats',stp);row('Note value',nv);
   const segNote=sd.querySelector('#segNote'),segFeel=sd.querySelector('#segFeel');
-  [segNote,segFeel].forEach(g=>g.classList.add('gp-seg'));
+  [segNote,segFeel].forEach(g=>{g.classList.add('gp-seg');g.dataset.size='sm'});
   row('Grid',segNote);row('Feel',segFeel);
   // Swing: slider, then its value
   const sv=LY.swing.querySelector('#swingV'),sr=LY.swing.querySelector('#swingR'),swRow=LY.swing.querySelector('#swingRow');
@@ -186,7 +186,7 @@ function groovePanel(){
   ts.hidden=true;sd.hidden=true;box.append(ts,sd);
   LY.gpSync=()=>{
     val.textContent=num.value;dn.disabled=num.value==opts[0];up.disabled=num.value==opts[opts.length-1];
-    nv.querySelectorAll('.seg-b').forEach(b=>b.classList.toggle('on',b.dataset.den===den.value));
+    nv.querySelectorAll('.seg-b').forEach(b=>segOn(b,b.dataset.den===den.value));
     swing.classList.toggle('off',swRow.classList.contains('off'));
   };
   LY.gpSync();
@@ -297,13 +297,13 @@ function playbar(parent){
 }
 function inspector(parent){
   const insp=mk('aside','ly-insp');parent.appendChild(insp);
-  const head=mk('div','ly-insp-head'),tabs=mk('div','seg ly-tabs'),body=mk('div','ly-insp-body');
+  const head=mk('div','ly-insp-head'),tabs=mk('div','seg ly-tabs aa-group'),body=mk('div','ly-insp-body');tabs.dataset.variant='tray';
   head.appendChild(tabs);insp.append(head,body);
   [['Groove',groovePanel()],['Practice',practicePanels()],['Mix',[lq('#mixer')]]].forEach(([nm,nodes],i)=>{
-    const b=mk('button','seg-b'+(i?'':' on'),nm);b.type='button';tabs.appendChild(b);
+    const b=mk('button','seg-b aa-btn'+(i?'':' on'),nm);b.type='button';b.setAttribute('aria-pressed',String(!i));tabs.appendChild(b);
     const p=mk('div','ly-pane'+(i?'':' on'));nodes.forEach(n=>p.appendChild(n));body.appendChild(p);
     b.addEventListener('click',()=>{
-      tabs.querySelectorAll('.seg-b').forEach((x,j)=>x.classList.toggle('on',j===i));
+      tabs.querySelectorAll('.seg-b').forEach((x,j)=>segOn(x,j===i));
       body.querySelectorAll('.ly-pane').forEach((x,j)=>x.classList.toggle('on',j===i));
     });
   });
@@ -740,25 +740,25 @@ function buildSettings(){
     b.addEventListener('click',()=>setThemePref('accent',v,'mono'));accs.appendChild(b)});
   m.appendChild(fld('Accent',accs));
   // Staff lines: 5 / 3 / 1 (notation.js: staffLines); the groove, the sheet, the cards, copy and print
-  const stf=mk('div','seg st-seg');stf.id='segStaff';
+  const stf=mk('div','seg st-seg aa-group');stf.id='segStaff';stf.dataset.variant='tray';
   const glyph=n=>'<svg class="st-ico" viewBox="0 0 16 12" aria-hidden="true">'+({5:[2,4,6,8,10],3:[2,6,10],1:[6]})[n].map(y=>`<path d="M1 ${y}h14"/>`).join('')+'</svg>';
-  [['5','5 lines'],['3','3 lines'],['1','1 line']].forEach(([v,lbl])=>{const b=mk('button','seg-b',glyph(v)+lbl);b.type='button';b.dataset.v=v;
+  [['5','5 lines'],['3','3 lines'],['1','1 line']].forEach(([v,lbl])=>{const b=mk('button','seg-b aa-btn',glyph(v)+lbl);b.type='button';b.dataset.v=v;
     b.addEventListener('click',()=>{try{localStorage.setItem(STAFF_KEY,v)}catch(e){}refStaff();syncAll();if(LY.song) renderSong();if(typeof renderLibList==='function') renderLibList()});stf.appendChild(b)});
-  const refStaff=()=>stf.querySelectorAll('.seg-b').forEach(b=>{const on=b.dataset.v===staffPref();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  const refStaff=()=>stf.querySelectorAll('.seg-b').forEach(b=>{const on=b.dataset.v===staffPref();segOn(b,on)});
   refStaff();
   m.appendChild(fld('Staff lines',stf));
   // Sheet view: section names over each section, or the song as one long piece
-  const names=mk('div','seg');names.id='segSecNames';
-  [['1','Shown'],['0','Hidden']].forEach(([v,lbl])=>{const b=mk('button','seg-b',lbl);b.type='button';b.dataset.v=v;
+  const names=mk('div','seg aa-group');names.id='segSecNames';names.dataset.variant='tray';
+  [['1','Shown'],['0','Hidden']].forEach(([v,lbl])=>{const b=mk('button','seg-b aa-btn',lbl);b.type='button';b.dataset.v=v;
     b.addEventListener('click',()=>{try{localStorage.setItem(SEC_NAMES_KEY,v)}catch(e){}refNames();if(sheetView()) renderSheet()});names.appendChild(b)});
-  const refNames=()=>names.querySelectorAll('.seg-b').forEach(b=>{const on=(b.dataset.v==='1')===secNames();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  const refNames=()=>names.querySelectorAll('.seg-b').forEach(b=>{const on=(b.dataset.v==='1')===secNames();segOn(b,on)});
   refNames();
   const nf=fld('Section names on the sheet',names);nf.classList.add('ly-set-names');m.appendChild(nf);
   // Interface sounds: a quiet click on presses (app/uisound.js)
-  const snd=mk('div','seg');snd.id='segUiSnd';
-  [['1','On'],['0','Off']].forEach(([v,lbl])=>{const b=mk('button','seg-b',lbl);b.type='button';b.dataset.v=v;
+  const snd=mk('div','seg aa-group');snd.id='segUiSnd';snd.dataset.variant='tray';
+  [['1','On'],['0','Off']].forEach(([v,lbl])=>{const b=mk('button','seg-b aa-btn',lbl);b.type='button';b.dataset.v=v;
     b.addEventListener('click',()=>{setUiSound(v==='1');refSnd()});snd.appendChild(b)});
-  const refSnd=()=>snd.querySelectorAll('.seg-b').forEach(b=>{const on=(b.dataset.v==='1')===uiSoundOn();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  const refSnd=()=>snd.querySelectorAll('.seg-b').forEach(b=>{const on=(b.dataset.v==='1')===uiSoundOn();segOn(b,on)});
   refSnd();
   m.appendChild(fld('Interface sounds',snd));
   const done=mk('button','aa-btn ly-modal-done','Done');done.type='button';done.dataset.variant='primary';

@@ -72,14 +72,14 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
       <button class="tb-txt" data-pop="subdiv" title="Subdivision"><b id="subdivDisp">1/16</b></button>
       <div class="pop" id="pop-subdiv">
         <span class="pop-cap">Subdivision</span>
-        <div class="seg" id="segNote">
-          <button class="seg-b" type="button" data-val="8">1/8</button>
-          <button class="seg-b" type="button" data-val="16">1/16</button>
-          <button class="seg-b" type="button" data-val="32">1/32</button>
+        <div class="seg aa-group" data-variant="tray" role="group" id="segNote">
+          <button class="seg-b aa-btn" type="button" data-val="8">1/8</button>
+          <button class="seg-b aa-btn" type="button" data-val="16">1/16</button>
+          <button class="seg-b aa-btn" type="button" data-val="32">1/32</button>
         </div>
-        <div class="seg" id="segFeel">
-          <button class="seg-b" type="button" data-feel="straight">Straight</button>
-          <button class="seg-b" type="button" data-feel="triplet">Triplets</button>
+        <div class="seg aa-group" data-variant="tray" role="group" id="segFeel">
+          <button class="seg-b aa-btn" type="button" data-feel="straight">Straight</button>
+          <button class="seg-b aa-btn" type="button" data-feel="triplet">Triplets</button>
         </div>
       </div>
     </div>
@@ -91,19 +91,19 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
       <div class="pop" id="pop-met">
         <div class="pop-row-between"><span class="pop-cap">Metronome</span>
           <label class="aa-switch"><input type="checkbox" role="switch" id="metTog"><span class="aa-switch-track"></span></label></div>
-        <div class="seg" id="segMetRate">
-          <button class="seg-b" type="button" data-rate="4">4th</button>
-          <button class="seg-b" type="button" data-rate="8">8th</button>
-          <button class="seg-b" type="button" data-rate="3" title="8th-note triplets">Triplet</button>
-          <button class="seg-b" type="button" data-rate="16">16th</button>
+        <div class="seg aa-group" data-variant="tray" role="group" id="segMetRate">
+          <button class="seg-b aa-btn" type="button" data-rate="4">4th</button>
+          <button class="seg-b aa-btn" type="button" data-rate="8">8th</button>
+          <button class="seg-b aa-btn" type="button" data-rate="3" title="8th-note triplets">Triplet</button>
+          <button class="seg-b aa-btn" type="button" data-rate="16">16th</button>
         </div>
         <!-- Sound, beat-1 accent, volume (app/audio.js MET; volume = the mixer's Click channel) -->
         <div id="metMore">
           <div><div class="pop-lbl"><span>Sound</span></div>
-          <div class="seg" id="segMetSound">
-            <button class="seg-b" type="button" data-snd="click">Click</button>
-            <button class="seg-b" type="button" data-snd="beep">Beep</button>
-            <button class="seg-b" type="button" data-snd="wood">Wood</button>
+          <div class="seg aa-group" data-variant="tray" role="group" id="segMetSound">
+            <button class="seg-b aa-btn" type="button" data-snd="click">Click</button>
+            <button class="seg-b aa-btn" type="button" data-snd="beep">Beep</button>
+            <button class="seg-b aa-btn" type="button" data-snd="wood">Wood</button>
           </div></div>
           <label class="pop-lbl met-acc"><span>Accent beat 1</span>
             <span class="aa-switch"><input type="checkbox" role="switch" id="metAcc"><span class="aa-switch-track"></span></span></label>
@@ -143,19 +143,19 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
         <p class="pop-note" id="permNote">Turns measure 1 into a practice sheet: the hi-hat stays, and the kick or snare moves through every variation.</p>
         <div class="perm-body" id="permBody">
           <span class="pop-sub">Move</span>
-          <div class="seg" id="segPermVoice">
-            <button class="seg-b" type="button" data-voice="kick">Kick</button>
-            <button class="seg-b" type="button" data-voice="snare">Snare</button>
+          <div class="seg aa-group" data-variant="tray" role="group" id="segPermVoice">
+            <button class="seg-b aa-btn" type="button" data-voice="kick">Kick</button>
+            <button class="seg-b aa-btn" type="button" data-voice="snare">Snare</button>
           </div>
           <div class="perm-groups" id="permGroups"></div>
           <label class="perm-opt" id="permSimplifyRow"><span>Simplify multiple kicks</span>
             <span class="aa-switch"><input type="checkbox" role="switch" id="permSimplify"><span class="aa-switch-track"></span></span></label>
           <div class="perm-snare" id="permSnareRow">
             <span class="pop-sub">Snare</span>
-            <div class="seg" id="segPermSnare">
-              <button class="seg-b" type="button" data-style="plain">Plain</button>
-              <button class="seg-b" type="button" data-style="accent">Accents</button>
-              <button class="seg-b" type="button" data-style="diddle">Accents + diddles</button>
+            <div class="seg aa-group" data-variant="tray" role="group" id="segPermSnare">
+              <button class="seg-b aa-btn" type="button" data-style="plain">Plain</button>
+              <button class="seg-b aa-btn" type="button" data-style="accent">Accents</button>
+              <button class="seg-b aa-btn" type="button" data-style="diddle">Accents + diddles</button>
             </div>
           </div>
         </div>
@@ -193,11 +193,11 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
         <!-- Sound: how the drums are finished (EQ, warmth, room). app/audio.js SOUND_PRESETS -->
         <div class="mix-sound">
           <div class="pop-lbl"><span>Sound</span></div>
-          <div class="seg" id="segSound">
-            <button class="seg-b" type="button" data-snd="original">Default</button>
-            <button class="seg-b" type="button" data-snd="punchy">Punchy</button>
-            <button class="seg-b" type="button" data-snd="room">Room</button>
-            <button class="seg-b" type="button" data-snd="warm">Warm</button>
+          <div class="seg aa-group" data-variant="tray" role="group" id="segSound">
+            <button class="seg-b aa-btn" type="button" data-snd="original">Default</button>
+            <button class="seg-b aa-btn" type="button" data-snd="punchy">Punchy</button>
+            <button class="seg-b aa-btn" type="button" data-snd="room">Room</button>
+            <button class="seg-b aa-btn" type="button" data-snd="warm">Warm</button>
           </div>
         </div>
       </div>
@@ -231,10 +231,10 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
       <button class="topbtn" data-pop="more" id="moreBtn" title="More"><i class="ph ph-dots-three" aria-hidden="true"></i></button>
       <div class="pop pop-tr pop-more" id="pop-more">
         <span class="pop-cap">Appearance</span>
-        <div class="seg" id="segTheme">
-          <button class="seg-b" type="button" data-theme="system">System</button>
-          <button class="seg-b" type="button" data-theme="light">Light</button>
-          <button class="seg-b" type="button" data-theme="dark">Dark</button>
+        <div class="seg aa-group" data-variant="tray" role="group" id="segTheme">
+          <button class="seg-b aa-btn" type="button" data-theme="system">System</button>
+          <button class="seg-b aa-btn" type="button" data-theme="light">Light</button>
+          <button class="seg-b aa-btn" type="button" data-theme="dark">Dark</button>
         </div>
         <div class="pop-div"></div>
         <span class="pop-cap">Groove library</span>

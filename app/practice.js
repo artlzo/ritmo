@@ -110,12 +110,12 @@ function playbackPanel(){
   const p=document.createElement('div');p.className='pnl pr';p.id='playback';
   p.innerHTML=
     `<div class="pr-blk"><span class="ly-blk-h">Count-in</span>
-      <div class="seg" id="segCountIn"><button class="seg-b" type="button" data-ci="0">Off</button><button class="seg-b" type="button" data-ci="1">1 bar</button><button class="seg-b" type="button" data-ci="2">2 bars</button></div></div>
+      <div class="seg aa-group" data-variant="tray" role="group" id="segCountIn"><button class="seg-b aa-btn" type="button" data-ci="0">Off</button><button class="seg-b aa-btn" type="button" data-ci="1">1 bar</button><button class="seg-b aa-btn" type="button" data-ci="2">2 bars</button></div></div>
     <div class="pr-blk"><div class="pop-row-between"><span class="pop-cap">Loop</span>${prTog('loopTog')}</div>
       <p class="pop-note" id="loopNote"></p>
       <div class="pr-body" id="loopBody">
         <div class="pr-row" id="loopRange"><span class="pr-lbl">Bars</span><select class="sel" id="loopFrom" aria-label="First bar"></select><span class="pr-to">to</span><select class="sel" id="loopTo" aria-label="Last bar"></select></div>
-        <div class="pr-row"><span class="pr-lbl">Repeat</span><div class="seg" id="segLoopTimes"><button class="seg-b" type="button" data-t="0" title="Until you stop">∞</button><button class="seg-b" type="button" data-t="2">2×</button><button class="seg-b" type="button" data-t="4">4×</button><button class="seg-b" type="button" data-t="8">8×</button></div></div>
+        <div class="pr-row"><span class="pr-lbl">Repeat</span><div class="seg aa-group" data-variant="tray" role="group" id="segLoopTimes"><button class="seg-b aa-btn" type="button" data-t="0" title="Until you stop">∞</button><button class="seg-b aa-btn" type="button" data-t="2">2×</button><button class="seg-b aa-btn" type="button" data-t="4">4×</button><button class="seg-b aa-btn" type="button" data-t="8">8×</button></div></div>
       </div></div>`;
   const $=s=>p.querySelector(s);
   p.querySelectorAll('#segCountIn .seg-b').forEach(b=>b.addEventListener('click',()=>{PR.countIn=+b.dataset.ci;prChanged()}));
@@ -148,7 +148,7 @@ function syncPractice(){
   const $=s=>document.querySelector(s);
   if(typeof syncPlayCar==='function') syncPlayCar();
   if($('#playback')){
-    document.querySelectorAll('#segCountIn .seg-b').forEach(b=>b.classList.toggle('on',+b.dataset.ci===PR.countIn));
+    document.querySelectorAll('#segCountIn .seg-b').forEach(b=>segOn(b,+b.dataset.ci===PR.countIn));
     $('#loopTog').checked=PR.loop;
     $('#loopBody').classList.toggle('off',!PR.loop);
     const perm=permActive(),many=S.measures>1&&!perm,[f,t]=loopBars();
@@ -161,7 +161,7 @@ function syncPractice(){
     $('#loopNote').textContent=!PR.loop?'Plays the groove once, then stops.'
       :perm?'Loops the whole permutation sheet, '+reps+'.'
       :(S.measures>1&&(f>0||t<S.measures-1)?'Loops '+(f===t?'bar '+(f+1):'bars '+(f+1)+'–'+(t+1))+', '+reps+'.':'Loops the groove, '+reps+'.');
-    document.querySelectorAll('#segLoopTimes .seg-b').forEach(b=>b.classList.toggle('on',+b.dataset.t===PR.times));
+    document.querySelectorAll('#segLoopTimes .seg-b').forEach(b=>segOn(b,+b.dataset.t===PR.times));
   }
   if($('#practice')){
     $('#trainTog').checked=PR.trainer;

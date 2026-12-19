@@ -19,7 +19,7 @@ function syncMixer(){ mixSyncs.forEach(f=>f()); }
 // Mixer › Sound: Default · Punchy · Room · Warm (setSound in app/audio.js).
 // Switch while it plays to compare.
 function syncSound(){
-  document.querySelectorAll('#segSound .seg-b').forEach(b=>b.classList.toggle('on',b.dataset.snd===SOUND));
+  document.querySelectorAll('#segSound .seg-b').forEach(b=>segOn(b,b.dataset.snd===SOUND));
 }
 function wireSound(){
   document.querySelectorAll('#segSound .seg-b').forEach(b=>b.addEventListener('click',()=>{setSound(b.dataset.snd);syncSound()}));

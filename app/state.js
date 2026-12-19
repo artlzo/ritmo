@@ -1,5 +1,8 @@
 // Ritmo — Groove state: note types, the pattern, grid math, undo/redo, measures, stickings.
 
+// A segmented button (aa-group tray) on or off: .on for Ritmo's own selectors, aria-pressed for aa-controls' look
+function segOn(b,on){b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',String(!!on))}
+
 const NT={
   sticking:[{id:0,ch:''},{id:'R',ch:'R'},{id:'L',ch:'L'}],
   hihat:[{id:0,ch:'',lb:'Off'},{id:'x',ch:'×',lb:'Closed'},{id:'X',ch:'×',lb:'Accent'},{id:'o',ch:'○',lb:'Open'},{id:'cr',ch:'✦',lb:'Crash'},{id:'rd',ch:'◇',lb:'Ride'},{id:'rb',ch:'◆',lb:'Ride Bell'}],
