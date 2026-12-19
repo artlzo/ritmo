@@ -729,11 +729,11 @@ function buildSettings(){
   m.appendChild(fld('Appearance',theme));
   // Theme: four small previews; Accent: round swatches (controls.js: PALETTES, ACCENTS)
   const cards=mk('div','th-cards');
-  PALETTES.forEach(([v,lbl])=>{const b=mk('button','th-card','<span class="th-prev"><i></i></span>'+lbl);b.type='button';b.dataset.pref='palette';b.dataset.v=v;
+  PALETTES.forEach(([v,lbl])=>{const b=mk('button','th-card','<span class="th-prev"><i></i></span>'+lbl);b.type='button';b.dataset.pref='palette';b.dataset.v=v;b.dataset.aaPalette=v; // the preview reads that palette's aa tokens
     b.addEventListener('click',()=>setThemePref('palette',v,'neutral'));cards.appendChild(b)});
   m.appendChild(fld('Theme',cards));
   const accs=mk('div','th-accs');
-  ACCENTS.forEach(([v,lbl])=>{const b=mk('button','th-acc');b.type='button';b.title=lbl;b.setAttribute('aria-label',lbl+' accent');b.dataset.pref='accent';b.dataset.v=v;
+  ACCENTS.forEach(([v,lbl])=>{const b=mk('button','th-acc');b.type='button';b.title=lbl;b.setAttribute('aria-label',lbl+' accent');b.dataset.pref='accent';b.dataset.v=v;if(v!=='mono') b.dataset.aaAccent=v; // swatch = that aa accent
     b.addEventListener('click',()=>setThemePref('accent',v,'mono'));accs.appendChild(b)});
   m.appendChild(fld('Accent',accs));
   // Staff lines: 5 / 3 / 1 (notation.js: staffLines); the groove, the sheet, the cards, copy and print
