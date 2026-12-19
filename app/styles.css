@@ -30,9 +30,8 @@
   --title-fs:var(--fs-sm);--title-fw:var(--fw-semi);
   /* selected segment / chip: a raised white pill on the gray track (shadcn Tabs), not a filled black one */
   --seg-on:light-dark(var(--aa-surface-raised),var(--aa-surface-tertiary));--seg-on-ink:var(--pri);--seg-on-sh:var(--sh-sm);
-  /* switch */
+  /* selected chip */
   --chip-on:light-dark(var(--aa-surface-secondary-hover),var(--aa-surface-tertiary));
-  --rng-fill:var(--aa-accent);--rng-trk:light-dark(var(--aa-surface-secondary-hover),var(--aa-surface-tertiary));--rng-ring:color-mix(in srgb,var(--aa-content-primary) 14%,transparent); /* slider: filled part, empty part, thumb edge */
   --sel-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236e6e6e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --brd:var(--aa-border-primary);--brd-lt:var(--aa-border-subtle);
   --bg:var(--aa-surface-raised);--bg-sb:var(--aa-surface-primary);
@@ -110,14 +109,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,s
 .meta-in:last-child{margin-bottom:0}
 
 /* swing slider */
-.rng{--pct:0%;-webkit-appearance:none;appearance:none;width:100%;height:16px;background:transparent;outline:none;cursor:pointer}
-.rng::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--rng-fill) var(--pct),var(--rng-trk) var(--pct))}
-.rng::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:#fff;border:1px solid var(--rng-ring);box-shadow:var(--sh-sm);cursor:pointer;transition:transform .1s}
-.rng:active::-webkit-slider-thumb{transform:scale(1.1)}
-.rng:focus-visible::-webkit-slider-thumb{box-shadow:var(--sh-sm),0 0 0 4px var(--hov-soft)}
-.rng::-moz-range-track{height:4px;border-radius:2px;background:var(--rng-trk)}
-.rng::-moz-range-progress{height:4px;border-radius:2px;background:var(--rng-fill)}
-.rng::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:1px solid var(--rng-ring);box-shadow:var(--sh-sm)}
+/* sliders: aa-controls' .aa-slider (paintRange() in mixer.js keeps its --p fill in step) */
 
 /* select */
 .sel{width:100%;height:var(--ctl-h);padding:0 var(--sp-3);border:1px solid var(--brd);border-radius:var(--rs);background:var(--surf) var(--sel-arrow) right var(--sp-3) center/10px no-repeat;font-family:inherit;font-weight:var(--fw-normal);font-size:var(--fs-sm);color:var(--pri);cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:24px;box-shadow:var(--sh-xs)}
@@ -189,7 +181,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,s
 #metMore .pop-lbl{margin-bottom:var(--sp-2)}
 #metMore .pop-lbl.met-acc{align-items:center;cursor:pointer;margin-bottom:0}
 #metVolV{color:var(--pri);font-variant-numeric:tabular-nums}
-.rng:disabled{opacity:.4;cursor:not-allowed}
+.aa-slider:disabled{opacity:.4;cursor:not-allowed}
 .pop-ts-row{display:flex;align-items:flex-end;gap:var(--sp-2)}
 .pop-field{display:flex;flex-direction:column;gap:var(--sp-2)}
 .pop-field .pop-sub{margin-bottom:0}
@@ -414,7 +406,8 @@ body.grid-hidden .grid-outer{height:0;overflow:hidden}
 .mix-row{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-3) 0 var(--sp-2);border-radius:var(--r);background:var(--strip)}
 .mix-v{font-size:var(--fs-xs);line-height:var(--lh-xs);font-weight:var(--fw-medium);color:var(--pri);font-variant-numeric:tabular-nums}
 .mix-rng{writing-mode:vertical-lr;direction:rtl;width:16px;height:120px}
-.mix-rng::-webkit-slider-runnable-track{width:4px;height:100%;background:linear-gradient(to top,var(--rng-fill) var(--pct),var(--rng-trk) var(--pct))}
+/* vertical: an .aa-slider turned upright (aa's own fader lives in music.css, which Ritmo doesn't load) */
+.mix-rng::-webkit-slider-runnable-track{width:4px;height:100%;background:linear-gradient(to top,var(--c-value) var(--p),var(--aa-surface-secondary-press) var(--p))}
 .mix-rng::-webkit-slider-thumb{margin:0 0 0 -6px}
 .mix-mute{width:var(--ico-slot);height:var(--ico-slot);border:0;background:transparent;border-radius:var(--rs);color:var(--ico-c);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .12s,color .12s}
 .mix-mute:hover{background:var(--hov-soft);color:var(--pri)}

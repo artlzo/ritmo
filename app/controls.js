@@ -138,7 +138,7 @@ function syncControls(){
   set('tlStickOn',el=>el.style.display=S.showStick?'':'none');
   set('tlPermOn',el=>el.style.display=perm?'':'none');
   set('toolsBtn',el=>el.classList.toggle('lit',S.showStick||perm));
-  document.querySelectorAll('.rng').forEach(paintRange);
+  document.querySelectorAll('.aa-slider').forEach(paintRange);
   set('permSimplifyRow',el=>el.style.display=S.perm.voice==='kick'&&!permTriplets()?'':'none');
   set('permSnareRow',el=>el.style.display=S.perm.voice==='snare'?'':'none');
   buildPermGroups();
