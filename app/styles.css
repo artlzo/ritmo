@@ -1164,3 +1164,13 @@ body.song-off .ly-song{display:none}
 .gp-row.off #swingV{color:var(--fnt)}
 /* controls keep their own size, left-aligned; no lines between rows (Arturo, 2026-12-17) */
 .gp-row+.gp-row{border-top:0}
+/* Top bar hierarchy (2026-12-18, Arturo: the solid Play was an eyesore, the gray tray out of place).
+   Play is a soft circle (a light fill, the icon in ink), the same in every accent; Groove · Sheet
+   is two ghost icons, the picked one in the accent ink, no tray */
+.lay-e .ly-playbar .tb-play,:root[data-accent] .lay-e .ly-playbar .tb-play{background:var(--hov-soft);color:var(--pri);box-shadow:none}
+.lay-e .ly-playbar .tb-play:hover,:root[data-accent] .lay-e .ly-playbar .tb-play:hover,.lay-e .ly-playbar .tb-play.on{background:var(--brd)}
+.lay-e .ly-playbar .tb-play .ph-fill{font-size:16px}
+.lay-e .ly-pb-left .ly-view{height:auto;padding:0;gap:4px;align-items:center;background:none}
+.lay-e .ly-pb-left .ly-view .seg-b{width:var(--ico-slot);height:var(--ico-slot);border-radius:var(--r);background:none;box-shadow:none}
+.lay-e .ly-pb-left .ly-view .seg-b:hover{background:var(--hov-soft);color:var(--pri)}
+.lay-e .ly-pb-left .ly-view .seg-b.on{color:var(--on-ink)}
