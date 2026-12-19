@@ -314,8 +314,8 @@ function buildVideoDialog(){
   fld('Count-in',seg('countIn',[['0','Off'],['1','1 bar']]));
   fld('Click',seg('click',[['0','Off'],['1','On']]));
   VID_DLG.len=el('span','vid-len');
-  const go=el('button','ly-primary','Export video');go.type='button';
-  const cancel=el('button','midi-cancel','Cancel');cancel.type='button';
+  const go=el('button','aa-btn','Export video');go.type='button';go.dataset.variant='primary';
+  const cancel=el('button','aa-btn','Cancel');cancel.type='button';
   const foot=el('div','ly-modal-f vid-f');foot.append(VID_DLG.len,cancel,go);side.appendChild(foot);
   VID_DLG.go=go;VID_DLG.cancel=cancel;
   m.append(prev,side);ov.appendChild(m);document.body.appendChild(ov);

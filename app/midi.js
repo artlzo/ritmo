@@ -145,11 +145,11 @@ function buildMidiDialog(){
     inp.addEventListener('input',()=>{const x=parseInt(inp.value,10);if(x>=0&&x<=127){MIDI_SET.custom[v.n]=x;storeMidiSet()}nm.textContent=x>=0&&x<=127?midiNoteName(x):''});
     r.append(el('span','midi-v',v.nm),inp,nm);tbl.appendChild(r);
   });
-  const reset=el('button','midi-reset','Reset to General MIDI');reset.type='button';
+  const reset=el('button','aa-btn midi-reset','Reset to General MIDI');reset.type='button';reset.dataset.variant='link';reset.dataset.size='sm';
   reset.addEventListener('click',()=>{MIDI_SET.custom={};storeMidiSet();syncMidiDialog()});
   MIDI_DLG.map=el('div','midi-map-w');MIDI_DLG.map.append(tbl,reset);m.appendChild(MIDI_DLG.map);
-  const go=el('button','ly-primary','Export');go.type='button';
-  const cancel=el('button','midi-cancel','Cancel');cancel.type='button';
+  const go=el('button','aa-btn','Export');go.type='button';go.dataset.variant='primary';
+  const cancel=el('button','aa-btn','Cancel');cancel.type='button';
   const foot=el('div','ly-modal-f');foot.append(cancel,go);m.appendChild(foot);
   ov.appendChild(m);document.body.appendChild(ov);
   const close=()=>{ov.hidden=true};
@@ -178,5 +178,5 @@ function openMidiDialog(){
   if(typeof closePops==='function') closePops(null);
   document.body.classList.remove('side-m');
   syncMidiDialog();MIDI_DLG.ov.hidden=false;
-  (MIDI_DLG.m.querySelector('.ly-primary')).focus();
+  (MIDI_DLG.m.querySelector('[data-variant="primary"]')).focus();
 }

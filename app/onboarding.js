@@ -79,8 +79,8 @@ function obRender(){
     <div class="ob-foot">
       <span class="ob-count">${welcome?'':`${obStep+1} of ${OB_STEPS.length}`}</span>
       <span class="ob-btns">
-        ${last?'':'<button class="ob-btn" type="button" data-go="done">Skip</button>'}
-        <button class="ob-btn ob-primary" type="button" data-go="1">${welcome?'Show me around':last?'Got it':'Next'}</button>
+        ${last?'':'<button class="aa-btn" data-variant="ghost" type="button" data-go="done">Skip</button>'}
+        <button class="aa-btn ob-primary" data-variant="primary" type="button" data-go="1">${welcome?'Show me around':last?'Got it':'Next'}</button>
       </span>
     </div>
   </div>`;

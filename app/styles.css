@@ -390,11 +390,6 @@ body.grid-hidden .grid-outer{height:0;overflow:hidden}
 .ob-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
 .ob-count{font-size:var(--fs-xs);color:var(--mut);font-variant-numeric:tabular-nums}
 .ob-btns{display:flex;gap:6px}
-.ob-btn{height:34px;padding:0 14px;border:none;border-radius:var(--r);background:transparent;font-family:inherit;font-weight:var(--fw-medium);font-size:var(--fs-sm);color:var(--sec);cursor:pointer;transition:background .12s,color .12s}
-.ob-btn:hover{background:var(--bg-c);color:var(--pri)}
-.ob-btn:focus-visible{outline:2px solid var(--brd-h);outline-offset:2px}
-.ob-primary{background:var(--pri);color:var(--on-pri);box-shadow:var(--sh-xs)}
-.ob-primary:hover{background:var(--pri-h);color:var(--on-pri)}
 @keyframes ob-fade{from{opacity:0}}
 @keyframes ob-rise{from{opacity:0;transform:translateY(8px) scale(.98)}}
 @media print{.ob{display:none}}
@@ -778,16 +773,13 @@ body.song-off .ly-song{display:none}
 .midi-dlg .seg{margin:0}
 .midi-dlg .ly-fld[hidden],.midi-map-w[hidden]{display:none}
 .midi-dlg .ly-modal-f{gap:var(--sp-2)}
-.midi-cancel{height:var(--ctl-h);padding:0 var(--sp-3);border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);color:var(--pri);font-family:inherit;font-weight:var(--fw-medium);font-size:var(--fs-sm);cursor:pointer;box-shadow:var(--sh-xs)}
-.midi-cancel:hover{background:var(--hov-soft)}
 .midi-map-w{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:calc(-1 * var(--sp-2))}
 .midi-map{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-1) var(--sp-4)}
 .midi-row{display:grid;grid-template-columns:1fr 52px 30px;align-items:center;gap:var(--sp-2);height:var(--row-h);font-size:var(--fs-sm);color:var(--sec)}
 .midi-v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .midi-dlg .midi-n{margin:0;height:28px;padding:0 var(--sp-2);text-align:right;font-variant-numeric:tabular-nums}
 .midi-nm{font-size:var(--fs-xs);color:var(--mut);font-variant-numeric:tabular-nums}
-.midi-reset{align-self:flex-start;border:0;background:none;padding:0;font-family:inherit;font-size:var(--fs-xs);color:var(--mut);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
-.midi-reset:hover{color:var(--pri)}
+.midi-reset{align-self:flex-start}
 @media(max-width:640px){.midi-map{grid-template-columns:1fr}.midi-dlg .midi-n{height:32px}}
 .ly-settings .seg{margin:0}
 @media(max-width:600px){.ly-set-ov,.lay-e .ly-set-ov{align-items:center;padding:16px 12px}}
@@ -912,8 +904,8 @@ body.song-off .ly-song{display:none}
 }
 /* accent colors come from data-aa-accent (aa-controls; it takes violet and pink as names) */
 :root[data-accent]{--acc:var(--aa-accent);--acc-h:color-mix(in srgb,var(--aa-accent) 88%,var(--aa-content-inverse))}
-:root[data-accent] .tb-btn.tb-play,:root[data-accent] .ly-primary,:root[data-accent] .ob-primary{background:var(--acc);color:var(--aa-content-on-accent)}
-:root[data-accent] .tb-btn.tb-play:hover,:root[data-accent] .ly-primary:hover,:root[data-accent] .ob-primary:hover{background:var(--acc-h)}
+:root[data-accent] .tb-btn.tb-play,:root[data-accent] .ly-primary{background:var(--acc);color:var(--aa-content-on-accent)}
+:root[data-accent] .tb-btn.tb-play:hover,:root[data-accent] .ly-primary:hover{background:var(--acc-h)}
 :root[data-accent] .ly-dot{background:var(--acc)}
 
 /* Settings › Theme: four small cards, each a preview of its own chrome */
@@ -1026,7 +1018,7 @@ body.song-off .ly-song{display:none}
 .vid-hint{font-size:var(--fs-xs);line-height:var(--lh-xs);color:var(--mut)}
 .vid-f{gap:var(--sp-2);align-items:center;margin-top:auto}
 .vid-len{margin-right:auto;font-size:var(--fs-xs);color:var(--mut);font-variant-numeric:tabular-nums}
-.vid-dlg .ly-primary:disabled{opacity:1;cursor:progress}
+.vid-dlg .aa-btn[data-variant="primary"]:disabled{opacity:1;cursor:progress}
 @media(max-width:720px){
   .vid-dlg{flex-direction:column}
   .vid-prev,.vid-prev[data-fmt]{flex:none;padding:12px}

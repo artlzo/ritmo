@@ -761,7 +761,7 @@ function buildSettings(){
   const refSnd=()=>snd.querySelectorAll('.seg-b').forEach(b=>{const on=(b.dataset.v==='1')===uiSoundOn();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
   refSnd();
   m.appendChild(fld('Interface sounds',snd));
-  const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
+  const done=mk('button','aa-btn ly-modal-done','Done');done.type='button';done.dataset.variant='primary';
   // About: who made it, and the Groove Scribe credit (app/about.js)
   const about=mk('button','ab-open',ico('info')+'About Ritmo');about.type='button';
   about.addEventListener('click',()=>openAbout());
@@ -788,7 +788,7 @@ function buildDetailsModal(){
   const m=mk('div','ly-modal');m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','lyDetT');
   m.innerHTML='<div class="ly-modal-h" id="lyDetT">Score details</div><p class="ly-modal-p">Shown on the sheet and on the image you copy.</p>';
   const f=(lbl,inp)=>{const l=mk('label','ly-fld');l.appendChild(mk('span','ly-fld-l',lbl));l.appendChild(inp);return l};
-  const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
+  const done=mk('button','aa-btn ly-modal-done','Done');done.type='button';done.dataset.variant='primary';
   const foot=mk('div','ly-modal-f');foot.appendChild(done);
   m.append(f('Title',t),f('Author',a),foot);ov.appendChild(m);document.body.appendChild(ov);
   LY.modal=ov;
