@@ -28,7 +28,7 @@ function buildGrid(){
     // can't be removed). Hovering it fades the measure's cells: what will go.
     if(S.measures>1){
       const x=document.createElement('button');x.className='g-meas-x';x.type='button';
-      x.innerHTML='<svg class="ph"><use href="app/icons.svg#x"/></svg>';x.title='Remove measure '+(m+1);
+      x.innerHTML=ico('x');x.title='Remove measure '+(m+1);
       x.setAttribute('aria-label','Remove measure '+(m+1));
       const pre=on=>wrap.querySelectorAll('.cell').forEach(c=>{const st=+c.dataset.step;if(st>=m*spm()&&st<(m+1)*spm())c.classList.toggle('rm-pre',on)});
       x.addEventListener('mouseenter',()=>pre(true));
@@ -141,7 +141,7 @@ function showRowMenu(e,inst,lbl){
     const cur=hhRowSound()||(S.pattern.hihat.some(Boolean)?null:hhPick);
     HH_SOUNDS.forEach(h=>{
       const b=document.createElement('button');b.type='button';b.className='ctx-i rm-chk'+(cur===h.id?' on':'');
-      b.innerHTML='<span>'+h.lb+'</span><svg class="ph rm-ck"><use href="app/icons.svg#check"/></svg>';
+      b.innerHTML='<span>'+h.lb+'</span>'+ico('check','rm-ck');
       b.addEventListener('click',()=>{pushUndo();setHhSound(h.id);syncAll();closeRowMenu()});
       m.appendChild(b);
     });
