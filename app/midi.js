@@ -126,8 +126,8 @@ function buildMidiDialog(){
   m.appendChild(el('p','ly-modal-p','A standard MIDI file on channel 10, ready for a DAW or a drum plugin.'));
   const fld=(lbl,node,cls)=>{const l=el('div','ly-fld'+(cls?' '+cls:''));l.append(el('span','ly-fld-l',lbl),node);m.appendChild(l);return l};
   const seg=(key,opts)=>{
-    const s=el('div','seg');
-    opts.forEach(([v,lb])=>{const b=el('button','seg-b',lb);b.type='button';b.dataset.v=v;
+    const s=el('div','seg aa-group');s.dataset.variant='tray';
+    opts.forEach(([v,lb])=>{const b=el('button','seg-b aa-btn',lb);b.type='button';b.dataset.v=v;
       b.addEventListener('click',()=>{MIDI_SET[key]=typeof MIDI_SET[key]==='number'?+v:typeof MIDI_SET[key]==='boolean'?v==='1':v;storeMidiSet();syncMidiDialog()});s.appendChild(b)});
     s.dataset.key=key;return s;
   };
@@ -145,11 +145,11 @@ function buildMidiDialog(){
     inp.addEventListener('input',()=>{const x=parseInt(inp.value,10);if(x>=0&&x<=127){MIDI_SET.custom[v.n]=x;storeMidiSet()}nm.textContent=x>=0&&x<=127?midiNoteName(x):''});
     r.append(el('span','midi-v',v.nm),inp,nm);tbl.appendChild(r);
   });
-  const reset=el('button','midi-reset','Reset to General MIDI');reset.type='button';
+  const reset=el('button','aa-btn midi-reset','Reset to General MIDI');reset.type='button';reset.dataset.variant='link';reset.dataset.size='sm';
   reset.addEventListener('click',()=>{MIDI_SET.custom={};storeMidiSet();syncMidiDialog()});
   MIDI_DLG.map=el('div','midi-map-w');MIDI_DLG.map.append(tbl,reset);m.appendChild(MIDI_DLG.map);
-  const go=el('button','ly-primary','Export');go.type='button';
-  const cancel=el('button','midi-cancel','Cancel');cancel.type='button';
+  const go=el('button','aa-btn','Export');go.type='button';go.dataset.variant='primary';
+  const cancel=el('button','aa-btn','Cancel');cancel.type='button';
   const foot=el('div','ly-modal-f');foot.append(cancel,go);m.appendChild(foot);
   ov.appendChild(m);document.body.appendChild(ov);
   const close=()=>{ov.hidden=true};
@@ -164,7 +164,7 @@ function syncMidiDialog(){
   if(secs) D.what.querySelector('[data-v="groove"]').textContent='This section ('+SONG.sections[SONG.active].nm+')';
   D.m.querySelectorAll('.seg[data-key]').forEach(s=>{
     const v=MIDI_SET[s.dataset.key],sv=typeof v==='boolean'?(v?'1':'0'):String(v);
-    s.querySelectorAll('.seg-b').forEach(b=>b.classList.toggle('on',b.dataset.v===sv));
+    s.querySelectorAll('.seg-b').forEach(b=>segOn(b,b.dataset.v===sv));
   });
   D.map.hidden=MIDI_SET.map!=='custom';
   const map=midiNoteMap();
@@ -178,5 +178,5 @@ function openMidiDialog(){
   if(typeof closePops==='function') closePops(null);
   document.body.classList.remove('side-m');
   syncMidiDialog();MIDI_DLG.ov.hidden=false;
-  (MIDI_DLG.m.querySelector('.ly-primary')).focus();
+  (MIDI_DLG.m.querySelector('[data-variant="primary"]')).focus();
 }

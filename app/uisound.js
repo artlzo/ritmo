@@ -39,7 +39,7 @@ function uiSnd(name,rate=1,vol=1){
   s.connect(g);g.connect(UI_SND.out);s.start();
 }
 function uiSndFor(t){
-  const el=t.closest('#playBtn,input[type=range],input[type=text],input[type=number],textarea,select,[contenteditable],.cell,[data-pop],.tog,label,button,a,[role=menuitem],[role=option],[role=tab]');
+  const el=t.closest('#playBtn,input[type=range],input[type=text],input[type=number],textarea,select,[contenteditable],.cell,[data-pop],.aa-switch,label,button,a,[role=menuitem],[role=option],[role=tab]');
   if(!el||el.matches('#playBtn,input[type=range],input[type=text],input[type=number],textarea,select,[contenteditable]')) return null;
   if(el.disabled||el.getAttribute('aria-disabled')==='true') return null;
   if(el.classList.contains('cell')) return ()=>el.classList.contains('on')?uiSnd('cell',1.06):uiSnd('cell',.84,.7);

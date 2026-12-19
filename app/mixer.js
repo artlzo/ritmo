@@ -19,7 +19,7 @@ function syncMixer(){ mixSyncs.forEach(f=>f()); }
 // Mixer › Sound: Default · Punchy · Room · Warm (setSound in app/audio.js).
 // Switch while it plays to compare.
 function syncSound(){
-  document.querySelectorAll('#segSound .seg-b').forEach(b=>b.classList.toggle('on',b.dataset.snd===SOUND));
+  document.querySelectorAll('#segSound .seg-b').forEach(b=>segOn(b,b.dataset.snd===SOUND));
 }
 function wireSound(){
   document.querySelectorAll('#segSound .seg-b').forEach(b=>b.addEventListener('click',()=>{setSound(b.dataset.snd);syncSound()}));
@@ -30,7 +30,7 @@ function buildMixer(){
   if(MUTE.met){MUTE.met=false;saveMix();} // the Click no longer has a mute of its own
   box.innerHTML=MIX_CH.map(c=>`<div class="mix-row" data-ch="${c.id}">
     <span class="mix-v">${MIX[c.id]}</span>
-    <input type="range" class="rng mix-rng" min="0" max="100" value="${MIX[c.id]}" aria-label="${c.nm} volume">
+    <input type="range" class="aa-slider mix-rng" min="0" max="100" value="${MIX[c.id]}" aria-label="${c.nm} volume">
     <button class="mix-mute" type="button">${ico('speaker-high')}</button>
     <span class="mix-lbl">${MIX_SHORT[c.id]}</span></div>`).join('');
   mixSyncs=[];
@@ -66,6 +66,6 @@ function buildMixer(){
   });
 }
 
-// Sliders show how far along they are: --pct feeds the track's fill
-function paintRange(r){ const lo=+r.min||0,hi=+r.max||100; r.style.setProperty('--pct',((r.value-lo)/(hi-lo)*100)+'%'); }
-document.addEventListener('input',e=>{ if(e.target.classList&&e.target.classList.contains('rng')) paintRange(e.target); });
+// Sliders show how far along they are: --p feeds the track's fill (aa-controls' .aa-slider)
+function paintRange(r){ const lo=+r.min||0,hi=+r.max||100; r.style.setProperty('--p',((r.value-lo)/(hi-lo)*100)+'%'); }
+document.addEventListener('input',e=>{ if(e.target.classList&&e.target.classList.contains('aa-slider')) paintRange(e.target); });
