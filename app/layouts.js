@@ -30,8 +30,8 @@ let LAYOUT='';
 const lq=s=>document.querySelector(s);
 function mk(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
 // Icons: Phosphor from aa-controls (icons.css), Regular; Fill only for play and pause. Ritmo's names are
-// Phosphor names, except these few Ritmo-only ones (Phosphor has no drum: toms = cylinder).
-const ICO_AS={'play-fill':'play','pause-fill':'pause',groove:'music-notes',practice:'monitor-play','zoom-in':'magnifying-glass-plus','zoom-out':'magnifying-glass-minus','circles-three':'cylinder'};
+// Phosphor names, except these few Ritmo-only ones (Phosphor has no drum: toms = circles-three).
+const ICO_AS={'play-fill':'play','pause-fill':'pause',groove:'music-notes',practice:'monitor-play','zoom-in':'magnifying-glass-plus','zoom-out':'magnifying-glass-minus'};
 const ico=(n,cls)=>`<i class="${/-fill$/.test(n)?'ph-fill':'ph'} ph-${ICO_AS[n]||n}${cls?' '+cls:''}" aria-hidden="true"></i>`;
 const CARET=ico('caret-down','ly-car');
 const ctrlOf=sel=>lq(sel).closest('.tb-ctrl');
