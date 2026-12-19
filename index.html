@@ -4,12 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Ritmo</title>
+<!-- aa-controls: Art's shared design system (colors, theme). To update, change the version in the link. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/artlzo/aa-design-system@v0.20.0/aa-controls.css">
 <link rel="stylesheet" href="app/styles.css">
-<!-- theme before first paint (no flash): saved choice, else the system's -->
-<script>(function(){var t;try{t=localStorage.getItem('ritmo.theme')}catch(e){}
+<!-- theme before first paint (no flash): saved choice, else the system's.
+     syncAATheme() copies Ritmo's data-theme / -palette / -accent to aa-controls' data-aa-* ones;
+     call it after changing any of them. -->
+<script>function syncAATheme(){var d=document.documentElement.dataset;d.aaTheme=d.theme;
+['palette','accent'].forEach(function(k){var a='aa'+k[0].toUpperCase()+k.slice(1);if(d[k])d[a]=d[k];else delete d[a]})}
+(function(){var t;try{t=localStorage.getItem('ritmo.theme')}catch(e){}
 if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
 document.documentElement.dataset.theme=t;var p,a;try{p=localStorage.getItem('ritmo.palette');a=localStorage.getItem('ritmo.accent')}catch(e){}
-if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.dataset.accent=a})()</script>
+if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.dataset.accent=a;syncAATheme()})()</script>
 </head>
 <body>
 

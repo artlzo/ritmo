@@ -23,13 +23,15 @@ function saveVid(){try{localStorage.setItem('ritmo.video',JSON.stringify(VID))}c
    video's theme even when the app shows the other one ─── */
 function vidColors(theme){
   const root=document.documentElement,was=root.dataset.theme;
-  root.dataset.theme=theme;
-  const cs=getComputedStyle(root),v=n=>cs.getPropertyValue(n).trim();
+  root.dataset.theme=theme;syncAATheme();
+  // the variables point at aa tokens (some through color-mix), so let the browser resolve each to rgb for the canvas
+  const cs=getComputedStyle(root),probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+  const v=n=>{const raw=cs.getPropertyValue(n).trim();if(!raw) return raw;probe.style.color='';probe.style.color=raw;return probe.style.color?getComputedStyle(probe).color:raw};
   const c={desk:v('--desk'),surf:v('--surf'),pri:v('--pri'),sec:v('--sec'),mut:v('--mut'),fnt:v('--fnt'),
     cell:v('--bg-c'),ink:v('--cell-ink'),mark:v('--cell-mark'),markO:v('--cell-mark-o'),accent:v('--on-ink'),
     on:{sticking:v('--c-stick'),hihat:v('--c-hh'),tom1:v('--c-tom'),snare:v('--c-sn'),tom2:v('--c-tom'),kick:v('--c-kick')},
     font:getComputedStyle(document.body).fontFamily};
-  root.dataset.theme=was;
+  probe.remove();root.dataset.theme=was;syncAATheme();
   return c;
 }
 
