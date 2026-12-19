@@ -9,8 +9,8 @@
      --fnt  non-text only (chevrons, faint marks)       3.0:1 — never for text
      All colors come from the aa-controls design system (--aa-*, loaded before this file),
      so they follow its theme, palette and accent (data-aa-theme / -palette / -accent).
-     aa has three ink levels; Ritmo's --sec sits halfway between its first two. */
-  --pri:var(--aa-content-primary);--sec:color-mix(in srgb,var(--aa-content-primary) 50%,var(--aa-content-secondary));
+     aa keeps three ink levels on purpose: --sec shares content-primary (closest to how it looked). */
+  --pri:var(--aa-content-primary);--sec:var(--aa-content-primary);
   --mut:var(--aa-content-secondary);--fnt:var(--aa-content-tertiary);
   /* Type scale — 4 sizes (shadcn: text-xs / text-sm / text-base / text-lg) */
   --fs-xs:12px;   /* captions & labels: field labels, grid labels, counts, "Hide grid" */
@@ -35,8 +35,8 @@
   --rng-fill:var(--aa-accent);--rng-trk:light-dark(var(--aa-surface-secondary-hover),var(--aa-surface-tertiary));--rng-ring:color-mix(in srgb,var(--aa-content-primary) 14%,transparent); /* slider: filled part, empty part, thumb edge */
   --tog-off:var(--aa-border-strong);--tog-on:var(--aa-accent);--knob:var(--aa-knob);--knob-on:var(--aa-content-on-accent);
   --sel-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236e6e6e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --brd:var(--aa-border-primary);--brd-lt:color-mix(in srgb,var(--aa-border-primary) 55%,var(--aa-surface-raised));
-  --bg:var(--aa-surface-raised);--bg-sb:color-mix(in srgb,var(--aa-surface-secondary) 40%,var(--aa-surface-raised));
+  --brd:var(--aa-border-primary);--brd-lt:var(--aa-border-subtle);
+  --bg:var(--aa-surface-raised);--bg-sb:var(--aa-surface-primary);
   --bg-c:var(--aa-surface-secondary);--bg-ch:var(--aa-surface-secondary-hover);
   --r:6px;--rs:var(--r); /* one corner radius across Ritmo: 6px, friendlier (Arturo, 2026-12-05) */
   /* Icons — one line family (app/icons.svg, 24 grid, round ends), one size, one weight (--ico-w, in grid units: 1.75 = 1.3px at 18px),
