@@ -1144,74 +1144,96 @@ body.song-off .ly-song{display:none}
 .ab-libs{margin:4px 0 0;font-size:var(--fs-xs);line-height:var(--lh-xs);color:var(--mut)}
 .ab .ab-libs a{color:var(--sec);font-weight:var(--fw-normal)}
 
-/* ─── PRACTICE MODE ─── the song full screen (app/practicemode.js): white paper in
-   every theme, the measures in one row, the playing one in the middle. The chrome
-   uses fixed light colors because the page is always white. */
+/* ─── PRACTICE MODE ─── after the Ritmo Transport prototype (app/practicemode.js).
+   White paper in every theme (the notation is never themed), so the chrome inside
+   uses the light theme's colors whatever the app's theme is. */
 body.pmo-on{overflow:hidden}
-.pmo{position:fixed;inset:0;z-index:950;display:flex;flex-direction:column;background:#fff;color:#18181b;opacity:0;transition:opacity .18s ease-out;
-  --pmo-mut:#71717a;--pmo-fnt:#a1a1aa;--pmo-brd:#e4e4e7;--pmo-hov:#f4f4f5}
+.pmo{position:fixed;inset:0;z-index:950;display:grid;grid-template-rows:auto minmax(0,1fr);padding:16px 24px 140px;background:#fff;color:#18181b;opacity:0;transition:opacity .2s ease-out;
+  --pri:#333;--sec:#525252;--mut:#6e6e6e;--fnt:#949494;--brd:#E5E5E5;--brd-lt:#F0F0F0;--bg:#fff;--bg-c:#F2F2F2;--seg-on:#fff;--seg-on-ink:#333;
+  --tog-off:#E5E5E5;--tog-on:#525252;--knob:#fff;--knob-on:#fff;--hov-soft:rgba(0,0,0,.05);
+  --pmo-acc:var(--acc,#2563EB);--pmo-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--pmo-mono:"SF Mono",Menlo,"IBM Plex Mono",monospace;
+  --pmo-sh:0 12px 32px -8px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.06)}
 .pmo.pmo-in{opacity:1}
 .pmo:focus{outline:none}
-.pmo-top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px;padding:0 16px 0 24px;flex-shrink:0;transition:opacity .25s}
-.pmo-ttl{display:flex;flex-direction:column;min-width:0;gap:1px}
-.pmo-t{font-size:var(--fs-sm,14px);font-weight:var(--fw-semi,600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pmo-pos{font-size:var(--fs-xs,12px);color:var(--pmo-mut);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pmo-ctl{display:flex;align-items:center;gap:8px;flex-shrink:0;transition:opacity .25s}
-.pmo-grp{display:flex;align-items:center;gap:2px}
-.pmo-grp+.pmo-grp,.pmo-grp+.pmo-x{margin-left:4px;padding-left:10px;border-left:1px solid var(--pmo-brd)}
-.pmo-ib{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--r,6px);background:transparent;color:#52525b;cursor:pointer;transition:background .12s,color .12s}
-.pmo-ib .ph{font-size:18px}
-.pmo-ib:hover:not(:disabled){background:var(--pmo-hov);color:#18181b}
-.pmo-ib:disabled{color:#d4d4d8;cursor:default}
-.pmo-ib:focus-visible,.pmo-play:focus-visible{outline:2px solid var(--on-ink);outline-offset:2px}
-.pmo-bpm{min-width:64px;text-align:center;font-size:var(--fs-xs,12px);color:var(--pmo-mut);white-space:nowrap}
-.pmo-bpm b{font-size:var(--fs-sm,14px);font-weight:var(--fw-semi,600);color:#18181b;font-variant-numeric:tabular-nums}
-.pmo.pmo-slow .pmo-bpm b{color:var(--on-ink)} /* a practice tempo, not the song's */
-.pmo-stage{position:relative;flex:1;min-height:0;overflow:hidden;cursor:default}
-.pmo-strip{position:absolute;left:0;top:0;will-change:transform}
-.pmo-strip.pmo-slide{transition:transform .34s cubic-bezier(.22,.8,.24,1)}
-.pmo-bar{position:absolute;cursor:pointer;opacity:.45;transition:opacity .3s}
-.pmo-bar.pmo-past{opacity:.2}
-.pmo-bar.pmo-cur{opacity:1;cursor:default}
-.pmo-bar:not(.pmo-cur):hover{opacity:.75}
-.pmo-bar svg{display:block;width:100%;height:auto;overflow:visible;color:#000}
-.pmo .abcr.highlighted{fill:color-mix(in srgb,var(--on-ink) 28%,transparent)!important;transition:fill .04s}
-/* the section's name over its first measure, the measure number over each */
-.pmo-num,.pmo-lbl{position:absolute;top:calc(-1 * var(--y,0px) - 26px);line-height:20px;white-space:nowrap;pointer-events:none}
-.pmo-num{left:2px;font-size:11px;font-weight:var(--fw-medium,500);color:var(--pmo-fnt);font-variant-numeric:tabular-nums}
-.pmo-lbl{left:22px;display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border:1.5px solid #18181b;border-radius:var(--r,6px);font-size:12px;font-weight:var(--fw-semi,600);color:#18181b}
-.pmo-lbl i:empty{display:none}
-.pmo-lbl i{font-style:normal;font-weight:var(--fw-medium,500);color:var(--pmo-mut);font-variant-numeric:tabular-nums}
-.pmo-count{position:absolute;left:50%;top:14%;transform:translate(-50%,0) scale(.9);font-size:56px;font-weight:var(--fw-semi,600);line-height:1;color:var(--on-ink);font-variant-numeric:tabular-nums;opacity:0;transition:opacity .08s,transform .12s;pointer-events:none}
-.pmo-count.on{opacity:1;transform:translate(-50%,0) scale(1)}
-.pmo-foot{display:flex;flex-direction:column;align-items:center;gap:16px;flex-shrink:0;padding:8px 16px calc(32px + env(safe-area-inset-bottom));transition:opacity .25s}
-.pmo-play{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:#18181b;color:#fff;cursor:pointer;box-shadow:var(--sh-sm);transition:transform .12s,opacity .25s}
-.pmo-play:hover{transform:scale(1.04)}
-.pmo-play .ph{font-size:22px}
-.pmo-keys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;transition:opacity .25s}
-.pmo-hint{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--pmo-mut)}
-.pmo-hint kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border:1px solid #d4d4d8;border-bottom-width:2px;border-radius:5px;background:#fafafa;font-family:inherit;font-size:12px;font-weight:var(--fw-medium,500);color:#3f3f46;line-height:1}
-.pmo-hint kbd+kbd{margin-left:-2px}
-/* while it plays: just the music (and where you are); the mouse brings the controls back, never the keys */
-.pmo.pmo-playing .pmo-keys{opacity:0;pointer-events:none}
-.pmo.pmo-playing:not(.pmo-awake) .pmo-ctl,.pmo.pmo-playing:not(.pmo-awake) .pmo-play{opacity:0;pointer-events:none}
-.pmo.pmo-playing.pmo-awake .pmo-play{opacity:1}
-@media (max-width:640px){
-  .pmo-top{height:56px;padding:0 8px 0 16px;gap:8px}
-  .pmo-bpm{min-width:36px}
-  .pmo-bpm{font-size:0}.pmo-bpm b{font-size:var(--fs-sm,14px)}
-  .pmo-grp+.pmo-grp,.pmo-grp+.pmo-x{margin-left:0;padding-left:4px}
-  .pmo-ctl{gap:2px}
-  .pmo-foot{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+/* top bar: the title, key hints, Settings, Exit */
+.pmo-top{display:flex;align-items:center;gap:12px;min-width:0;transition:opacity .5s}
+.pmo-t{flex:1;min-width:0;font-family:var(--pmo-serif);font-size:20px;color:#52525b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmo-hints{display:flex;gap:16px;font-size:12px;color:#8a8a93;white-space:nowrap}
+.pmo kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-right:4px;border:1px solid #e4e4e7;border-radius:5px;background:#fff;font-family:inherit;font-size:11px;line-height:1;color:#52525b}
+.pmo kbd+kbd{margin-left:-2px}
+.pmo-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:var(--r,6px);background:transparent;font:inherit;font-size:14px;color:#3f3f46;cursor:pointer;white-space:nowrap;transition:background .12s,color .12s}
+.pmo-btn:hover,.pmo-btn[aria-expanded="true"]{background:#f4f4f5;color:#18181b}
+.pmo-btn .ph{font-size:16px}
+.pmo-btn .pmo-car{font-size:11px;color:#a1a1aa}
+.pmo-btn kbd{margin:0 0 0 2px}
+.pmo-btn:focus-visible,.pmo-hud button:focus-visible{outline:2px solid var(--pmo-acc);outline-offset:2px}
+/* the stage: one row, the measure you're on at the reading position on the left */
+.pmo-stage{position:relative;display:flex;align-items:center;min-height:0;overflow:hidden;padding:16px 0;transition:opacity .2s}
+.pmo-track{position:relative;flex:none;display:flex;align-items:flex-start;gap:48px;transition:transform .5s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.pmo-sec{flex:none;transition:opacity .35s}
+.pmo-h{transition:transform .5s cubic-bezier(.2,.7,.2,1);display:flex;align-items:baseline;gap:8px;margin:0 0 8px 8px;font-size:20px;font-weight:600;color:#52525b;white-space:nowrap}
+.pmo-h b{font-family:var(--pmo-mono);font-size:14px;font-weight:500;color:#a1a1aa}
+.pmo-h span{font-family:var(--pmo-mono);font-size:14px;font-weight:400;color:#a1a1aa}
+.pmo-sec.live .pmo-h{color:#18181b}
+.pmo-sec.live .pmo-h b{color:var(--pmo-acc)}
+.pmo-row-m{display:flex;align-items:flex-start}
+.pmo-m{flex:none;transition:opacity .35s;cursor:pointer}
+.pmo.pmo-playing .pmo-m{cursor:default}
+.pmo-m svg{display:block;width:100%;height:auto;overflow:visible;color:#000}
+.pmo .abcr.highlighted{fill:color-mix(in srgb,var(--pmo-acc) 28%,transparent)!important;transition:fill .04s}
+/* while it plays, everything but the measure you're on dims to a third */
+.pmo.pmo-playing:not(.pmo-nofocus) .pmo-m:not(.live){opacity:.32}
+.pmo.pmo-playing:not(.pmo-nofocus) .pmo-sec:not(.live) .pmo-h{opacity:.32}
+/* one at a time: just the measure you're on, centered */
+.pmo[data-layout="one"] .pmo-m:not(.live),.pmo[data-layout="one"] .pmo-sec:not(.live){visibility:hidden}
+/* the count-in: one big number per beat, the music faded behind it */
+.pmo-count{position:fixed;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none;font-family:var(--pmo-serif);font-size:min(46vh,40vw);line-height:1;color:var(--pmo-acc);font-variant-numeric:tabular-nums;text-shadow:0 8px 40px color-mix(in srgb,var(--pmo-acc) 25%,transparent)}
+.pmo-count[hidden]{display:none}
+.pmo-count.beat{animation:pmoBeat .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pmoBeat{0%{opacity:0;transform:scale(1.35)}25%{opacity:1}100%{opacity:.85;transform:scale(1)}}
+.pmo.pmo-counting .pmo-stage{opacity:.18}
+/* Settings: compact rows, label left, the control at its own size */
+.pmo-pop{position:fixed;z-index:4;top:56px;right:16px;width:max-content;max-width:calc(100vw - 32px);padding:12px 16px 14px;border:1px solid #ececee;border-radius:12px;background:#fff;box-shadow:var(--pmo-sh);animation:pmoPop .14s ease-out}
+.pmo-pop[hidden]{display:none}
+@keyframes pmoPop{from{opacity:0;transform:translateY(-4px)}}
+.pmo-pop-h{margin:0 0 6px;font-size:14px;font-weight:600;color:#18181b}
+.pmo-row{display:grid;grid-template-columns:128px auto;align-items:center;gap:12px;min-height:40px;font-size:14px;color:#3f3f46}
+.pmo-row .seg{display:inline-flex;height:30px;margin:0;justify-self:start}
+.pmo-row .seg-b{flex:none;min-width:32px;padding:0 10px;font-size:13px}
+.pmo-row .tog{justify-self:start}
+.pmo-note{max-width:340px;margin:10px 0 0;font-size:12px;line-height:1.5;color:#8a8a93}
+/* the floating transport: play, where you are, tempo */
+.pmo-hud{position:fixed;z-index:3;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #ececee;border-radius:16px;background:#fff;box-shadow:var(--pmo-sh);transition:opacity .5s}
+.pmo-play{display:grid;place-items:center;width:44px;height:38px;padding:0;border:0;border-radius:var(--r,6px);background:#18181b;color:#fff;cursor:pointer;transition:transform .06s}
+.pmo-play:active{transform:scale(.96)}
+.pmo-play .ph{font-size:16px}
+.pmo-pos{display:flex;flex-direction:column;justify-content:center;min-width:92px;max-width:170px;height:38px;padding:0 12px;border-radius:var(--r,6px);background:#18181b;color:#fafafa;font-family:var(--pmo-mono);line-height:1.1;overflow:hidden}
+.pmo-pos b{font-size:15px;font-weight:500;letter-spacing:.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pmo-pos small{margin-top:2px;font-family:Inter,system-ui,sans-serif;font-size:11px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmo.pmo-counting .pmo-pos b{color:var(--pmo-acc)}
+.pmo-stp{display:flex;align-items:stretch;height:38px;border-radius:var(--r,6px);background:#f4f4f5;overflow:hidden}
+.pmo-stp button{width:30px;padding:0;border:0;background:none;font:inherit;font-size:16px;color:#52525b;cursor:pointer}
+.pmo-stp button:hover{background:#e9e9ec;color:#18181b}
+.pmo-stp .pmo-tap{width:auto;padding:0 12px;font-size:13px}
+.pmo-bpm{display:flex;align-items:center;justify-content:center;gap:4px;min-width:72px;padding:0 6px;background:#fff;font-family:var(--pmo-mono)}
+.pmo-bpm b{font-size:15px;font-weight:500;color:#18181b;font-variant-numeric:tabular-nums}
+.pmo-bpm small{font-size:10px;color:#a1a1aa}
+.pmo.pmo-slow .pmo-bpm b{color:var(--pmo-acc)} /* a practice tempo, not the song's */
+/* Hide controls: they fade while it plays; the mouse or a key brings them back */
+.pmo.pmo-idle .pmo-hud,.pmo.pmo-idle .pmo-top{opacity:.06}
+.pmo.pmo-idle{cursor:none}
+@media (max-width:899px){
+  .pmo{padding:12px 12px 140px}
+  .pmo-track{gap:24px}
+  .pmo-hints{display:none}
 }
-@media (prefers-reduced-motion:reduce){.pmo-strip.pmo-slide{transition-duration:.01s}}
+@media (max-width:520px){.pmo-pos{min-width:70px}.pmo-btn span{display:none}.pmo-t{font-size:18px}}
+@media (max-width:400px){.pmo-pos{display:none}}
+@media (hover:none){.pmo .pmo-hints,.pmo .pmo-mouse{display:none}}
+@media (prefers-reduced-motion:reduce){.pmo-track{transition-duration:.01s}.pmo-count.beat{animation:none}}
 @media print{.pmo{display:none!important}}
 /* a section that repeats: ×2 beside its name on the card */
 .ly-sc-rep{font-size:10px;font-weight:var(--fw-semi);color:var(--mut);font-variant-numeric:tabular-nums}
-.pmo-turn{display:none}
-@media (orientation:portrait) and (max-width:640px){.pmo-turn{display:inline-flex;color:var(--pmo-fnt)}.pmo-keys{flex-direction:column;align-items:center;gap:4px}}
-/* a repeat that plays 3+ times: ×3 over its closing :| (a plain :| means twice) */
-.pmo-times{position:absolute;right:14px;top:calc(-1 * var(--y,0px) - 26px);line-height:20px;font-size:13px;font-weight:var(--fw-semi,600);color:#18181b;font-variant-numeric:tabular-nums;pointer-events:none}
 /* ─── Groove panel: compact rows, label left, control right (after the Ritmo Transport prototype) ─── */
 .gp{display:flex;flex-direction:column}
 .gp-row{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:var(--sp-3);min-height:40px;font-size:var(--fs-sm)}
