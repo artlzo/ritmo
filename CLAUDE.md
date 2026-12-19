@@ -100,16 +100,18 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   once), in Studio a popover on the loop button first in the playbar tray (`playSplit()` in `app/layouts.js`; its
   loop icon is lit while Play loops). Sidebar › Practice keeps the Speed trainer (start → target BPM, step every N loops; tempo goes back on Stop).
   Saved in `localStorage` `ritmo.practice`, not in the groove. `PM.from/to` = the looped steps.
-- **Practice mode** (`app/practicemode.js`, after Arturo's Ritmo Transport prototype): the playbar's screen-with-play icon
-  (or P / F; phones: ⋯ › Practice mode) opens the song full screen (real full screen where allowed; leaving it exits) on white
-  paper in every theme. Every pass of every section is laid out in one row in playing order (Chorus ×2 = "Chorus 1 of 2",
-  "Chorus 2 of 2"; Arturo 2026-12-19, replacing the earlier |: :| version), each pass starting with clef + time signature, a
-  header "N Name i of n" that rides along with the live measure. The live measure sits at the reading position on the left and
-  the row slides (`pmoFocus()`); looping back jumps. While playing the rest dims to a third, the count-in is a huge serif number,
-  and the top bar + floating transport (play, bar . beat, tempo − / +, Tap) fade after 2.5s. Settings popover: Layout (side by
-  side / one at a time), Size S/M/L, Count-in (the editor's `PR.countIn`), Click (`setMetOn`), Stickings, Dim other parts, Hide
-  controls (`ritmo.pmo`). Own `Tone.Part` over the song, per-section tempo/meter; ↑ ↓ practice tempo (not saved), ← → start
-  point (only while stopped), M click, Space, Esc.
+- **Practice mode** (`app/practicemode.js`, after Arturo's Ritmo Transport prototype, drawn with Ritmo's own parts):
+  the playbar's screen-with-play icon (or P / F; phones: ⋯ › Practice mode) opens the song full screen (real full screen where
+  allowed; leaving it exits) on white paper in every theme. Every pass of every section is written out in playing order
+  (Chorus ×2 = "Chorus 1 of 2", "Chorus 2 of 2"; Arturo 2026-12-19, replacing the earlier |: :| version), each pass under
+  Ritmo's outlined section label (filled when live). Settings › Direction: Down (default; each pass starts a line, lines of
+  N measures, the page moves up a line at a time) or Sideways (one row, the live measure at the left reading position, the
+  row slides, the live label rides along); Measures 1–4 = measures per line (default 2, 1 on phones). Looping back jumps.
+  While playing the rest dims to a third, the count-in is a huge accent number, and the top bar (title, key hints, ghost
+  Settings and Exit icons) and the floating transport (soft circle Play, bar · beat, − BPM +, Tap) fade after 2.5s. Settings
+  also has Count-in (the editor's `PR.countIn`), Click (`setMetOn`), Stickings, Dim other parts, Hide controls (`ritmo.pmo`).
+  Own `Tone.Part` over the song, per-section tempo/meter; ↑ ↓ practice tempo (not saved), ← → start point (only while
+  stopped), M click, Space, Esc.
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new
   sequence on the next step at the same spot in the bar — never restart from 0.
 - **Layout**: the grid is ALWAYS one line (all measures side by side) and

@@ -3,12 +3,13 @@
 // in playing order (a Chorus that plays twice shows as Chorus 1 of 2, then
 // Chorus 2 of 2). The row slides left as you play, so the measure you're on is
 // always at the reading position on the left and the next one is coming in from
-// the right. While it plays the rest dims to a third, the count-in is one big
+// the right. Settings › Direction › Down stacks the music in lines instead,
+// and the page moves up a line at a time; Measures sets how many per line. While it plays the rest dims to a third, the count-in is one big
 // number in the middle, and the controls fade after 2.5s (the mouse brings them
 // back). Space plays and pauses, ← → pick where to start, ↑ ↓ tempo, M the
 // click, Esc (or leaving full screen) goes back.
 //
-// Top bar: the song's title, key hints, Settings (layout, size, count-in, click,
+// Top bar: the song's title, key hints, Settings (direction, measures, count-in, click,
 // stickings, dim, hide controls; saved as 'ritmo.pmo') and Exit. At the bottom a
 // small floating transport: play, where you are, tempo − / + and Tap.
 //
@@ -23,8 +24,9 @@ const PMO={el:null,open:false,bars:[],ord:[],panels:[],at:0,playing:false,part:n
   starts:[],total:0,hl:null,lastFocus:null,fs:false,pop:false,taps:[]};
 const PMO_GU=new GrooveUtils();
 const PMO_KEY='ritmo.pmo';
-const PMO_P={layout:'row',size:2,focus:true,hide:true,stick:true};
+const PMO_P={dir:'down',across:0,focus:true,hide:true,stick:true}; // across: measures per line, 0 = the default for the screen
 try{Object.assign(PMO_P,JSON.parse(localStorage.getItem(PMO_KEY)||'{}'))}catch(e){}
+const pmoAcross=()=>PMO_P.across||(innerWidth<700?1:2);
 const pmoSave=()=>{try{localStorage.setItem(PMO_KEY,JSON.stringify(PMO_P))}catch(e){}};
 const pmoTouch=()=>window.matchMedia&&matchMedia('(hover: none) and (pointer: coarse)').matches;
 const pmoEsc=s=>String(s).replace(/[<&>"]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt;','"':'&quot;'})[c]);
@@ -66,15 +68,16 @@ function pmoOrder(bars){
 /* ─── one measure, drawn by the engine ─── Each pass of a section starts with the
    clef and time signature (like a panel of its own); measures inside a pass run on
    with a plain barline, and the very last one ends the song with the final bar. */
-function pmoBarSvg(b,head,last,stick){
+function pmoBarSvg(b,clef,tsig,last,stick){
   const enc=(k,map)=>encVoice(b.v[k].concat(Array(Math.max(0,b.steps-b.v[k].length)).fill(0)),map);
   let u='?TimeSig='+b.tsNum+'/'+b.tsDen+'&Div='+b.div+'&measures=1&tempo='+b.bpm+'&swing=0&H='+enc('hihat',H_MAP)+'&S='+enc('snare',S_MAP)+'&K='+enc('kick',K_MAP);
   if(b.toms) u+='&T1='+enc('tom1',T_MAP)+'&T4='+enc('tom2',T_MAP);
   if(stick) u+='&Stickings='+enc('sticking',STK_MAP);
-  const base=Math.max(400,b.steps*26)+(head?64:0); // room for the clef and the time signature
+  const base=Math.max(400,b.steps*26)+(clef?36:0)+(tsig?28:0); // room for the clef and the time signature
   let abc=PMO_GU.createABCFromGrooveData(PMO_GU.getGrooveDataFromUrlString(u),base);
   abc=abc.replace(/^T:.*\n/m,'').replace(/^%%topspace.*$/m,'%%topspace 0');
-  if(!head) abc=abc.replace(/clef=perc/,'clef=none').replace(/^M:.*$/m,'M:none');
+  if(!clef) abc=abc.replace(/clef=perc/,'clef=none');
+  if(!tsig) abc=abc.replace(/^M:.*$/m,'M:none');
   const L=abc.split('\n'),k0=L.findIndex(l=>/^K:/.test(l));
   for(let j=k0+1;j<L.length;j++){
     if(!L[j].trim()||/^[A-Za-z]:|^%/.test(L[j])) continue;
@@ -101,35 +104,43 @@ function buildPracticeMode(){
   el.innerHTML=
     `<div class="pmo-top">
       <span class="pmo-t"></span>
-      <span class="pmo-hints"><span>${k('Space')} play / pause</span><span>${k('↑')}${k('↓')} tempo</span><span>${k('←')}${k('→')} start point</span></span>
-      <button type="button" class="pmo-btn" data-a="settings" aria-haspopup="true" aria-expanded="false">${ico('sliders-horizontal')}<span>Settings</span>${ico('caret-down','pmo-car')}</button>
-      <button type="button" class="pmo-btn" data-a="close" aria-label="Back to editing">Exit<kbd class="pmo-mouse">Esc</kbd></button>
+      <span class="pmo-hints"><span>${k('Space')} Play / pause</span><span>${k('↑')}${k('↓')} Tempo</span><span>${k('←')}${k('→')} Start point</span></span>
+      <button type="button" class="pmo-ib" data-a="settings" aria-haspopup="true" aria-expanded="false">${ico('sliders-horizontal')}</button>
+      <button type="button" class="pmo-ib" data-a="close">${ico('x')}</button>
     </div>
     <div class="pmo-stage"><div class="pmo-track"></div></div>
     <div class="pmo-count" aria-live="assertive" hidden></div>
     <div class="pmo-pop" role="dialog" aria-label="Practice settings" hidden>
-      <div class="pmo-pop-h">Practice</div>
-      ${pmoRow('Layout',pmoSeg('layout',[['row','Side by side'],['one','One at a time']]))}
-      ${pmoRow('Size',pmoSeg('size',[[1,'S'],[2,'M'],[3,'L']]))}
+      <span class="pmo-pop-h">Practice</span>
+      ${pmoRow('Direction',pmoSeg('dir',[['down','Down'],['row','Sideways']]))}
+      ${pmoRow('Measures',pmoSeg('across',[[1,'1'],[2,'2'],[3,'3'],[4,'4']]))}
       ${pmoRow('Count-in',pmoSeg('count',[[0,'Off'],[1,'1 bar'],[2,'2 bars']]))}
       ${pmoRow('Click',pmoSw('click'))}
       ${pmoRow('Stickings',pmoSw('stick'))}
       ${pmoRow('Dim other parts',pmoSw('focus'))}
       ${pmoRow('Hide controls',pmoSw('hide'))}
-      <p class="pmo-note">Each repeat gets its own panel and the view slides along as you play. Use ← → before playing to pick where to start.</p>
+      <p class="pmo-note">Measures sets how many fit on a line. Each repeat is written out, and the music moves along as you play. Use ← → before playing to pick where to start.</p>
     </div>
     <div class="pmo-hud" role="toolbar" aria-label="Transport">
-      <button type="button" class="pmo-play" data-a="play" aria-label="Play">${ico('play-fill')}</button>
-      <div class="pmo-pos"><b>1 . 1</b><small>Ready</small></div>
+      <button type="button" class="pmo-play" data-a="play">${ico('play-fill')}</button>
+      <div class="pmo-pos"><b>1 · 1</b><small>Ready</small></div>
+      <span class="pmo-sep"></span>
       <div class="pmo-stp">
-        <button type="button" data-a="slower" aria-label="Slower">−</button>
-        <span class="pmo-bpm"><b></b><small>BPM</small></span>
-        <button type="button" data-a="faster" aria-label="Faster">+</button>
-        <button type="button" class="pmo-tap" data-a="tap">Tap</button>
+        <button type="button" class="pmo-ib" data-a="slower">${ico('minus')}</button>
+        <span class="pmo-bpm"><b></b>BPM</span>
+        <button type="button" class="pmo-ib" data-a="faster">${ico('plus')}</button>
       </div>
+      <button type="button" class="pmo-ib pmo-tap" data-a="tap">Tap</button>
     </div>`;
   document.body.appendChild(el);PMO.el=el;
   const $=s=>el.querySelector(s);
+  if(typeof tip==='function'){
+    tip($('[data-a="settings"]'),'Practice settings','Direction, measures, count-in, click');
+    tip($('[data-a="close"]'),'Back to editing',null,'Esc');
+    $('.pmo-play')._tip=()=>[PMO.playing?'Pause':'Play',null,'Space'];$('.pmo-play').dataset.tip='Play';
+    tip($('[data-a="slower"]'),'Slower','Shift for 5','↓');tip($('[data-a="faster"]'),'Faster','Shift for 5','↑');
+    tip($('[data-a="tap"]'),'Tap tempo','Tap along to set the practice tempo');
+  }
   PMO.track=$('.pmo-track');PMO.stage=$('.pmo-stage');PMO.posB=$('.pmo-pos b');PMO.posS=$('.pmo-pos small');
   PMO.bpmV=$('.pmo-bpm b');PMO.countEl=$('.pmo-count');PMO.popEl=$('.pmo-pop');
   el.addEventListener('click',e=>{
@@ -146,7 +157,7 @@ function buildPracticeMode(){
     const b=e.target.closest('.seg-b');if(!b) return;
     const key=b.parentElement.dataset.k,v=b.dataset.v;
     if(key==='count'){PR.countIn=+v;savePractice();if(typeof syncControls==='function') syncControls()}
-    else{PMO_P[key]=key==='size'?+v:v;pmoSave()}
+    else{PMO_P[key]=key==='across'?+v:v;pmoSave()}
     pmoSyncPop();pmoRender();
   });
   PMO.popEl.addEventListener('change',e=>{
@@ -178,7 +189,7 @@ function buildPracticeMode(){
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&PMO.fs){PMO.fs=false;closePracticeMode()}else if(PMO.open) pmoLayout(false)});
 }
 function pmoSyncPop(){
-  const p=PMO.popEl,val={layout:PMO_P.layout,size:PMO_P.size,count:PR.countIn};
+  const p=PMO.popEl,val={dir:PMO_P.dir,across:pmoAcross(),count:PR.countIn};
   p.querySelectorAll('.pmo-seg').forEach(s=>s.querySelectorAll('.seg-b').forEach(b=>b.classList.toggle('on',String(val[s.dataset.k])===b.dataset.v)));
   p.querySelectorAll('input[data-k]').forEach(i=>{i.checked=i.dataset.k==='click'?metOn():!!PMO_P[i.dataset.k]});
 }
@@ -223,74 +234,83 @@ function closePracticeMode(){
   if(PMO.lastFocus&&PMO.lastFocus.focus) PMO.lastFocus.focus({preventScroll:true});
 }
 
-/* ─── the row: one group per pass of a section, its measures side by side ─── */
+/* ─── the music: one group per pass of a section (a line of its own going down,
+   split into lines of N measures; side by side going sideways) ─── */
 function pmoRender(){
   if(!PMO.open) return;
-  const el=PMO.el;
-  el.dataset.layout=PMO_P.layout;el.dataset.size=PMO_P.size;
+  const el=PMO.el,down=PMO_P.dir==='down',N=pmoAcross();
+  el.dataset.dir=down?'down':'row';
   el.classList.toggle('pmo-nofocus',!PMO_P.focus);
   const bars=PMO.bars,ord=PMO.ord,cache={};
   PMO.track.innerHTML='';PMO.panels=[];
-  let grp=null,row=null;
+  let grp=null,row=null,n=0;
   ord.forEach((o,i)=>{
     const b=bars[o.b],head=b.m===0,last=i===ord.length-1,stick=b.stick&&PMO_P.stick;
-    if(head||!grp){
-      grp=mk('div','pmo-sec');grp.dataset.si=b.si;
-      if(b.nm) grp.appendChild(mk('div','pmo-h',`<b>${b.si+1}</b>${pmoEsc(b.nm)}${o.of>1?`<span>${o.pass+1} of ${o.of}</span>`:''}`));
+    const brk=head||!grp||(down&&n>=N); // a new pass, or (going down) a full line
+    if(brk){
+      grp=mk('div','pmo-sec');grp.dataset.si=b.si;n=0;
+      if(head&&b.nm) grp.appendChild(mk('div','pmo-h',`<span class="pmo-num">${b.si+1}</span><span class="pmo-lbl">${pmoEsc(b.nm)}</span>${o.of>1?`<i>${o.pass+1} of ${o.of}</i>`:''}`));
+      else if(down&&b.nm) grp.appendChild(mk('div','pmo-h pmo-h-cont')); // keeps the lines evenly spaced
       row=mk('div','pmo-row-m');grp.appendChild(row);PMO.track.appendChild(grp);
     }
-    const key=o.b+'/'+head+'/'+last+'/'+stick;
+    const clef=brk,tsig=head||i===0;
+    const key=o.b+'/'+clef+'/'+tsig+'/'+last+'/'+stick;
     let r=cache[key];
-    if(!r){try{r=cache[key]=pmoBarSvg(b,head,last,stick)}catch(e){r={svg:'',w:300,h:72,staff:55}}}
+    if(!r){try{r=cache[key]=pmoBarSvg(b,clef,tsig,last,stick)}catch(e){r={svg:'',w:300,h:72,staff:55}}}
     const m=mk('div','pmo-m');m.dataset.i=i;m.setAttribute('aria-label','Measure '+(i+1));
     m.innerHTML=r.svg;
     const svg=m.querySelector('svg');
     if(svg){svg.removeAttribute('width');svg.removeAttribute('height');svg.setAttribute('preserveAspectRatio','xMinYMin meet');}
-    row.appendChild(m);
+    row.appendChild(m);n++;
     PMO.panels.push({o,b,r,el:m,grp});
   });
   PMO.hl=null;
   pmoLayout(false);
 }
-// Size: how wide a plain measure is (S / M / L), like the prototype's panels
-function pmoWidth(){
-  const vw=innerWidth/100,one=PMO_P.layout==='one',s=PMO_P.size;
-  if(one) return s===1?Math.min(720,90*vw):s===3?Math.min(1400,94*vw):Math.min(1200,92*vw);
-  return s===1?Math.min(440,84*vw):s===3?Math.min(1280,90*vw):Math.min(880,84*vw);
-}
 function pmoLayout(animate){
   if(!PMO.panels.length) return;
-  const H=PMO.stage.clientHeight;
+  const W=PMO.stage.clientWidth,H=PMO.stage.clientHeight,down=PMO_P.dir==='down',N=pmoAcross();
   const plain=(PMO.panels.find(p=>p.b.m>0)||PMO.panels.find((p,i)=>i>0)||PMO.panels[0]).r;
   const tall=Math.max(...PMO.panels.map(p=>p.r.h));
-  // a plain measure sets the scale; never taller than two thirds of the screen
-  const k=PMO.k=Math.min(pmoWidth()/plain.w,(H*.66)/tall);
+  const pad=Math.max(innerWidth<900?16:24,W*.04);
+  // Measures: N plain measures fill the line (a clef and time signature take a little more)
+  const room=down?Math.min(1600,W-2*pad):W-2*pad-(N>1?0:W*.04);
+  let k=(room/N)/(plain.w+(down?(36+28)/N:0));
+  if(!down) k=Math.min(k,(H*.66)/tall); // never taller than two thirds of the screen
+  PMO.k=k;
   const stf=Math.max(...PMO.panels.map(p=>p.r.staff));
   PMO.panels.forEach(p=>{
     p.el.style.width=(p.r.w*k)+'px';
     p.el.style.marginTop=((stf-p.r.staff)*k)+'px'; // staff lines line up across measures
   });
+  PMO.track.style.width=down?room+'px':'';
   pmoFocus(!animate);
 }
 // The measure you're on goes to the reading position (centered when one at a time)
 function pmoFocus(jump){
   const p=PMO.panels[PMO.at];if(!p) return;
+  const down=PMO_P.dir==='down';
   PMO.panels.forEach((x,i)=>x.el.classList.toggle('live',i===PMO.at));
-  // the live section's name rides along with the measure you're on, so it never slides off the screen
+  // sideways, the live section's name rides along with the measure you're on, so it never slides off
   PMO.track.querySelectorAll('.pmo-sec').forEach(g=>{const on=g===p.grp,h=g.querySelector('.pmo-h');g.classList.toggle('live',on);
-    if(h) h.style.transform=on?`translateX(${p.el.offsetLeft-g.offsetLeft}px)`:''});
-  const W=PMO.stage.clientWidth,one=PMO_P.layout==='one';
-  const x=p.el.offsetLeft; // the track is the measures' offset parent
-  const read=one?(W-p.el.offsetWidth)/2:Math.max(innerWidth<900?16:24,W*.04);
-  const tr=PMO.track,v=`translateX(${Math.round(read-x)}px)`;
+    if(h) h.style.transform=on&&!down?`translateX(${p.el.offsetLeft-g.offsetLeft}px)`:''});
+  const W=PMO.stage.clientWidth,H=PMO.stage.clientHeight,tr=PMO.track;
+  let v;
+  if(down){ // the line you're on near the top, the next lines under it
+    const top=p.grp.offsetTop,read=Math.min(H*.16,96);
+    v=`translate(${Math.round((W-tr.offsetWidth)/2)}px,${Math.round(read-top)}px)`;
+  }else{
+    const read=Math.max(innerWidth<900?16:24,W*.04);
+    v=`translateX(${Math.round(read-p.el.offsetLeft)}px)`; // the track is the measures' offset parent
+  }
   if(jump){tr.style.transition='none';tr.style.transform=v;void tr.offsetWidth;tr.style.transition=''}
   else tr.style.transform=v;
   pmoPos();
 }
 function pmoPos(beat){
   const p=PMO.panels[PMO.at];if(!p) return;
-  PMO.posB.textContent=(PMO.at+1)+' . '+(beat||1);
-  PMO.posS.textContent=PMO.playing?(p.b.nm?p.b.nm+(p.o.of>1?' '+(p.o.pass+1)+'/'+p.o.of:''):'Measure '+(p.b.m+1)):'Ready';
+  PMO.posB.textContent=(PMO.at+1)+' · '+(beat||1);
+  PMO.posS.textContent=PMO.playing?(p.b.nm?p.b.nm+(p.o.of>1?' · '+(p.o.pass+1)+' of '+p.o.of:''):'Measure '+(p.b.m+1)):'Ready';
   PMO.bpmV.textContent=Math.round(p.b.bpm*PMO.rate);
 }
 // i = a place in the playing order. Before you press play: pick where to start
@@ -384,7 +404,7 @@ function pmoCount(c){
   if(el.dataset.n===String(c)) return;
   el.dataset.n=c;el.hidden=false;el.textContent=c;PMO.el.classList.add('pmo-counting');
   el.classList.remove('beat');void el.offsetWidth;el.classList.add('beat');
-  PMO.posB.textContent='Count '+c;
+  PMO.posB.textContent='Count '+c;PMO.posS.textContent='Count-in';
 }
 function pmoStep(oi,s){
   if(!PMO.playing) return;
