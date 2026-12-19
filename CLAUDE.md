@@ -106,7 +106,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   (Chorus ×2 = "Chorus 1 of 2", "Chorus 2 of 2"; Arturo 2026-12-19, replacing the earlier |: :| version), each pass under
   Ritmo's outlined section label (filled when live). Settings › Direction: Down (default; each pass starts a line, lines of
   N measures, the page moves up a line at a time) or Sideways (one row, the live measure at the left reading position, the
-  row slides, the live label rides along); Measures 1–4 = measures per line (default 2, 1 on phones). Looping back jumps.
+  row slides, the live label rides along); Measures 1–4 = measures per line (default: 1 going down, so no line ends half empty (Arturo); 2 sideways, 1 on phones). Looping back jumps.
   While playing the rest dims to a third, the count-in is a huge accent number, and the top bar (title, key hints, ghost
   Settings and Exit icons) and the floating transport (soft circle Play, − BPM +, Tap) fade after 2.5s. Settings
   also has Count-in (the editor's `PR.countIn`), Click (`setMetOn`), Stickings, Dim other parts, Hide controls (`ritmo.pmo`).

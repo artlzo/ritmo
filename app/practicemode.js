@@ -26,7 +26,7 @@ const PMO_GU=new GrooveUtils();
 const PMO_KEY='ritmo.pmo';
 const PMO_P={dir:'down',across:0,focus:true,hide:true,stick:true}; // across: measures per line, 0 = the default for the screen
 try{Object.assign(PMO_P,JSON.parse(localStorage.getItem(PMO_KEY)||'{}'))}catch(e){}
-const pmoAcross=()=>PMO_P.across||(innerWidth<700?1:2);
+const pmoAcross=()=>PMO_P.across||(PMO_P.dir==='down'||innerWidth<700?1:2); // down: one measure a line, so no line ends half empty
 const pmoSave=()=>{try{localStorage.setItem(PMO_KEY,JSON.stringify(PMO_P))}catch(e){}};
 const pmoTouch=()=>window.matchMedia&&matchMedia('(hover: none) and (pointer: coarse)').matches;
 const pmoEsc=s=>String(s).replace(/[<&>"]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt;','"':'&quot;'})[c]);
@@ -273,14 +273,18 @@ function pmoLayout(animate){
   const tall=Math.max(...PMO.panels.map(p=>p.r.h));
   const pad=Math.max(innerWidth<900?16:24,W*.04);
   // Measures: N plain measures fill the line (a clef and time signature take a little more)
-  const room=down?Math.min(1600,W-2*pad):W-2*pad-(N>1?0:W*.04);
+  const room=down?Math.min(N===1?960:1600,W-2*pad):W-2*pad-(N>1?0:W*.04);
   let k=(room/N)/(plain.w+(down?(36+28)/N:0));
   if(!down) k=Math.min(k,(H*.66)/tall); // never taller than two thirds of the screen
   PMO.k=k;
   const stf=Math.max(...PMO.panels.map(p=>p.r.staff));
+  // going down, every line fills the same width (a line with a time signature is scaled a hair smaller)
+  const lineK=new Map();
+  if(down) PMO.panels.forEach(p=>lineK.set(p.grp,(lineK.get(p.grp)||0)+p.r.w));
   PMO.panels.forEach(p=>{
-    p.el.style.width=(p.r.w*k)+'px';
-    p.el.style.marginTop=((stf-p.r.staff)*k)+'px'; // staff lines line up across measures
+    const kk=down?Math.min(k*1.6,room*Math.min(1,[...p.grp.querySelectorAll('.pmo-m')].length/N)/lineK.get(p.grp)):k;
+    p.el.style.width=(p.r.w*kk)+'px';
+    p.el.style.marginTop=((stf-p.r.staff)*kk)+'px'; // staff lines line up across measures
   });
   PMO.track.style.width=down?room+'px':'';
   pmoFocus(!animate);
@@ -296,7 +300,7 @@ function pmoFocus(jump){
   const W=PMO.stage.clientWidth,H=PMO.stage.clientHeight,tr=PMO.track;
   let v;
   if(down){ // the line you're on near the top, the next lines under it
-    const top=p.grp.offsetTop,read=Math.min(H*.16,96);
+    const top=p.grp.offsetTop,read=16; // the line you're on starts the page: no half-cut line above it
     v=`translate(${Math.round((W-tr.offsetWidth)/2)}px,${Math.round(read-top)}px)`;
   }else{
     const read=Math.max(innerWidth<900?16:24,W*.04);
