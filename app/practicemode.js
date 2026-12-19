@@ -11,7 +11,7 @@
 //
 // Top bar: the song's title, key hints, Settings (direction, measures, count-in, click,
 // stickings, dim, hide controls; saved as 'ritmo.pmo') and Exit. At the bottom a
-// small floating transport: play, where you are, tempo − / + and Tap.
+// small floating transport: play, tempo − / + and Tap.
 //
 // It has its own player (a Tone.Part over the song) so the editor's sequencer,
 // loop range and speed trainer are left alone. The drums go through the same
@@ -123,7 +123,6 @@ function buildPracticeMode(){
     </div>
     <div class="pmo-hud" role="toolbar" aria-label="Transport">
       <button type="button" class="pmo-play" data-a="play">${ico('play-fill')}</button>
-      <div class="pmo-pos"><b>1 · 1</b><small>Ready</small></div>
       <span class="pmo-sep"></span>
       <div class="pmo-stp">
         <button type="button" class="pmo-ib" data-a="slower">${ico('minus')}</button>
@@ -141,7 +140,7 @@ function buildPracticeMode(){
     tip($('[data-a="slower"]'),'Slower','Shift for 5','↓');tip($('[data-a="faster"]'),'Faster','Shift for 5','↑');
     tip($('[data-a="tap"]'),'Tap tempo','Tap along to set the practice tempo');
   }
-  PMO.track=$('.pmo-track');PMO.stage=$('.pmo-stage');PMO.posB=$('.pmo-pos b');PMO.posS=$('.pmo-pos small');
+  PMO.track=$('.pmo-track');PMO.stage=$('.pmo-stage');
   PMO.bpmV=$('.pmo-bpm b');PMO.countEl=$('.pmo-count');PMO.popEl=$('.pmo-pop');
   el.addEventListener('click',e=>{
     const a=e.target.closest('[data-a]');
@@ -309,8 +308,6 @@ function pmoFocus(jump){
 }
 function pmoPos(beat){
   const p=PMO.panels[PMO.at];if(!p) return;
-  PMO.posB.textContent=(PMO.at+1)+' · '+(beat||1);
-  PMO.posS.textContent=PMO.playing?(p.b.nm?p.b.nm+(p.o.of>1?' · '+(p.o.pass+1)+' of '+p.o.of:''):'Measure '+(p.b.m+1)):'Ready';
   PMO.bpmV.textContent=Math.round(p.b.bpm*PMO.rate);
 }
 // i = a place in the playing order. Before you press play: pick where to start
@@ -404,7 +401,6 @@ function pmoCount(c){
   if(el.dataset.n===String(c)) return;
   el.dataset.n=c;el.hidden=false;el.textContent=c;PMO.el.classList.add('pmo-counting');
   el.classList.remove('beat');void el.offsetWidth;el.classList.add('beat');
-  PMO.posB.textContent='Count '+c;PMO.posS.textContent='Count-in';
 }
 function pmoStep(oi,s){
   if(!PMO.playing) return;

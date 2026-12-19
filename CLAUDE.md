@@ -108,7 +108,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   N measures, the page moves up a line at a time) or Sideways (one row, the live measure at the left reading position, the
   row slides, the live label rides along); Measures 1–4 = measures per line (default 2, 1 on phones). Looping back jumps.
   While playing the rest dims to a third, the count-in is a huge accent number, and the top bar (title, key hints, ghost
-  Settings and Exit icons) and the floating transport (soft circle Play, bar · beat, − BPM +, Tap) fade after 2.5s. Settings
+  Settings and Exit icons) and the floating transport (soft circle Play, − BPM +, Tap) fade after 2.5s. Settings
   also has Count-in (the editor's `PR.countIn`), Click (`setMetOn`), Stickings, Dim other parts, Hide controls (`ritmo.pmo`).
   Own `Tone.Part` over the song, per-section tempo/meter; ↑ ↓ practice tempo (not saved), ← → start point (only while
   stopped), M click, Space, Esc.
