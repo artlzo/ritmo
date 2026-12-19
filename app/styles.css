@@ -1073,7 +1073,7 @@ body.song-off .ly-song{display:none}
 .pb-st{color:var(--mut);font-size:var(--fs-sm)}
 .pb-row .pb-car{font-size:var(--ico-xs);color:var(--mut)}
 @media(max-width:640px){
-  .lay-e .ly-playbar .ly-play-car,.lay-e .ly-playbar .ly-split>.ly-icon,.lay-e .ly-playbar #mixBtn,.lay-e .ly-playbar #exportBtn,.lay-e .ly-playbar #copyPngBtn,.lay-e .ly-playbar .ly-cap-sep{display:none}
+  .lay-e .ly-playbar .ly-play-car,.lay-e .ly-playbar .ly-split>.ly-icon,.lay-e .ly-playbar #mixBtn,.lay-e .ly-playbar #exportBtn,.lay-e .ly-playbar #copyPngBtn,.lay-e .ly-playbar #practiceBtn,.lay-e .ly-playbar .ly-cap-sep{display:none}
   .lay-e .ly-pbmore{display:flex}
   .lay-e .ly-bpm .pop-step{display:inline-flex}
   .lay-e .ly-playbar .ly-cap{gap:0}
@@ -1144,6 +1144,90 @@ body.song-off .ly-song{display:none}
 .ab-libs{margin:4px 0 0;font-size:var(--fs-xs);line-height:var(--lh-xs);color:var(--mut)}
 .ab .ab-libs a{color:var(--sec);font-weight:var(--fw-normal)}
 
+/* ─── PRACTICE MODE ─── after the Ritmo Transport prototype (app/practicemode.js), drawn
+   with Ritmo's own parts: ghost icon buttons, the soft circle Play, the playbar's
+   − BPM +, the popover box and compact rows, section names in outlined labels.
+   White paper in every theme (the notation is never themed), so the light theme's
+   tokens are set again here, whatever the app's theme is. */
+body.pmo-on{overflow:hidden}
+.pmo{position:fixed;inset:0;z-index:950;display:grid;grid-template-rows:auto minmax(0,1fr);padding:0 0 132px;background:#fff;color:#333;opacity:0;transition:opacity .2s ease-out;
+  --pri:#333;--pri-h:#444;--sec:#525252;--mut:#6e6e6e;--fnt:#949494;--brd:#E5E5E5;--brd-lt:#F0F0F0;--brd-h:#bbb;--bg:#fff;--bg-c:#F2F2F2;--surf:#fff;
+  --seg-on:#fff;--seg-on-ink:#333;--seg-on-sh:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tog-off:#E5E5E5;--tog-on:#525252;--knob:#fff;--knob-on:#fff;
+  --hov-soft:rgba(0,0,0,.05);--ico-c:#525252;--sh-xs:0 1px 2px 0 rgba(0,0,0,.05);--sh-lg:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);
+  --pmo-acc:var(--acc,#2563EB)}
+.pmo.pmo-in{opacity:1}
+.pmo:focus{outline:none}
+.pmo button:focus{outline:none}
+.pmo button:focus-visible{outline:2px solid var(--brd-h);outline-offset:2px}
+/* top bar: the title, key hints, two ghost icons (Settings, Exit) */
+.pmo-top{display:flex;align-items:center;gap:var(--sp-2);height:60px;padding:0 var(--sp-3) 0 var(--sp-4);transition:opacity .5s}
+.pmo-t{flex:1;min-width:0;font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--pri);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmo-hints{display:flex;gap:var(--sp-4);margin-right:var(--sp-2);font-size:var(--fs-xs);color:var(--mut);white-space:nowrap}
+.pmo-hints kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;margin-right:4px;border:1px solid #d4d4d8;border-bottom-width:2px;border-radius:5px;background:#fafafa;font-family:inherit;font-size:11px;font-weight:var(--fw-medium);line-height:1;color:#3f3f46}
+.pmo-hints kbd+kbd{margin-left:-2px}
+.pmo-ib{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--ico-slot);height:var(--ico-slot);padding:0;border:0;border-radius:var(--r);background:transparent;font-family:inherit;font-weight:var(--fw-medium);font-size:var(--fs-sm);color:var(--ico-c);cursor:pointer;transition:background .12s,color .12s}
+.pmo-ib .ph{font-size:var(--ico)}
+.pmo-ib:hover{background:var(--hov-soft);color:var(--pri)}
+.pmo-ib[aria-expanded="true"]{background:var(--seg-on);color:var(--pri);box-shadow:var(--seg-on-sh)}
+/* the stage: one row, the measure you're on at the reading position on the left */
+.pmo-stage{position:relative;display:flex;align-items:center;min-height:0;overflow:hidden;padding:16px 0;transition:opacity .2s}
+.pmo-track{position:relative;flex:none;display:flex;align-items:flex-start;gap:48px;transition:transform .5s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.pmo-sec{flex:none;transition:opacity .35s}
+/* the section's number and name, in the outlined label Ritmo uses for sections; the pass beside it */
+.pmo-h{display:flex;align-items:center;gap:var(--sp-2);height:24px;margin:0 0 var(--sp-3) 2px;white-space:nowrap;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .35s}
+.pmo-num{font-size:11px;font-weight:var(--fw-medium);color:var(--fnt);font-variant-numeric:tabular-nums}
+.pmo-lbl{display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1.5px solid var(--pri);border-radius:var(--r);font-size:12px;font-weight:var(--fw-semi);color:var(--pri)}
+.pmo-h i{font-style:normal;font-size:12px;font-weight:var(--fw-medium);color:var(--mut);font-variant-numeric:tabular-nums}
+.pmo-sec.live .pmo-lbl{background:var(--pri);color:#fff}
+.pmo-row-m{display:flex;align-items:flex-start}
+.pmo-m{flex:none;transition:opacity .35s;cursor:pointer}
+.pmo.pmo-playing .pmo-m{cursor:default}
+.pmo-m svg{display:block;width:100%;height:auto;overflow:visible;color:#000}
+.pmo .abcr.highlighted{fill:color-mix(in srgb,var(--pmo-acc) 28%,transparent)!important;transition:fill .04s}
+/* while it plays, everything but the measure you're on dims to a third */
+.pmo.pmo-playing:not(.pmo-nofocus) .pmo-m:not(.live),.pmo.pmo-playing:not(.pmo-nofocus) .pmo-sec:not(.live) .pmo-h{opacity:.32}
+/* Down: one line per pass (or per N measures), stacked; the page moves up a line at a time */
+.pmo[data-dir="down"] .pmo-stage{align-items:flex-start;padding:0}
+.pmo[data-dir="down"] .pmo-track{flex-direction:column;gap:28px}
+.pmo[data-dir="down"] .pmo-h{transition:opacity .35s}
+.pmo-h-cont{visibility:hidden}
+/* the count-in: one big number per beat, the music faded behind it */
+.pmo-count{position:fixed;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none;font-size:min(40vh,36vw);font-weight:var(--fw-semi);line-height:1;letter-spacing:-.04em;color:var(--pmo-acc);font-variant-numeric:tabular-nums}
+.pmo-count[hidden]{display:none}
+.pmo-count.beat{animation:pmoBeat .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pmoBeat{0%{opacity:0;transform:scale(1.3)}25%{opacity:1}100%{opacity:.9;transform:scale(1)}}
+.pmo.pmo-counting .pmo-stage{opacity:.18}
+/* Settings: the popover box, compact rows (label left, the control at its own size, no dividers) */
+.pmo-pop{position:fixed;z-index:4;top:52px;right:var(--sp-3);width:max-content;max-width:calc(100vw - 24px);padding:var(--pad-panel);border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);box-shadow:var(--sh-lg);line-height:var(--lh-sm)}
+.pmo-pop[hidden]{display:none}
+.pmo-pop-h{display:block;margin-bottom:var(--sp-2);font-size:var(--title-fs);font-weight:var(--title-fw);color:var(--pri)}
+.pmo-row{display:grid;grid-template-columns:112px auto;align-items:center;gap:var(--sp-3);min-height:40px;font-size:var(--fs-sm);color:var(--sec)}
+.pmo-row .seg{display:inline-flex;flex:none;height:28px;padding:2px;margin:0;justify-self:start}
+.pmo-row .seg-b{flex:none;min-width:32px;padding:0 var(--sp-2);font-size:var(--fs-xs)}
+.pmo-row .tog{justify-self:start}
+.pmo-note{max-width:300px;margin:var(--sp-2) 0 0;font-size:var(--fs-xs);line-height:var(--lh-xs);color:var(--mut)}
+/* the floating transport: the playbar's parts in a popover box */
+.pmo-hud{position:fixed;z-index:3;left:50%;bottom:calc(48px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:var(--sp-2);height:52px;padding:0 var(--sp-2);border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);box-shadow:var(--sh-lg);transition:opacity .5s}
+.pmo-play{display:grid;place-items:center;flex:none;width:var(--ctl-h);height:var(--ctl-h);padding:0;border:0;border-radius:50%;background:var(--hov-soft);color:var(--pri);cursor:pointer;transition:background .12s,transform .08s}
+.pmo-play:hover{background:var(--brd)}
+.pmo-play:active{transform:scale(.96)}
+.pmo-play .ph{font-size:16px}
+.pmo-sep{width:1px;height:16px;background:var(--brd);flex:none}
+.pmo-stp{display:flex;align-items:center}
+.pmo-bpm{display:flex;align-items:baseline;gap:4px;padding:0 4px;font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--mut)}
+.pmo-bpm b{min-width:26px;text-align:center;font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--pri);font-variant-numeric:tabular-nums}
+.pmo.pmo-slow .pmo-bpm b{color:var(--pmo-acc)} /* a practice tempo, not the song's */
+.pmo-ib.pmo-tap{width:auto;padding:0 10px}
+/* Hide controls: they fade while it plays; the mouse or a key brings them back */
+.pmo.pmo-idle .pmo-hud,.pmo.pmo-idle .pmo-top{opacity:.06}
+.pmo.pmo-idle{cursor:none}
+@media (max-width:899px){.pmo-track{gap:24px}.pmo-hints{display:none}}
+@media (max-width:520px){.pmo-top{height:52px;padding:0 6px 0 var(--sp-3)}}
+@media (hover:none){.pmo .pmo-hints{display:none}}
+@media (prefers-reduced-motion:reduce){.pmo-track,.pmo-h{transition-duration:.01s}.pmo-count.beat{animation:none}}
+@media print{.pmo{display:none!important}}
+/* a section that repeats: ×2 beside its name on the card */
+.ly-sc-rep{font-size:10px;font-weight:var(--fw-semi);color:var(--mut);font-variant-numeric:tabular-nums}
 /* ─── Groove panel: compact rows, label left, control right (after the Ritmo Transport prototype) ─── */
 .gp{display:flex;flex-direction:column}
 .gp-row{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:var(--sp-3);min-height:40px;font-size:var(--fs-sm)}
