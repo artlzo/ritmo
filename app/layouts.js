@@ -30,7 +30,7 @@ let LAYOUT='';
 const lq=s=>document.querySelector(s);
 function mk(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
 // Icons: Phosphor from aa-controls (icons.css), Regular; Fill only for play and pause. Ritmo's names are
-// Phosphor names, except these few Ritmo-only ones (Phosphor has no drum: toms = circles-three).
+// Phosphor names, except these few Ritmo-only ones (Phosphor has no drum: toms = circles-three-plus).
 const ICO_AS={'play-fill':'play','pause-fill':'pause',groove:'music-notes',practice:'monitor-play','zoom-in':'magnifying-glass-plus','zoom-out':'magnifying-glass-minus'};
 const ico=(n,cls)=>`<i class="${/-fill$/.test(n)?'ph-fill':'ph'} ph-${ICO_AS[n]||n}${cls?' '+cls:''}" aria-hidden="true"></i>`;
 const CARET=ico('caret-down','ly-car');
@@ -249,7 +249,7 @@ function gridExtras(){
   const tog=mk('div','gt-grp gt-mid');
   const t=(icon,label,title,fn)=>{const b=btn(icon,title,fn,label,'gt-tog');b.setAttribute('aria-pressed','false');tog.appendChild(b);return b};
   LY.gtStick=t('hand-tap','Stickings','Stickings row on / off',()=>{S.showStick=!S.showStick;syncAll()});
-  LY.gtToms=t('circles-three','Toms','Toms rows on / off',()=>{S.showToms=!S.showToms;syncAll()});
+  LY.gtToms=t('circles-three-plus','Toms','Toms rows on / off',()=>{S.showToms=!S.showToms;syncAll()});
   if(LY.song) LY.gtSec=t('cards','Sections','Show or hide the song sections',()=>{setSongOff(!songOff());LY.refHist()});
   // Clear, on its own at the end
   const end=mk('div','gt-grp gt-end');
