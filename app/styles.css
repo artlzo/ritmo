@@ -1,5 +1,5 @@
-/* Icons: SVGs from app/icons.svg, sized by font-size like the icon font they replace */
-.ph,.ph-fill{display:inline-block;width:1em;height:1em;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:var(--ico-w);stroke-linecap:round;stroke-linejoin:round;overflow:visible;vertical-align:-.125em}
+/* Icons: Phosphor's icon font from aa-controls (icons.css), sized by font-size */
+.ph,.ph-fill{display:inline-block;width:1em;height:1em;line-height:1;flex-shrink:0;vertical-align:-.125em}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 :root{
   /* Text grays (shadcn-style roles, contrast on #fff):
@@ -39,10 +39,10 @@
   --bg:var(--aa-surface-raised);--bg-sb:color-mix(in srgb,var(--aa-surface-secondary) 40%,var(--aa-surface-raised));
   --bg-c:var(--aa-surface-secondary);--bg-ch:var(--aa-surface-secondary-hover);
   --r:6px;--rs:var(--r); /* one corner radius across Ritmo: 6px, friendlier (Arturo, 2026-12-05) */
-  /* Icons — one line family (app/icons.svg, 24 grid, round ends), one size, one weight (--ico-w, in grid units: 1.75 = 1.3px at 18px),
+  /* Icons — one line family (Phosphor Regular, from aa-controls), one size,
      one color, in fixed square slots so they line up across bars.
      --ico-xs is only for chevrons that point at a menu or fold (indicators, not buttons). */
-  --ico:18px;--ico-w:1.75;--ico-xs:14px;--ico-slot:32px;--ico-c:var(--sec);
+  --ico:18px;--ico-xs:14px;--ico-slot:32px;--ico-c:var(--sec);
   --desk:var(--aa-surface-primary); /* the surface the sheet of paper sits on */
   --surf:var(--aa-surface-raised);  /* raised surfaces: popovers, menus, cards, the Hide grid button */
   --on-pri:var(--aa-content-inverse);--pri-h:color-mix(in srgb,var(--aa-content-primary) 88%,var(--aa-content-inverse)); /* filled buttons (Play, primary): text on --pri, and their hover */
@@ -861,7 +861,7 @@ body.song-off .ly-song{display:none}
 /* the count-in counts in the Play button */
 .tb-play .pr-count{display:none;font-size:var(--fs-base);font-weight:var(--fw-semi);font-variant-numeric:tabular-nums;line-height:1}
 .tb-play.counting .pr-count{display:block}
-.tb-play.counting>svg{display:none}
+.tb-play.counting>i{display:none}
 /* "Loop 2 of 4", beside the transport while practising (out of the flow: the transport stays centered) */
 .ly-transport{position:relative}
 .pr-stat{position:absolute;left:calc(100% + var(--sp-2));top:50%;transform:translateY(-50%);white-space:nowrap;font-size:var(--fs-xs);font-weight:var(--fw-medium);font-variant-numeric:tabular-nums;color:var(--mut);padding:0 var(--sp-2);height:24px;display:flex;align-items:center;border-radius:var(--rs);background:var(--tray)}

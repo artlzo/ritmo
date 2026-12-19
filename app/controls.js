@@ -133,7 +133,7 @@ function syncControls(){
   document.querySelectorAll('#segPermSnare .seg-b').forEach(b=>b.classList.toggle('on',b.dataset.style===S.perm.snareStyle));
   set('permSimplify',el=>el.checked=S.perm.simplify);
   // phone toolbar
-  set('grooveDisp',el=>el.innerHTML=S.tsNum+'/'+S.tsDen+' · '+subdivLabel()+(on?' <svg class="ph" style="font-size:13px;vertical-align:-2px"><use href="app/icons.svg#metronome"/></svg>':''));
+  set('grooveDisp',el=>el.innerHTML=S.tsNum+'/'+S.tsDen+' · '+subdivLabel()+(on?' '+ico('metronome').replace('<i ','<i style="font-size:13px;vertical-align:-2px" '):''));
   set('tlToms',el=>el.checked=S.showToms);
   set('tlStickOn',el=>el.style.display=S.showStick?'':'none');
   set('tlPermOn',el=>el.style.display=perm?'':'none');

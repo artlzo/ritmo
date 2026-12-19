@@ -31,7 +31,7 @@ function buildMixer(){
   box.innerHTML=MIX_CH.map(c=>`<div class="mix-row" data-ch="${c.id}">
     <span class="mix-v">${MIX[c.id]}</span>
     <input type="range" class="rng mix-rng" min="0" max="100" value="${MIX[c.id]}" aria-label="${c.nm} volume">
-    <button class="mix-mute" type="button"><svg class="ph"><use href="app/icons.svg#speaker-high"/></svg></button>
+    <button class="mix-mute" type="button">${ico('speaker-high')}</button>
     <span class="mix-lbl">${MIX_SHORT[c.id]}</span></div>`).join('');
   mixSyncs=[];
   box.querySelectorAll('.mix-row').forEach(row=>{
@@ -42,7 +42,7 @@ function buildMixer(){
       const off=isOff()||MIX[ch]===0;
       rng.value=MIX[ch];
       val.textContent=isOff()?'Off':MIX[ch];row.classList.toggle('muted',off);
-      mute.querySelector('use').setAttribute('href','app/icons.svg#'+(off?'speaker-slash':'speaker-high'));
+      mute.innerHTML=ico(off?'speaker-slash':'speaker-high');
       mute.title=isMet?(metOn()?'Turn the metronome off':'Turn the metronome on'):(MUTE[ch]?'Unmute ':'Mute ')+nm;
       mute.setAttribute('aria-pressed',String(off));
       paintRange(rng);

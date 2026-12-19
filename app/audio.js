@@ -298,6 +298,5 @@ async function togglePlay(){
 
 function renderPlayBtn(){
   const b=document.getElementById('playBtn'),i=document.getElementById('playIco');
-  if(isPlaying){b.classList.add('on');i.firstChild.setAttribute('href','app/icons.svg#pause-fill')}
-  else{b.classList.remove('on');i.firstChild.setAttribute('href','app/icons.svg#play-fill')}
+  b.classList.toggle('on',isPlaying);i.className='ph-fill '+(isPlaying?'ph-pause':'ph-play');
 }

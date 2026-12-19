@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Ritmo</title>
-<!-- aa-controls: Art's shared design system (colors, theme). To update, change the version in the link. -->
+<!-- aa-controls: Art's shared design system (colors, theme, Phosphor icons). To update, change the version in both links. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/artlzo/aa-design-system@v0.21.0/aa-controls.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/artlzo/aa-design-system@v0.21.0/icons.css">
 <link rel="stylesheet" href="app/styles.css">
 <!-- theme before first paint (no flash): saved choice, else the system's.
      syncAATheme() copies Ritmo's data-theme / -palette / -accent to aa-controls' data-aa-* ones;
@@ -28,7 +29,7 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
   <div class="toolbar" id="toolbar">
     <!-- Play -->
     <button class="tb-btn tb-play" id="playBtn" title="Play / Pause">
-      <svg class="ph-fill" id="playIco"><use href="app/icons.svg#play-fill"/></svg>
+      <i class="ph-fill ph-play" id="playIco" aria-hidden="true"></i>
     </button>
     <!-- BPM + Swing -->
     <div class="tb-ctrl">
@@ -85,7 +86,7 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
     <!-- Metronome -->
     <div class="tb-ctrl m-hide">
       <button class="tb-btn" data-pop="met" id="metBtn" title="Metronome">
-        <svg class="ph"><use href="app/icons.svg#metronome"/></svg>
+        <i class="ph ph-metronome" aria-hidden="true"></i>
       </button>
       <div class="pop" id="pop-met">
         <div class="pop-row-between"><span class="pop-cap">Metronome</span>
@@ -114,10 +115,10 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
     <!-- Stickings (on phones: button hidden, popover opened from the ⋯ menu) -->
     <div class="tb-ctrl m-ghost">
       <button class="tb-btn" data-pop="stick" id="stickBtn" title="Stickings">
-        <svg class="ph"><use href="app/icons.svg#hand-tap"/></svg>
+        <i class="ph ph-hand-tap" aria-hidden="true"></i>
       </button>
       <div class="pop" id="pop-stick">
-        <button class="pop-back" type="button" data-back="tools"><svg class="ph"><use href="app/icons.svg#caret-left"/></svg>Back</button>
+        <button class="pop-back" type="button" data-back="tools"><i class="ph ph-caret-left" aria-hidden="true"></i>Back</button>
         <div class="pop-row-between"><span class="pop-cap">Stickings</span>
           <label class="tog"><input type="checkbox" id="stickTog"><span class="tog-s"></span></label></div>
         <div class="pop-acts">
@@ -133,10 +134,10 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
     <!-- Permutations (practice-sheet generator, 4/4 only; on phones opened from ⋯) -->
     <div class="tb-ctrl m-ghost">
       <button class="tb-btn" data-pop="perm" id="permBtn" title="Permutations">
-        <svg class="ph"><use href="app/icons.svg#shuffle"/></svg>
+        <i class="ph ph-shuffle" aria-hidden="true"></i>
       </button>
       <div class="pop pop-perm" id="pop-perm">
-        <button class="pop-back" type="button" data-back="tools"><svg class="ph"><use href="app/icons.svg#caret-left"/></svg>Back</button>
+        <button class="pop-back" type="button" data-back="tools"><i class="ph ph-caret-left" aria-hidden="true"></i>Back</button>
         <div class="pop-row-between"><span class="pop-cap">Permutations</span>
           <label class="tog"><input type="checkbox" id="permTog"><span class="tog-s"></span></label></div>
         <p class="pop-note" id="permNote">Turns measure 1 into a practice sheet: the hi-hat stays, and the kick or snare moves through every variation.</p>
@@ -161,22 +162,22 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
       </div>
     </div>
     <!-- Toms (direct show/hide toggle) -->
-    <button class="tb-btn m-hide" id="tomsBtn" title="Show / hide toms"><svg class="ph"><use href="app/icons.svg#circles-three"/></svg></button>
+    <button class="tb-btn m-hide" id="tomsBtn" title="Show / hide toms"><i class="ph ph-cylinder" aria-hidden="true"></i></button>
     <!-- Clear -->
     <button class="tb-btn m-hide" id="clearBtn" title="Clear All">
-      <svg class="ph"><use href="app/icons.svg#trash"/></svg>
+      <i class="ph ph-trash" aria-hidden="true"></i>
     </button>
     <!-- Copy PNG -->
     <button class="tb-btn" id="copyPngBtn" title="Copy as PNG">
-      <svg class="ph"><use href="app/icons.svg#image"/></svg>
+      <i class="ph ph-image" aria-hidden="true"></i>
     </button>
     <!-- ⋯ : everything else -->
     <div class="tb-ctrl">
-      <button class="tb-btn" data-pop="tools" id="toolsBtn" title="More"><svg class="ph"><use href="app/icons.svg#dots-three"/></svg></button>
+      <button class="tb-btn" data-pop="tools" id="toolsBtn" title="More"><i class="ph ph-dots-three" aria-hidden="true"></i></button>
       <div class="pop pop-menu" id="pop-tools">
         <div class="pop-acts">
-          <button class="pop-act tl-row" type="button" data-open="stick"><span>Stickings</span><span class="tl-end"><span class="tl-on" id="tlStickOn">On</span><svg class="ph"><use href="app/icons.svg#caret-right"/></svg></span></button>
-          <button class="pop-act tl-row" type="button" data-open="perm"><span>Permutations</span><span class="tl-end"><span class="tl-on" id="tlPermOn">On</span><svg class="ph"><use href="app/icons.svg#caret-right"/></svg></span></button>
+          <button class="pop-act tl-row" type="button" data-open="stick"><span>Stickings</span><span class="tl-end"><span class="tl-on" id="tlStickOn">On</span><i class="ph ph-caret-right" aria-hidden="true"></i></span></button>
+          <button class="pop-act tl-row" type="button" data-open="perm"><span>Permutations</span><span class="tl-end"><span class="tl-on" id="tlPermOn">On</span><i class="ph ph-caret-right" aria-hidden="true"></i></span></button>
           <label class="pop-act tl-row"><span>Toms</span><span class="tog"><input type="checkbox" id="tlToms"><span class="tog-s"></span></span></label>
           <div class="pop-div"></div>
           <button class="pop-act" type="button" id="tlClear">Clear all</button>
@@ -185,7 +186,7 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
     </div>
     <!-- Mixer (shown by the layout explorations, app/layouts.js) -->
     <div class="tb-ctrl m-hide" id="mixCtrl">
-      <button class="tb-btn" data-pop="mix" id="mixBtn" title="Mixer"><svg class="ph"><use href="app/icons.svg#sliders-horizontal"/></svg></button>
+      <button class="tb-btn" data-pop="mix" id="mixBtn" title="Mixer"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i></button>
       <div class="pop pop-mix" id="pop-mix">
         <span class="pop-cap">Mixer</span>
         <div class="mixer" id="mixer"></div>
@@ -205,7 +206,7 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
   <div class="tb-actions">
     <!-- Details -->
     <div class="tb-ctrl">
-      <button class="topbtn" data-pop="details" id="detailsBtn" title="Score details"><svg class="ph"><use href="app/icons.svg#info"/></svg></button>
+      <button class="topbtn" data-pop="details" id="detailsBtn" title="Score details"><i class="ph ph-info" aria-hidden="true"></i></button>
       <div class="pop pop-tr" id="pop-details">
         <span class="pop-cap">Score details</span>
         <input type="text" class="meta-in" id="titleIn" placeholder="Title">
@@ -214,7 +215,7 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
     </div>
     <!-- Export -->
     <div class="tb-ctrl">
-      <button class="topbtn" data-pop="export" id="exportBtn" title="Export"><svg class="ph"><use href="app/icons.svg#export"/></svg></button>
+      <button class="topbtn" data-pop="export" id="exportBtn" title="Export"><i class="ph ph-export" aria-hidden="true"></i></button>
       <div class="pop pop-tr pop-menu" id="pop-export">
         <div class="pop-acts">
           <button class="pop-act" type="button" id="shareBtn">Copy link</button>
@@ -227,7 +228,7 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
     </div>
     <!-- More (holds the groove library + shortcuts) -->
     <div class="tb-ctrl">
-      <button class="topbtn" data-pop="more" id="moreBtn" title="More"><svg class="ph"><use href="app/icons.svg#dots-three"/></svg></button>
+      <button class="topbtn" data-pop="more" id="moreBtn" title="More"><i class="ph ph-dots-three" aria-hidden="true"></i></button>
       <div class="pop pop-tr pop-more" id="pop-more">
         <span class="pop-cap">Appearance</span>
         <div class="seg" id="segTheme">
@@ -248,10 +249,10 @@ if(p)document.documentElement.dataset.palette=p;if(a)document.documentElement.da
   <!-- The dock: the grid, pinned under the desk -->
   <div class="dock" id="dock">
     <!-- This tab on the panel's edge folds the grid away to see the whole sheet -->
-    <button class="dock-tab" id="dockTab" type="button" title="Hide the grid to see the whole sheet"><svg class="ph"><use href="app/icons.svg#caret-down"/></svg><span id="dockTabLbl">Hide grid</span></button>
+    <button class="dock-tab" id="dockTab" type="button" title="Hide the grid to see the whole sheet"><i class="ph ph-caret-down" aria-hidden="true"></i><span id="dockTabLbl">Hide grid</span></button>
     <div class="grid-outer" id="gridOuter">
       <div class="grid-wrap" id="gridWrap"></div>
-      <button class="g-meas-add" id="addMeasBtn" type="button" title="Add measure"><svg class="ph"><use href="app/icons.svg#plus"/></svg></button>
+      <button class="g-meas-add" id="addMeasBtn" type="button" title="Add measure"><i class="ph ph-plus" aria-hidden="true"></i></button>
     </div>
   </div>
 </main>
