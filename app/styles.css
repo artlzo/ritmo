@@ -1238,3 +1238,9 @@ body.pmo-on{overflow:hidden}
 .pmo-side .pmo-what:has(.seg-b[hidden]){grid-template-columns:repeat(2,1fr)}
 .pmo-side .pmo-r-sec{margin-top:var(--sp-1)}
 .pmo-side summary .tog{margin-right:var(--sp-3)}
+.pmo-modes{padding:var(--sp-4) 20px var(--sp-4)}
+.pmo-modes .seg.pmo-what{margin:0 0 var(--sp-2)}
+.pmo-grp-h{display:flex;align-items:flex-end;height:36px;padding:0 20px 8px;background:#F8F8F8;border-top:1px solid var(--brd-lt);border-bottom:1px solid var(--brd-lt);font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--mut)}
+.pmo-grp .ly-sec+.ly-sec{border-top:1px solid var(--brd-lt)}
+.pmo-side .pmo-grp>.ly-sec:not([hidden]):first-of-type,.pmo-grp-h+.ly-sec[hidden]+.ly-sec{border-top:0}
+.pmo-side .pmo-perm .pmo-perm-slot{padding-top:var(--sp-4)}
