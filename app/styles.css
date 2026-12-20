@@ -1314,3 +1314,10 @@ body.pmo-on{overflow:hidden}
   .lay-e .gt-sep{margin:0 2px}
 }
 @media(min-width:641px){.lay-e .ly-bottom .pop{top:auto;bottom:calc(100% + 8px);max-height:calc(100vh - 140px);overflow-y:auto}}
+/* Desktop: no buttons pinned to the window edges (Arturo: "the problem is the buttons all the way to left and
+   right"). Every bar's content sits in the music's column, the same 728px the sheet uses, centered; wide
+   windows get empty margins, narrow ones fall back to the 12px inset. */
+@media(min-width:641px){:root{--col:728px}
+  .lay-e .ly-playbar,.lay-e .ly-bottom,.lay-e .gt{--bar-x:max(12px, calc((100% - var(--col)) / 2))}
+  .lay-e .ly-playbar .ly-transport{--bar-x:0px}
+}
