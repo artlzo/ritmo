@@ -59,7 +59,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   time sigs accurate); toolbar Subdivision popover = note value × Straight/Triplets.
 - **Controls**: tempo/time-sig/subdivision/metronome live in **toolbar popovers**
   (`.tb-ctrl > [data-pop] + .pop`, `wirePopovers()/syncControls()`), not the sidebar.
-- **Permutations** (4/4 only, `app/permutations.js`): Ritmo's own port of the
+- **Permutations** (4/4 only, `app/permutations.js`; practiced in practice mode, never switched on in the editor): Ritmo's own port of the
   legacy generator (`groove_writer.js:1631–2330`, in git history). `permSheet()` builds one section
   per ticked group from measure 1; notation via `GU.get_top_ABC_BoilerPlate` +
   `GU.create_ABC_from_snare_HH_kick_arrays`, MIDI via `GU.MIDI_from_HH_Snare_Kick_Arrays`.
@@ -96,11 +96,9 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   On top: Settings › Theme (Neutral / Warm / Slate / Contrast, `data-palette`, `ritmo.palette`)
   and Accent (Mono / Blue / Green / Orange / Violet / Pink, `data-accent`, `ritmo.accent`), both
   set by the same `<head>` script; the defaults are no attribute. CSS at the end of styles.css.
-- **Playback + Practice** (`app/practice.js`): Playback = count-in
-  (Off / 1 / 2 bars, counts in the Play button) and Loop (bar range, ∞/2/4/8×; off = play
-  once), in Studio a popover on the loop button first in the playbar tray (`playSplit()` in `app/layouts.js`; its
-  loop icon is lit while Play loops). Sidebar › Practice keeps the Speed trainer (start → target BPM, step every N loops; tempo goes back on Stop).
-  Saved in `localStorage` `ritmo.practice`, not in the groove. `PM.from/to` = the looped steps.
+- **Playback** (`app/practice.js`): in the editor Play just loops what's on the grid (no count-in, loop
+  range, trainer or permutations there since 2026-12-20; `PR` is forced plain in `layoutE()`). The sidebar
+  is Groove + Library. All practice lives in practice mode (below).
 - **Practice mode** (`app/practicemode.js`, after Arturo's Ritmo Transport prototype, drawn with Ritmo's own parts):
   the playbar's screen-with-play icon (or P / F; phones: ⋯ › Practice mode) opens the song full screen (real full screen where
   allowed; leaving it exits) on white paper in every theme. Every pass of every section is written out in playing order
@@ -113,6 +111,13 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   also has Count-in (the editor's `PR.countIn`), Click (`setMetOn`), Stickings, Dim other parts, Hide controls (`ritmo.pmo`).
   Own `Tone.Part` over the song, per-section tempo/meter; ↑ ↓ practice tempo (not saved), ← → start point (only while
   stopped), M click, Space, Esc.
+  **Practice panel** (its sliders icon; Arturo 2026-12-20): slides in over the music from the right (a bottom sheet on
+  phones; nothing under it moves, a click on the music closes it), the design system's `aa-tabs` over `aa-collapse`.
+  Practice tab: Groove · Song (only with 2+ sections) · Permutations, then Loop (from/to over the playing order,
+  repeat ∞/2/4/8) and Speed trainer (on/off in their headers); Permutations adds its options. Settings tab: Count-in
+  and click, Mixer, View. Saved in `PMO_P` (`ritmo.pmo`). The permutation options (`#permBody`) and the mixer are the
+  editor's own DOM, moved in while open (`pmoAdopt()`). Permutations are built from measure 1 (`pmoPermBars()`) and
+  never change the groove. A line cut by the bottom edge stays hidden until the page reaches it.
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new
   sequence on the next step at the same spot in the bar — never restart from 0.
 - **Layout**: the grid is ALWAYS one line (all measures side by side) and
