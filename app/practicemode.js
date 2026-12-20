@@ -475,30 +475,28 @@ function pmoRange(){
   return [Math.min(PMO_P.from,t),t];
 }
 const pmoTrainer=()=>PMO_P.loop&&PMO_P.trainer;
-function pmoSideSec(key,name,open,html){
-  return `<details class="ly-sec pmo-ss" data-s="${key}"${open?' open':''}><summary><span class="ly-sec-t">${name}</span>${CARET}</summary><div class="ly-sec-body pmo-sb"><div class="gp">${html}</div></div></details>`;
+function pmoSideSec(key,name,open,html,sw){
+  return `<details class="ly-sec pmo-ss" data-s="${key}"${open?' open':''}><summary><span class="ly-sec-t">${name}</span>${sw?pmoSw(sw):''}${CARET}</summary><div class="ly-sec-body pmo-sb"><div class="gp">${html}</div></div></details>`;
 }
 function pmoGr(l,c,cls){return `<div class="gp-row${cls?' '+cls:''}"><span class="gp-l">${l}</span><div class="gp-c">${c}</div></div>`}
 function pmoNum(k,min,max,lbl,u){return `<label class="pr-f"><span class="pr-lbl">${lbl}</span><input type="number" class="pr-in" data-k="${k}" min="${min}" max="${max}" inputmode="numeric" aria-label="${lbl}"><span class="pr-u">${u}</span></label>`}
 function pmoBuildSide(side){
   side.innerHTML=
-    `<div class="pmo-side-h"><span>Practice</span><button type="button" class="pmo-ib pmo-side-x" data-a="settings" aria-label="Close">${ico('x')}</button></div>
+    `<div class="pmo-side-h"><span>Practice</span><button type="button" class="pmo-ib pmo-side-x pmo-side-hide" data-a="settings" aria-label="Hide the panel">${ico('panel-right-close')}</button><button type="button" class="pmo-ib pmo-side-x pmo-side-close" data-a="settings" aria-label="Close">${ico('x')}</button></div>
     <div class="pmo-side-scroll">`+
     pmoSideSec('what','What to practice',true,
       pmoSeg('what',[['song','Song'],['section','One section'],['perm','Permutations']]).replace('class="seg pmo-seg"','class="seg pmo-seg pmo-what"')+
-      pmoGr('Section','<div class="seg pmo-seg pmo-secs" data-k="sec"></div>','pmo-r-sec')+
+      pmoGr('Section','<select class="sel pmo-secsel" data-k="sec" aria-label="Section"></select>','pmo-r-sec')+
       '<p class="pmo-note pmo-what-note"></p>')+
     `<details class="ly-sec pmo-ss" data-s="perm" open><summary><span class="ly-sec-t">Permutations</span>${CARET}</summary><div class="ly-sec-body pmo-sb pmo-perm-slot"></div></details>`+
     pmoSideSec('loop','Loop',true,
-      pmoGr('Loop',pmoSw('loop'))+
       pmoGr('From','<select class="sel pmo-sel" data-k="from" aria-label="First measure"></select>','pmo-r-loop')+
       pmoGr('To','<select class="sel pmo-sel" data-k="to" aria-label="Last measure"></select>','pmo-r-loop')+
       pmoGr('Repeat',pmoSeg('times',[[0,'∞'],[2,'2×'],[4,'4×'],[8,'8×']]),'pmo-r-loop')+
-      '<p class="pmo-note pmo-loop-note"></p>')+
+      '<p class="pmo-note pmo-loop-note"></p>','loop')+
     pmoSideSec('trainer','Speed trainer',true,
-      pmoGr('Speed trainer',pmoSw('trainer'))+
       `<div class="pr-grid pmo-train">${pmoNum('tStart',40,240,'Start','BPM')}${pmoNum('tTarget',40,240,'Target','BPM')}${pmoNum('tStep',1,40,'Step','BPM')}${pmoNum('tEvery',1,32,'Every','loops')}</div>`+
-      '<p class="pmo-note pmo-train-note"></p>')+
+      '<p class="pmo-note pmo-train-note"></p>','trainer')+
     pmoSideSec('click','Count-in and click',false,
       pmoGr('Count-in',pmoSeg('count',[[0,'Off'],[1,'1 bar'],[2,'2 bars']]))+
       pmoGr('Click',pmoSw('click'))+
@@ -513,6 +511,9 @@ function pmoBuildSide(side){
     `</div>`;
   const reload=()=>{const was=PMO.playing;if(was) pmoStop();pmoLoad();pmoRender();pmoSyncSide();if(was) pmoPlay()};
   side.addEventListener('click',e=>{
+    // a switch in a section's header flips itself, not the section
+    const hs=e.target.closest('summary .tog');
+    if(hs){e.preventDefault();const i=hs.querySelector('input');i.checked=!i.checked;i.dispatchEvent(new Event('change',{bubbles:true}));return}
     const b=e.target.closest('.pmo-seg .seg-b');
     if(b){
       const key=b.parentElement.dataset.k,v=b.dataset.v;
@@ -529,6 +530,7 @@ function pmoBuildSide(side){
     const t=e.target,key=t.dataset.k;
     if(e.target.closest('.pmo-perm-slot')){setTimeout(reload,0);return}
     if(!key) return;
+    if(key==='sec'){PMO_P.sec=+t.value;PMO_P.from=0;PMO_P.to=-1;PMO.at=0;pmoSave();reload();return}
     if(key==='click'){setMetOn(t.checked)}
     else if(key==='from'||key==='to'){
       const v=+t.value,last=PMO.ord.length-1;
@@ -549,8 +551,8 @@ function pmoSyncSide(){
   if(PMO_P.what==='section'&&!song) PMO_P.what='song';
   const val={what:PMO_P.what,sec:PMO_P.sec,dir:PMO_P.dir,across:pmoAcross(),count:PMO_P.count,times:PMO_P.times,rate:S.met==='off'?metLastRate:S.met};
   // the section picker: one button per section
-  const secs=p.querySelector('.pmo-secs');
-  if(pmoHasSong()) secs.innerHTML=SONG.sections.map((s,i)=>`<button type="button" class="seg-b" data-v="${i}">${pmoEsc(s.nm||'Section '+(i+1))}</button>`).join('');
+  const secs=p.querySelector('.pmo-secsel');
+  if(pmoHasSong()){secs.innerHTML=SONG.sections.map((s,i)=>`<option value="${i}">${i+1} · ${pmoEsc(s.nm||'Section '+(i+1))}</option>`).join('');secs.value=Math.min(PMO_P.sec,SONG.sections.length-1)}
   p.querySelectorAll('.pmo-seg').forEach(s=>s.querySelectorAll('.seg-b').forEach(b=>b.classList.toggle('on',String(val[s.dataset.k])===b.dataset.v)));
   const segWhat=p.querySelector('[data-k="what"]');
   segWhat.querySelector('[data-v="section"]').hidden=!song;

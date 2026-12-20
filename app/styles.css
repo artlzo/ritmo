@@ -1198,11 +1198,13 @@ body.pmo-on{overflow:hidden}
 .lay-e .ly-pb-left .ly-view .seg-b.on{color:var(--on-ink)}
 /* ─── Practice mode › the practice panel (exploration: every practice setting lives here) ───
    Docked on the left on desktop; a sheet over the music on phones. Same rows as the sidebar. */
-.pmo-side{position:fixed;z-index:4;top:60px;left:0;bottom:0;width:340px;display:none;flex-direction:column;background:#fff;border-right:1px solid var(--brd);transition:opacity .5s}
+.pmo-side{position:fixed;z-index:4;top:0;right:0;bottom:0;width:340px;display:none;flex-direction:column;background:#F8F8F8;border-left:1px solid var(--brd);transition:opacity .5s}
 .pmo.pmo-side-on .pmo-side{display:flex}
-.pmo.pmo-side-on .pmo-stage{margin-left:340px}
-.pmo.pmo-side-on .pmo-hud{left:calc(50% + 170px)}
-.pmo-side-h{display:none}
+.pmo.pmo-side-on .pmo-stage,.pmo.pmo-side-on .pmo-top{margin-right:340px}
+.pmo.pmo-side-on .pmo-top [data-a="settings"]{display:none} /* the panel's own header hides it */
+.pmo.pmo-side-on .pmo-hud{left:calc(50% - 170px)}
+.pmo-side-h{display:flex;align-items:center;justify-content:space-between;flex:none;height:60px;padding:0 var(--sp-3) 0 20px;font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--pri)}
+.pmo-side-close{display:none!important}
 .pmo-side-scroll{flex:1;min-height:0;overflow-y:auto;border-top:1px solid var(--brd)}
 .pmo-side .ly-sec-body.pmo-sb{gap:var(--sp-2);padding:0 20px var(--sp-4)}
 .pmo-side .gp-row{grid-template-columns:104px minmax(0,1fr)}
@@ -1217,7 +1219,7 @@ body.pmo-on{overflow:hidden}
 .pmo-side .pmo-secs{flex-wrap:wrap;height:auto!important}
 .pmo-side .pmo-secs .seg-b{height:24px}
 .pmo-side .pmo-note{max-width:none;margin:var(--sp-1) 0 0}
-.pmo-side .pmo-sel{height:28px;min-width:0;flex:1;font-size:var(--fs-xs)}
+.pmo-side .pmo-sel,.pmo-side .pmo-secsel{height:28px;min-width:0;flex:1;font-size:var(--fs-xs)}
 .pmo-side .pr-to{font-size:var(--fs-xs);color:var(--mut)}
 .pmo-side .pmo-train{margin-top:var(--sp-2)}
 .pmo-side .pmo-train.off{opacity:.45;pointer-events:none}
@@ -1229,13 +1231,16 @@ body.pmo-on{overflow:hidden}
 .pmo-stat[hidden]{display:none}
 .pmo.pmo-idle .pmo-side{opacity:.06}
 @media (max-width:899px){
-  .pmo.pmo-side-on .pmo-stage{margin-left:0}
+  .pmo.pmo-side-on .pmo-stage,.pmo.pmo-side-on .pmo-top{margin-right:0}
+  .pmo.pmo-side-on .pmo-top [data-a="settings"]{display:inline-flex}
   .pmo.pmo-side-on .pmo-hud{left:50%}
-  .pmo-side{top:auto;left:0;right:0;width:auto;max-height:78vh;border:0;border-top:1px solid var(--brd);border-radius:12px 12px 0 0;box-shadow:0 -10px 30px -6px rgba(0,0,0,.18);z-index:6}
-  .pmo-side-h{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 var(--sp-2) 0 20px;font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--pri)}
+  .pmo-side{top:auto;left:0;right:0;width:auto;max-height:78vh;background:#fff;border:0;border-top:1px solid var(--brd);border-radius:12px 12px 0 0;box-shadow:0 -10px 30px -6px rgba(0,0,0,.18);z-index:6}
+  .pmo-side-h{height:52px;padding:0 var(--sp-2) 0 20px}
+  .pmo-side-hide{display:none!important}.pmo-side-close{display:inline-flex!important}
   .pmo-side-scroll{padding-bottom:env(safe-area-inset-bottom)}
 }
 .pmo-side .seg.pmo-what{display:grid;grid-template-columns:repeat(3,1fr);height:32px;margin:var(--sp-1) 0 var(--sp-2)}
 .pmo-side .pmo-what .seg-b{min-width:0;padding:0 4px}
 .pmo-side .pmo-what:has(.seg-b[hidden]){grid-template-columns:repeat(2,1fr)}
 .pmo-side .pmo-r-sec{margin-top:var(--sp-1)}
+.pmo-side summary .tog{margin-right:var(--sp-3)}
