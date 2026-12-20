@@ -1,6 +1,8 @@
 /* Icons: Phosphor's icon font from aa-controls (icons.css), sized by font-size */
 .ph,.ph-fill{display:inline-block;width:1em;height:1em;line-height:1;flex-shrink:0;vertical-align:-.125em}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+/* hidden always hides, even where a class sets display (an invisible practice-mode layer used to stay on top and eat every click) */
+[hidden]{display:none!important}
 :root{
   /* Text grays (shadcn-style roles, contrast on #fff):
      --pri  foreground: values, titles, selected       12.6:1
