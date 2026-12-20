@@ -388,9 +388,14 @@ function layoutE(){
   const rate=metPop.querySelector('#segMetRate');rate.style.marginBottom='0';
   rate.parentNode.insertBefore(lyBlock('Rate',rate),metPop.querySelector('#metMore'));
   metPop.addEventListener('click',e=>e.stopPropagation());
-  scroll.append(sideSec('Groove',true,groovePanel()),sideSec('Practice',false,practicePanels(false)),libSec);
+  // Exploration (2026-12-20): every practice setting moved into practice mode. The sidebar is
+  // Groove and Library; the editor's Play just loops what's on the grid (no count-in, loop range,
+  // trainer or permutations here: they're practice mode's).
+  scroll.append(sideSec('Groove',true,groovePanel()),libSec);
+  Object.assign(PR,{countIn:0,loop:true,from:0,to:-1,times:0,trainer:false});
+  if(S.perm.on){S.perm.on=false;syncAll()}
+  document.querySelectorAll('[data-open="perm"]').forEach(b=>b.classList.add('ly-gone'));
   const main=lq('.main');
-  playSplit();
   playbar(main);
   // the playbar's left end: show the sidebar (when it's folded away)
   const left=lq('.ly-playbar').firstElementChild;left.className='ly-pb-left';
@@ -846,7 +851,6 @@ function phoneMore(){
   const openPop=id=>{closePops(id);const p=document.getElementById('pop-'+id);p.classList.add('open');keepInView(p)};
   const rows=[
     ['practice','Practice mode',null,()=>{closePops(null);openPracticeMode()}],
-    ['repeat','Playback',()=>PR.loop?'Loops':'Plays once',()=>openPop('play')],
     ['metronome','Metronome',()=>S.met==='off'?'Off':'On',()=>openPop('met')],
     ['sliders-horizontal','Mixer',null,()=>openPop('mix')],
     ['share','Share',null,()=>openPop('share')],

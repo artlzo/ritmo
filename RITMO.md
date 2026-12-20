@@ -22,7 +22,9 @@ Read this first in every session, in either app.
 
 ## Now
 
-Last updated 2026-12-19.
+Last updated 2026-12-20.
+
+- **All practice in practice mode (2026-12-20).** Web. Arturo moved every practice setting out of the editor into practice mode. Its panel (right side, over the music; a sheet on phones) has two tabs: Practice (Groove · Song · Permutations, Loop, Speed trainer) and Settings (Count-in and click, Mixer, View). The editor's sidebar is Groove + Library and Play just loops the grid. Permutations no longer cut the groove to one measure. Open: copy/MIDI of a permutation sheet has no home now; whether Metronome/Mixer also leave the top bar.
 
 - **Practice mode, prototype version (branch `claude/project-thread-zko0e7`, 2026-12-19).** Web. Arturo asked to replicate the practice mode of his Ritmo Transport prototype (`_sandbox/ritmo/prototypes/ritmo_transport`). Built on PR 29's practice mode (merged with main): every pass its own panel in one row (he picked this over |: :|), live measure at the left reading position with a smooth slide, the rest dims while playing, big serif count-in, top bar with title, key hints, Settings (layout, size S/M/L, count-in, click, stickings, dim, hide controls) and Exit, a floating transport that fades after 2.5s, real full screen, P or F. Then (same day) Arturo: the toolbars must use Ritmo's design system, not the prototype's (redrawn with the playbar's soft circle Play, ghost icons, − BPM +, the popover box, outlined section labels), and add Direction (Down, now the default, or Sideways) and Measures per line (1–4). The paper stays white in every theme (the prototype goes dark in dark mode). Not pushed yet; screenshots in project files practice-proto/.
 - **Top bar hierarchy (2026-12-18).** Web, Studio. Arturo: the solid black Play was an eyesore and the Groove · Sheet tray out of place (hierarchy, not position; a first try that moved Play left was rejected). Play is now a soft circle (light fill, ink icon, same in every accent); Groove · Sheet is two ghost icons, the picked one in the accent ink, no gray tray. Positions unchanged.
