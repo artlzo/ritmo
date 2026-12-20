@@ -25,7 +25,7 @@ const PMO={el:null,open:false,bars:[],ord:[],panels:[],at:0,playing:false,part:n
 const PMO_GU=new GrooveUtils();
 const PMO_KEY='ritmo.pmo';
 const PMO_P={dir:'down',across:0,focus:true,hide:true,stick:true,
-  what:'song',sec:0,side:true,count:0,loop:true,from:0,to:-1,times:0,trainer:false,tStart:60,tTarget:100,tStep:5,tEvery:2}; // across: measures per line, 0 = the default for the screen
+  what:'groove',sec:0,side:false,count:0,loop:true,from:0,to:-1,times:0,trainer:false,tStart:60,tTarget:100,tStep:5,tEvery:2}; // across: measures per line, 0 = the default for the screen
 try{Object.assign(PMO_P,JSON.parse(localStorage.getItem(PMO_KEY)||'{}'))}catch(e){}
 const pmoAcross=()=>PMO_P.across||(PMO_P.dir==='down'||innerWidth<700?1:2); // down: one measure a line, so no line ends half empty
 const pmoSave=()=>{try{localStorage.setItem(PMO_KEY,JSON.stringify(PMO_P))}catch(e){}};
@@ -37,7 +37,8 @@ const pmoHasSong=()=>typeof SONG!=='undefined'&&SONG&&SONG.sections&&SONG.sectio
 function pmoSections(){
   if(pmoHasSong()){
     if(typeof songCommit==='function') songCommit(); // the grid's latest edits
-    if(PMO_P.what==='section'){const i=Math.min(PMO_P.sec,SONG.sections.length-1),sec=SONG.sections[i];return [{...sec,rep:1,_si:i}]}
+    // This groove: the one open in the editor, on its own (no section names, no repeats)
+    if(PMO_P.what!=='song'||SONG.sections.length<2){const i=Math.min(SONG.active||0,SONG.sections.length-1);return [{...SONG.sections[i],rep:1,nm:''}]}
     return SONG.sections;
   }
   return [{nm:'',g:grooveOnly()}];
@@ -62,7 +63,7 @@ function secReps(sec){return Math.max(1,Math.min(16,(sec&&sec.rep)|0||1))}
 function pmoBars(){
   if(PMO_P.what==='perm'&&is44()) return pmoPermBars();
   const secs=pmoSections(),bars=[];
-  const named=secs.length>1||secs.some(s=>secReps(s)>1)||PMO_P.what==='section'&&pmoHasSong();
+  const named=secs.length>1||secs.some(s=>secReps(s)>1);
   secs.forEach((sec,si)=>{
     const g=sec.g,[n,d]=g.ts.split('-').map(Number),steps=GU.calc_notes_per_measure(g.div,n,d);
     const p=shownPattern(g.p),reps=secReps(sec),ms=g.measures||1;
@@ -159,7 +160,7 @@ function buildPracticeMode(){
     const a=e.target.closest('[data-a]');
     if(a){e.stopPropagation();({slower:()=>pmoTempo(-1),faster:()=>pmoTempo(1),tap:pmoTap,settings:()=>pmoPop(!PMO.pop),close:closePracticeMode,play:pmoToggle})[a.dataset.a]();return}
     if(e.target.closest('.pmo-side')||!e.target.isConnected) return; // (a panel button that just redrew itself)
-    if(PMO.pop&&pmoSheet()){pmoPop(false);return} // phones: the panel is a sheet over the music
+    if(PMO.pop){pmoPop(false);return} // the panel sits over the music: a click on the music closes it
     const m=e.target.closest('.pmo-m');
     if(m&&!PMO.playing&&!pmoTouch()){pmoGo(+m.dataset.i);return} // a click picks where to start
     if(pmoTouch()&&e.target.closest('.pmo-stage')) pmoToggle(); // phones: tap the music to play or pause
@@ -189,11 +190,10 @@ function buildPracticeMode(){
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&PMO.fs){PMO.fs=false;closePracticeMode()}else if(PMO.open) pmoLayout(false)});
 }
 function pmoPop(on){
-  PMO.pop=on;PMO_P.side=on;if(!pmoSheet()) pmoSave();
+  PMO.pop=on;
   PMO.el.classList.toggle('pmo-side-on',on);
   PMO.el.querySelector('.pmo-top [data-a="settings"]').setAttribute('aria-expanded',on);
   if(on){pmoSyncSide();if(typeof uiSnd==='function') uiSnd('open')}
-  if(PMO.panels.length) requestAnimationFrame(()=>pmoLayout(false)); // the music gets narrower or wider
   pmoWake();
 }
 const pmoSheet=()=>innerWidth<900;
@@ -208,7 +208,7 @@ function openPracticeMode(){
   PMO.el.querySelector('.pmo-t').textContent=(t||'Untitled groove')+(a?' · '+a:'');
   PMO.el.hidden=false;PMO.open=true;document.body.classList.add('pmo-on');
   PMO.lastFocus=document.activeElement;PMO.el.focus({preventScroll:true});
-  pmoAdopt(true);pmoPop(PMO_P.side&&!pmoSheet());pmoPaused(true);pmoRender();pmoSyncSide();
+  pmoAdopt(true);pmoPop(false);pmoPaused(true);pmoRender();pmoSyncSide();
   requestAnimationFrame(()=>PMO.el.classList.add('pmo-in'));
   if(typeof uiSnd==='function') uiSnd('open',1.12);
   const de=document.documentElement;
@@ -485,8 +485,7 @@ function pmoBuildSide(side){
     `<div class="pmo-side-h"><span>Practice</span><button type="button" class="pmo-ib pmo-side-x pmo-side-hide" data-a="settings" aria-label="Hide the panel">${ico('panel-right-close')}</button><button type="button" class="pmo-ib pmo-side-x pmo-side-close" data-a="settings" aria-label="Close">${ico('x')}</button></div>
     <div class="pmo-side-scroll">`+
     pmoSideSec('what','What to practice',true,
-      pmoSeg('what',[['song','Song'],['section','One section'],['perm','Permutations']]).replace('class="seg pmo-seg"','class="seg pmo-seg pmo-what"')+
-      pmoGr('Section','<select class="sel pmo-secsel" data-k="sec" aria-label="Section"></select>','pmo-r-sec')+
+      pmoSeg('what',[['groove','This groove'],['song','Whole song'],['perm','Permutations']]).replace('class="seg pmo-seg"','class="seg pmo-seg pmo-what"')+
       '<p class="pmo-note pmo-what-note"></p>')+
     `<details class="ly-sec pmo-ss" data-s="perm" open><summary><span class="ly-sec-t">Permutations</span>${CARET}</summary><div class="ly-sec-body pmo-sb pmo-perm-slot"></div></details>`+
     pmoSideSec('loop','Loop',true,
@@ -548,22 +547,18 @@ function pmoBuildSide(side){
 function pmoSyncSide(){
   const p=PMO.popEl;if(!p) return;
   const song=pmoHasSong()&&SONG.sections.length>1,ok44=is44();
-  if(PMO_P.what==='section'&&!song) PMO_P.what='song';
+  if(PMO_P.what==='section'||PMO_P.what==='song'&&!song) PMO_P.what='groove';
   const val={what:PMO_P.what,sec:PMO_P.sec,dir:PMO_P.dir,across:pmoAcross(),count:PMO_P.count,times:PMO_P.times,rate:S.met==='off'?metLastRate:S.met};
-  // the section picker: one button per section
-  const secs=p.querySelector('.pmo-secsel');
-  if(pmoHasSong()){secs.innerHTML=SONG.sections.map((s,i)=>`<option value="${i}">${i+1} · ${pmoEsc(s.nm||'Section '+(i+1))}</option>`).join('');secs.value=Math.min(PMO_P.sec,SONG.sections.length-1)}
   p.querySelectorAll('.pmo-seg').forEach(s=>s.querySelectorAll('.seg-b').forEach(b=>b.classList.toggle('on',String(val[s.dataset.k])===b.dataset.v)));
   const segWhat=p.querySelector('[data-k="what"]');
-  segWhat.querySelector('[data-v="section"]').hidden=!song;
+  segWhat.querySelector('[data-v="song"]').hidden=!song; // a lone groove has no song to play
   segWhat.querySelector('[data-v="perm"]').disabled=!ok44;
-  p.querySelector('.pmo-r-sec').hidden=PMO_P.what!=='section';
   p.querySelector('[data-s="perm"]').hidden=PMO_P.what!=='perm';
   const n=PMO.ord.length,secN=new Set(PMO.bars.map(b=>b.si)).size;
   p.querySelector('.pmo-what-note').textContent=
     PMO_P.what==='perm'?'Measure 1 of the groove becomes a practice sheet: the hi-hat stays, and the kick or snare moves through every variation. Your groove isn\u2019t changed.'
-    :PMO_P.what==='section'?'Just this section, every measure of it.'
-    :(secN>1?'The whole song, every section in order, each repeat written out.':'The whole groove.')+(ok44?'':' Permutations need 4/4.');
+    :PMO_P.what==='song'?'Every section in order, each repeat written out.'
+    :'The groove you\u2019re editing, on its own: a beat to lock in, or a fill.'+(ok44?'':' Permutations need 4/4.');
   p.querySelectorAll('input[data-k]').forEach(i=>{const k=i.dataset.k;
     if(i.type==='checkbox') i.checked=k==='click'?metOn():!!PMO_P[k];
     else if(document.activeElement!==i) i.value=PMO_P[k]});

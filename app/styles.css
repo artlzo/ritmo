@@ -1198,11 +1198,8 @@ body.pmo-on{overflow:hidden}
 .lay-e .ly-pb-left .ly-view .seg-b.on{color:var(--on-ink)}
 /* ─── Practice mode › the practice panel (exploration: every practice setting lives here) ───
    Docked on the left on desktop; a sheet over the music on phones. Same rows as the sidebar. */
-.pmo-side{position:fixed;z-index:4;top:0;right:0;bottom:0;width:340px;display:none;flex-direction:column;background:#F8F8F8;border-left:1px solid var(--brd);transition:opacity .5s}
-.pmo.pmo-side-on .pmo-side{display:flex}
-.pmo.pmo-side-on .pmo-stage,.pmo.pmo-side-on .pmo-top{margin-right:340px}
-.pmo.pmo-side-on .pmo-top [data-a="settings"]{display:none} /* the panel's own header hides it */
-.pmo.pmo-side-on .pmo-hud{left:calc(50% - 170px)}
+.pmo-side{position:fixed;z-index:6;top:0;right:0;bottom:0;width:340px;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--brd);box-shadow:-12px 0 32px -8px rgba(0,0,0,.14);transform:translateX(104%);visibility:hidden;transition:transform .22s cubic-bezier(.2,.8,.2,1),visibility 0s .22s,opacity .5s}
+.pmo.pmo-side-on .pmo-side{transform:none;visibility:visible;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .5s} /* slides in over the music; nothing under it moves */
 .pmo-side-h{display:flex;align-items:center;justify-content:space-between;flex:none;height:60px;padding:0 var(--sp-3) 0 20px;font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--pri)}
 .pmo-side-close{display:none!important}
 .pmo-side-scroll{flex:1;min-height:0;overflow-y:auto;border-top:1px solid var(--brd)}
@@ -1231,10 +1228,7 @@ body.pmo-on{overflow:hidden}
 .pmo-stat[hidden]{display:none}
 .pmo.pmo-idle .pmo-side{opacity:.06}
 @media (max-width:899px){
-  .pmo.pmo-side-on .pmo-stage,.pmo.pmo-side-on .pmo-top{margin-right:0}
-  .pmo.pmo-side-on .pmo-top [data-a="settings"]{display:inline-flex}
-  .pmo.pmo-side-on .pmo-hud{left:50%}
-  .pmo-side{top:auto;left:0;right:0;width:auto;max-height:78vh;background:#fff;border:0;border-top:1px solid var(--brd);border-radius:12px 12px 0 0;box-shadow:0 -10px 30px -6px rgba(0,0,0,.18);z-index:6}
+  .pmo-side{top:auto;left:0;right:0;width:auto;max-height:78vh;border:0;border-top:1px solid var(--brd);border-radius:12px 12px 0 0;box-shadow:0 -10px 30px -6px rgba(0,0,0,.18);transform:translateY(104%)}
   .pmo-side-h{height:52px;padding:0 var(--sp-2) 0 20px}
   .pmo-side-hide{display:none!important}.pmo-side-close{display:inline-flex!important}
   .pmo-side-scroll{padding-bottom:env(safe-area-inset-bottom)}
