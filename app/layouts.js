@@ -2,11 +2,11 @@
 // organized"). One groove, no sections, no sidebar. Everything moves the existing controls from
 // index.html (their ids and listeners travel with them), so nothing is wired twice.
 //
-//   top bar   Ritmo  |  Play · − 80 BPM + · Tap · Metronome · Mixer · Practice mode
-//             |  Library · Share · Settings
+//   top bar   Ritmo  |  Library · Share · Settings
+//   bottom    Play · − 80 BPM + · Tap  …  Metronome · Mixer · Practice mode (phones: ⋯ instead of Tap and Practice mode)
 //             Library is a popover of saved and example grooves; Share holds Copy image,
 //             Print, SVG, MIDI and video; Settings (the gear) is a small modal.
-//   phones    top: Ritmo · Share · Settings; bottom: Play · − 80 + · Metronome · Mixer · ⋯
+//   phones    top: Ritmo · Share · Settings (Library and Practice mode move into the bottom bar's ⋯)
 //   the grid  its own toolbar on top: fold | undo · redo | 4/4 · 1/16 | Stickings · Toms … Clear
 //             (4/4 opens beats and note value; 1/16 opens grid, feel and swing)
 //
@@ -155,7 +155,9 @@ function buildTopbar(){
   LY.gear.addEventListener('click',e=>{e.stopPropagation();openSettings()});
   tray.append(LY.pmo); // practice mode sits with the transport: it's how you play along
   out.append(libC,ctrlOf('#exportBtn'),LY.gear);
-  bar.append(left,LY.transport,out);
+  // the transport sits in a bar at the bottom, under the grid, on every screen (Arturo: mobile is great, make desktop match)
+  const bottom=mk('div','ly-playbar ly-bottom');bottom.appendChild(LY.transport);main.appendChild(bottom);
+  bar.append(left,out);
   ctrlOf('#toolsBtn').classList.add('ly-gone');
   // the old ⋯ menu's library: the Library popover replaces it
   const l2=lq('#sec-library'),cap=l2.previousElementSibling,div=cap&&cap.previousElementSibling;

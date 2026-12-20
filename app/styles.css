@@ -1279,3 +1279,38 @@ body.pmo-on{overflow:hidden}
 .ly-score{display:flex;flex-direction:column;gap:var(--sp-2);width:100%}
 .ly-score .meta-in{width:100%;margin:0}
 .ly-score-n{display:block;margin-top:var(--sp-1);font-size:var(--fs-xs);color:var(--mut)}
+
+/* the bottom bar (all widths): Play · − 80 BPM + · Tap … Metronome · Mixer · Practice mode */
+.lay-e .ly-playbar:not(.ly-bottom){grid-template-columns:1fr auto}
+.lay-e .ly-bottom{display:flex;align-items:center;border-bottom:0;border-top:1px solid var(--brd);padding:0 var(--sp-4)}
+.lay-e .ly-bottom .ly-transport{flex:1;min-width:0}
+.lay-e .ly-bottom .ly-tempo{flex:1;justify-content:flex-start}
+.lay-e .ly-bottom .ly-tempo .ly-cap-sep{margin:0 0 0 auto;visibility:hidden}
+.lay-e .ly-bottom .pop{bottom:calc(100% + 8px)}
+.lay-e .dock{padding-bottom:12px}
+@media(max-width:640px){
+  .lay-e .ly-bottom{height:0;border:0;padding:0;overflow:visible}
+  .lay-e .ly-bottom .ly-tempo .ly-cap-sep{margin:0 0 0 auto}
+}
+
+/* One grid for every bar (Arturo: "alignment on buttons"): the top bar, the grid toolbar and the bottom bar
+   share the same side inset, button size and gap, so their first and last buttons line up, and Ritmo's
+   wordmark lines up with the icons under it. Desktop: 12px inset, 36px buttons; phones: 8px, 40px. */
+:root{--bar-x:12px;--bar-b:36px;--bar-gap:4px}
+@media(max-width:640px){:root{--bar-x:8px;--bar-b:40px}}
+.lay-e .ly-playbar,.lay-e .ly-bottom,.lay-e .gt,.lay-e .ly-playbar .ly-transport{padding-left:var(--bar-x);padding-right:var(--bar-x)}
+.lay-e .ly-bottom .ly-transport{padding:0}
+@media(max-width:640px){.lay-e .ly-playbar .ly-transport{padding-left:var(--bar-x);padding-right:var(--bar-x)}}
+.lay-e .ly-pb-left .logo{margin-left:calc((var(--bar-b) - var(--ico)) / 2)}
+.lay-e .ly-out,.lay-e .gt,.lay-e .gt-grp,.lay-e .ly-transport,.lay-e .ly-tempo{gap:var(--bar-gap)}
+.lay-e .ly-playbar .ly-ib.ly-icon,.lay-e .ly-playbar #exportBtn,.lay-e .ly-playbar #settingsBtn,.lay-e .ly-playbar #mixBtn,
+.lay-e .ly-playbar .ly-split>.ly-icon,.lay-e .ly-playbar #practiceBtn,.lay-e .gt-b:not(.gt-txt),.lay-e .ly-bpm .pop-step{
+  width:var(--bar-b);height:var(--bar-b);min-width:var(--bar-b);padding:0;justify-content:center}
+.lay-e .gt-txt{height:var(--bar-b)}
+.lay-e .ly-playbar .tb-play,.lay-e .ly-transport .tb-play{width:var(--bar-b);height:var(--bar-b);min-width:var(--bar-b)}
+.lay-e .ly-tap{height:var(--bar-b)}
+@media(max-width:640px){ /* the grid toolbar holds the most: a little tighter, same edges */
+  .lay-e .gt{--bar-b:36px;--bar-gap:2px}
+  .lay-e .gt-sep{margin:0 2px}
+}
+@media(min-width:641px){.lay-e .ly-bottom .pop{top:auto;bottom:calc(100% + 8px);max-height:calc(100vh - 140px);overflow-y:auto}}
