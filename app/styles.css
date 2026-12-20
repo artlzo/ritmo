@@ -1276,3 +1276,6 @@ body.pmo-on{overflow:hidden}
 .lay-e .ly-tap{padding:0 8px;font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--sec)}
 @media(max-width:640px){.lay-e .ly-tap,.lay-e .ly-playbar .ly-transport #practiceBtn{display:none}}
 .lay-e .gt-txt b{font-weight:inherit}
+.ly-score{display:flex;flex-direction:column;gap:var(--sp-2);width:100%}
+.ly-score .meta-in{width:100%;margin:0}
+.ly-score-n{display:block;margin-top:var(--sp-1);font-size:var(--fs-xs);color:var(--mut)}

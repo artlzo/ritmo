@@ -2,11 +2,11 @@
 // organized"). One groove, no sections, no sidebar. Everything moves the existing controls from
 // index.html (their ids and listeners travel with them), so nothing is wired twice.
 //
-//   top bar   Ritmo · title and author  |  Play · − 80 BPM + · Tap · Metronome · Mixer · Practice mode
+//   top bar   Ritmo  |  Play · − 80 BPM + · Tap · Metronome · Mixer · Practice mode
 //             |  Library · Share · Settings
 //             Library is a popover of saved and example grooves; Share holds Copy image,
 //             Print, SVG, MIDI and video; Settings (the gear) is a small modal.
-//   phones    top: Ritmo · title · Share · Settings; bottom: Play · − 80 + · Metronome · Mixer · ⋯
+//   phones    top: Ritmo · Share · Settings; bottom: Play · − 80 + · Metronome · Mixer · ⋯
 //   the grid  its own toolbar on top: fold | undo · redo | 4/4 · 1/16 | Stickings · Toms … Clear
 //             (4/4 opens beats and note value; 1/16 opens grid, feel and swing)
 //
@@ -76,11 +76,8 @@ function buildTopbar(){
   const main=lq('.main');
   const bar=mk('div','ly-playbar');main.insertBefore(bar,main.firstChild);
   // left: Ritmo · the title and author (a click opens the details modal)
-  LY.meta=mk('button','ly-meta');LY.meta.type='button';
-  LY.meta.innerHTML='<span class="ly-meta-txt"><span class="ly-meta-t"></span><span class="ly-meta-a"></span></span>';
-  LY.meta.addEventListener('click',openDetails);
-  buildDetailsModal();
-  const left=mk('div','ly-pb-left');left.append(mk('span','logo','Ritmo'),LY.meta);
+  // left: just Ritmo. The score's title and author are tucked into Settings (Arturo, 2026-12-20)
+  const left=mk('div','ly-pb-left');left.append(mk('span','logo','Ritmo'));
 
   // middle: Play, then one tray: − 80 BPM + · 4/4 · 1/16 · Metronome · Mixer
   LY.transport=mk('div','ly-transport');const tray=mk('div','ly-cap ly-tempo');
@@ -174,7 +171,6 @@ function syncLayout(){
   if(LY.refHist) LY.refHist();
   const g=lq('#grooveDisp');if(g) g.textContent=S.tsNum+'/'+S.tsDen;
   if(LY.feelBtn) LY.feelBtn.textContent=subdivLabel()+(S.swing>0&&!/T/i.test(subdivLabel())?' swing':'');
-  syncMeta();
   const mx=lq('#mixBtn');if(mx) mx.classList.toggle('lit',MIX_CH.some(c=>MUTE[c.id]||MIX[c.id]!==80));
   const sr=lq('#swingR');if(sr) paintRange(sr);
   if(LY.gpSync) LY.gpSync();
@@ -414,6 +410,11 @@ function buildSettings(){
   const refSnd=()=>snd.querySelectorAll('.seg-b').forEach(b=>{const on=(b.dataset.v==='1')===uiSoundOn();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
   refSnd();
   m.appendChild(fld('Interface sounds',snd));
+  // Score: title and author, shown on the sheet and the copied image when filled in
+  const t=lq('#titleIn'),a=lq('#authorIn');t.placeholder='Title';a.placeholder='Author';
+  t.setAttribute('aria-label','Score title');a.setAttribute('aria-label','Score author');
+  const sc=mk('div','ly-score');sc.append(t,a);
+  const sf=fld('Score',sc);sf.appendChild(mk('span','ly-score-n','Shown on the sheet and the copied image.'));m.appendChild(sf);
   const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
   // About: who made it, and the Groove Scribe credit (app/about.js)
   const about=mk('button','ab-open',ico('info')+'About Ritmo');about.type='button';
@@ -433,32 +434,6 @@ function openSettings(){
   (LY.settings.querySelector('.seg-b.on')||LY.settings.querySelector('button')).focus();
 }
 
-/* ─── score details: a small modal ─── */
-function buildDetailsModal(){
-  const t=lq('#titleIn'),a=lq('#authorIn');
-  t.placeholder='Untitled groove';a.placeholder='Author';
-  const ov=mk('div','ly-modal-ov');ov.hidden=true;
-  const m=mk('div','ly-modal');m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','lyDetT');
-  m.innerHTML='<div class="ly-modal-h" id="lyDetT">Score details</div><p class="ly-modal-p">Shown on the sheet and on the image you copy.</p>';
-  const f=(lbl,inp)=>{const l=mk('label','ly-fld');l.appendChild(mk('span','ly-fld-l',lbl));l.appendChild(inp);return l};
-  const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
-  const foot=mk('div','ly-modal-f');foot.appendChild(done);
-  m.append(f('Title',t),f('Author',a),foot);ov.appendChild(m);document.body.appendChild(ov);
-  LY.modal=ov;
-  const close=()=>{ov.hidden=true;syncMeta();if(LY.meta.offsetParent) LY.meta.focus()};
-  done.addEventListener('click',close);
-  ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
-  ov.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'||(e.key==='Enter'&&e.target.tagName==='INPUT')){e.preventDefault();close()}}); // preventDefault: or the Enter also clicks the title button that gets focus, reopening this
-  [t,a].forEach(i=>i.addEventListener('input',syncMeta));
-}
-function openDetails(){closePops(null);LY.modal.hidden=false;const t=lq('#titleIn');t.focus();t.select()}
-function syncMeta(){
-  if(!LY.meta) return;
-  const t=lq('#titleIn').value.trim(),a=lq('#authorIn').value.trim();
-  const tt=LY.meta.querySelector('.ly-meta-t'),aa=LY.meta.querySelector('.ly-meta-a');
-  tt.textContent=t||'Untitled groove';tt.classList.toggle('ly-ph',!t);
-  aa.textContent=a||'Add an author';aa.classList.toggle('ly-ph',!a);
-}
 // A saved groove onto the grid (also the title and author, when it has them)
 function applyGroove(g){
   const [n,d]=g.ts.split('-').map(Number);S.tsNum=n;S.tsDen=d;S.div=g.div;S.measures=g.measures||1;S.swing=g.swing||0;
@@ -486,7 +461,6 @@ function studioTips(){
   tip(LY.libBtn,'Library','Your saved grooves and examples');
   tip(q('#exportBtn'),'Share and export','Copy image, print, SVG, MIDI or video');
   tip(LY.gear,'Settings','Theme, accent, staff lines and sounds');
-  tip(LY.meta,'Title and author','Shown on the sheet and the copied image');
   tip(LY.save,'Save','Adds this groove to My grooves');
   dyn(q('#dockTab'),()=>gridHidden?['Show grid','Back to editing']:['Hide grid','More room for the notation']);
   tip(LY.undo,'Undo','','⌘Z');tip(LY.redo,'Redo','','⌘Y');
@@ -496,7 +470,7 @@ function studioTips(){
   tip(q('#addMeasBtn'),'Add measure');
 }
 
-/* ─── phones ─── the top bar keeps Ritmo, the title, Share and Settings; Play, tempo,
+/* ─── phones ─── the top bar keeps Ritmo, Share and Settings; Play, tempo,
    metronome, mixer and ⋯ sit in a bar at the bottom, in reach of a thumb (Arturo, 2026-12-20).
    The ⋯ lists the rest; each row opens that same popover as a card. */
 function phoneMore(){
@@ -508,8 +482,6 @@ function phoneMore(){
   const rows=[
     ['practice','Practice mode',null,()=>{closePops(null);openPracticeMode()},true],
     ['library','Library',null,()=>openPop('lib')],
-    '-',
-    ['pencil','Title and author',null,()=>{closePops(null);openDetails()},true],
   ];
   const refresh=()=>list.querySelectorAll('.pb-st').forEach(el=>{el.textContent=el._st()});
   rows.forEach(r=>{
