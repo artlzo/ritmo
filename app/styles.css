@@ -1091,6 +1091,7 @@ body.pmo-on{overflow:hidden}
   --pri:#333;--pri-h:#444;--sec:#525252;--mut:#6e6e6e;--fnt:#949494;--brd:#E5E5E5;--brd-lt:#F0F0F0;--brd-h:#bbb;--bg:#fff;--bg-c:#F2F2F2;--surf:#fff;
   --seg-on:#fff;--seg-on-ink:#333;--seg-on-sh:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tog-off:#E5E5E5;--tog-on:#525252;--knob:#fff;--knob-on:#fff;
   --hov-soft:rgba(0,0,0,.05);--ico-c:#525252;--sh-xs:0 1px 2px 0 rgba(0,0,0,.05);--sh-lg:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);
+  --chip-on:#EBEBEB;color-scheme:light;
   --pmo-acc:var(--acc,#2563EB)}
 .pmo.pmo-in{opacity:1}
 .pmo:focus{outline:none}
@@ -1195,3 +1196,46 @@ body.pmo-on{overflow:hidden}
 .lay-e .ly-pb-left .ly-view .seg-b{width:var(--ico-slot);height:var(--ico-slot);border-radius:var(--r);background:none;box-shadow:none}
 .lay-e .ly-pb-left .ly-view .seg-b:hover{background:var(--hov-soft);color:var(--pri)}
 .lay-e .ly-pb-left .ly-view .seg-b.on{color:var(--on-ink)}
+/* ─── Practice mode › the practice panel (exploration: every practice setting lives here) ───
+   Docked on the left on desktop; a sheet over the music on phones. Same rows as the sidebar. */
+.pmo-side{position:fixed;z-index:4;top:60px;left:0;bottom:0;width:340px;display:none;flex-direction:column;background:#fff;border-right:1px solid var(--brd);transition:opacity .5s}
+.pmo.pmo-side-on .pmo-side{display:flex}
+.pmo.pmo-side-on .pmo-stage{margin-left:340px}
+.pmo.pmo-side-on .pmo-hud{left:calc(50% + 170px)}
+.pmo-side-h{display:none}
+.pmo-side-scroll{flex:1;min-height:0;overflow-y:auto;border-top:1px solid var(--brd)}
+.pmo-side .ly-sec-body.pmo-sb{gap:var(--sp-2);padding:0 20px var(--sp-4)}
+.pmo-side .gp-row{grid-template-columns:104px minmax(0,1fr)}
+.pmo-side .gp-row+.gp-row{border-top:0}
+.pmo-side .gp-row[hidden]{display:none}
+.pmo-side .gp-row.off .gp-l{color:var(--fnt)}
+.pmo-side .gp-row.off .gp-c{opacity:.45;pointer-events:none}
+.pmo-side .seg.pmo-seg{display:inline-flex;flex:none;height:28px;padding:2px;margin:0}
+.pmo-side .pmo-seg .seg-b{flex:none;min-width:32px;padding:0 var(--sp-2);font-size:var(--fs-xs)}
+.pmo-side .pmo-seg .seg-b[hidden]{display:none}
+.pmo-side .pmo-seg .seg-b:disabled{color:var(--fnt);cursor:default}
+.pmo-side .pmo-secs{flex-wrap:wrap;height:auto!important}
+.pmo-side .pmo-secs .seg-b{height:24px}
+.pmo-side .pmo-note{max-width:none;margin:var(--sp-1) 0 0}
+.pmo-side .pmo-sel{height:28px;min-width:0;flex:1;font-size:var(--fs-xs)}
+.pmo-side .pr-to{font-size:var(--fs-xs);color:var(--mut)}
+.pmo-side .pmo-train{margin-top:var(--sp-2)}
+.pmo-side .pmo-train.off{opacity:.45;pointer-events:none}
+.pmo-side .ly-sec[hidden]{display:none}
+.pmo-side .perm-body.off{opacity:1;pointer-events:auto}
+.pmo-side .mixer{margin:0 auto}
+.pmo-m.out{opacity:.32}
+.pmo-stat{padding:0 var(--sp-2) 0 var(--sp-1);font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pmo-stat[hidden]{display:none}
+.pmo.pmo-idle .pmo-side{opacity:.06}
+@media (max-width:899px){
+  .pmo.pmo-side-on .pmo-stage{margin-left:0}
+  .pmo.pmo-side-on .pmo-hud{left:50%}
+  .pmo-side{top:auto;left:0;right:0;width:auto;max-height:78vh;border:0;border-top:1px solid var(--brd);border-radius:12px 12px 0 0;box-shadow:0 -10px 30px -6px rgba(0,0,0,.18);z-index:6}
+  .pmo-side-h{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 var(--sp-2) 0 20px;font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--pri)}
+  .pmo-side-scroll{padding-bottom:env(safe-area-inset-bottom)}
+}
+.pmo-side .seg.pmo-what{display:grid;grid-template-columns:repeat(3,1fr);height:32px;margin:var(--sp-1) 0 var(--sp-2)}
+.pmo-side .pmo-what .seg-b{min-width:0;padding:0 4px}
+.pmo-side .pmo-what:has(.seg-b[hidden]){grid-template-columns:repeat(2,1fr)}
+.pmo-side .pmo-r-sec{margin-top:var(--sp-1)}
