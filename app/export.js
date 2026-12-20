@@ -39,7 +39,6 @@ function downloadSVG(){
 
 function copyPNG(){
   const combo=combinedNotationSVG();if(!combo)return;
-  const btn=document.getElementById('copyPngBtn');
   const scale=3;
   const w=combo.W*scale,h=combo.H*scale;
   const data=combo.data;
@@ -53,9 +52,17 @@ function copyPNG(){
     c.toBlob(function(blob){
       if(!blob)return;
       navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(()=>{
-        btn.style.color='#2a2';setTimeout(()=>btn.style.color='',1200);
+        copiedToast();
       }).catch(()=>{});
     },'image/png');
   };
   img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(data)));
+}
+
+// A short note at the bottom of the screen: Copy image lives in the Share menu, which closes on click
+function copiedToast(){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.textContent='Image copied. Paste it anywhere.';
+  t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800);
 }

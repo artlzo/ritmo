@@ -50,10 +50,9 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
 - **Playhead**: reuses the engine's `highlightNoteInABCSVGByIndex()` +
   `#abcNoteNum_<uid>_<N>` rects; `onStep` highlights `#sounding-steps-so-far`.
 - **Export** (`app/export.js`): copy-PNG rasterizes the engine SVG to the clipboard.
-- **MIDI** (`app/midi.js`): the Export MIDI dialog (Share › Export MIDI…): this section or the
-  whole song, repeats, click track, drum map (GM or custom, `localStorage` `ritmo.midi`). Notes
+- **MIDI** (`app/midi.js`): the Export MIDI dialog (Share › Export MIDI…): repeats, click track, drum map (GM or custom, `localStorage` `ritmo.midi`). Notes
   come from the engine's `GU.MIDI_from_HH_Snare_Kick_Arrays`, one measure at a time like
-  `create_MIDIURLFromGrooveData`; Ritmo adds tempo/time-sig/marker events per section and
+  `create_MIDIURLFromGrooveData`; Ritmo adds tempo/time-sig events and
   remaps note numbers on a wrapped `Midi.Track`.
 - **Divisions**: `spm/spb` derive from `GU.calc_notes_per_measure` (triplets +
   time sigs accurate); toolbar Subdivision popover = note value × Straight/Triplets.
@@ -68,23 +67,19 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
 - **Playback never changes mode** — Arturo edits while it loops (he rejected
   auto-switching to View). The notation is its own scroll area (`#notWrap`)
   and follows the playing line via `followNotation()`; the grid never auto-scrolls.
-- **Toolbar** (one design at every width): Play · BPM · "4/4 · 1/16" (`#pop-groove`,
-  which `wireGrooveControls()` fills with the time-signature/subdivision/metronome
-  controls) · Copy · ⋯ (`#pop-tools`: stickings/permutations/toms/clear; those
-  popovers get a ‹ Back button). Centered in the top bar on desktop, a fixed
-  bottom bar at ≤900px. No Edit/View switch: the "Hide grid" tab on the dock
-  folds the grid away (`setGridHidden()`, no re-render, so the staff doesn't move).
-  In Studio (the default layout) the grid has its own toolbar instead
-  (`gridExtras()` in `app/layouts.js`), in groups: fold | undo · redo ···
-  Stickings · Toms · Sections ··· Clear. Sections shows/hides the whole
-  row of section cards under the grid (`ritmo.songOff`); each card has its own ⋯
-  (Rename, Duplicate, Clear notes, Move, Delete), and a click on the picked card's
-  name renames it. Metronome is one icon in the top playbar, like Playback: it opens a popover with on/off,
-  rate, sound, accent and volume (it runs the whole song, not just the grid). Groove · Sheet is a two-icon switch at the playbar's left end. On phones the playbar is ☰ · Play · − BPM + · ⋯ (`phoneMore()`), the rest opens from ⋯ (Sheet view is an On/Off row there).
+- **Layout** (`app/layouts.js`, 2026-12-20; Arturo removed sections and the sidebar): one groove, no
+  sections, no Groove · Sheet switch, no sidebar. One top bar: Ritmo · title and author (opens the details
+  modal) | Play · − BPM + · "4/4 · 1/16" (`#pop-groove`: beats, note value, grid, feel, swing; `groovePanel()`)
+  · Metronome · Mixer | Practice mode · Library (popover, `#pop-lib`) · Share (Copy image first, then Print,
+  SVG, MIDI, video; a toast says "Image copied") · Settings gear. Phones: Ritmo · title · Share on top;
+  Play · − BPM + · 4/4 · 1/16 · ⋯ in a fixed bottom bar (`phoneMore()`: Metronome, Mixer, Practice mode,
+  Library, Title and author, Settings). The grid has its own toolbar (`gridExtras()`): fold | undo · redo
+  · Stickings · Toms ··· Clear. The groove on the grid is saved as you edit (`ritmo.groove`; on first load it
+  takes the open section of the old `ritmo.song`).
   Settings (gear) is one small modal (`buildSettings()`): appearance, plus Staff lines 5 / 3 / 1
   (`ritmo.staff`; `staffLines()` in notation.js redraws the engine's 5-line staff in the SVG, notes don't move;
   1 line = one instrument: the grid shows only the snare row and `shownPattern()` drops the other voices from
-  notation, playback and MIDI without deleting them) and section names. Its footer has "About Ritmo"
+  notation, playback and MIDI without deleting them) and interface sounds. Its footer has "About Ritmo"
   (`app/about.js`): RITMO in ASCII block letters that decode out of noise, then hop and shine in the accent color on a loop, "Made by Arturo Liranzo" + liranzo.art,
   and Acknowledgements (Lou Montulli and Mike Johnston for Groove Scribe; also abc2svg, jsmidgen, Tone.js, Lucide). No background box.
   Corners: one radius token, `--r` (6px); the notation `.sheet` keeps 4px.
@@ -97,10 +92,10 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   and Accent (Mono / Blue / Green / Orange / Violet / Pink, `data-accent`, `ritmo.accent`), both
   set by the same `<head>` script; the defaults are no attribute. CSS at the end of styles.css.
 - **Playback** (`app/practice.js`): in the editor Play just loops what's on the grid (no count-in, loop
-  range, trainer or permutations there since 2026-12-20; `PR` is forced plain in `layoutE()`). The sidebar
-  is Groove + Library. All practice lives in practice mode (below).
+  range, trainer or permutations there since 2026-12-20; `PR` is forced plain in `buildTopbar()`). All
+  practice lives in practice mode (below).
 - **Practice mode** (`app/practicemode.js`, after Arturo's Ritmo Transport prototype, drawn with Ritmo's own parts):
-  the playbar's screen-with-play icon (or P / F; phones: ⋯ › Practice mode) opens the song full screen (real full screen where
+  the top bar's screen-with-play icon (or P / F; phones: ⋯ › Practice mode) opens the groove full screen (real full screen where
   allowed; leaving it exits) on white paper in every theme. Every pass of every section is written out in playing order
   (Chorus ×2 = "Chorus 1 of 2", "Chorus 2 of 2"; Arturo 2026-12-19, replacing the earlier |: :| version), each pass under
   Ritmo's outlined section label (filled when live). Settings › Direction: Down (default; each pass starts a line, lines of
@@ -113,7 +108,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   stopped), M click, Space, Esc.
   **Practice panel** (its sliders icon; Arturo 2026-12-20): slides in over the music from the right (a bottom sheet on
   phones; nothing under it moves, a click on the music closes it), the design system's `aa-tabs` over `aa-collapse`.
-  Practice tab: Groove · Song (only with 2+ sections) · Permutations, then Loop (from/to over the playing order,
+  Practice tab: Groove · Permutations, then Loop (from/to over the playing order,
   repeat ∞/2/4/8) and Speed trainer (on/off in their headers); Permutations adds its options. Settings tab: Count-in
   and click, Mixer, View. Saved in `PMO_P` (`ritmo.pmo`). The permutation options (`#permBody`) and the mixer are the
   editor's own DOM, moved in while open (`pmoAdopt()`). Permutations are built from measure 1 (`pmoPermBars()`) and

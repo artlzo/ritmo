@@ -378,7 +378,7 @@ body.grid-hidden .grid-outer{height:0;overflow:hidden}
 
 @media print{
   .topbar,.dock,.toolbar{display:none!important}
-  .ly-side,.ly-playbar,.ly-song,.ly-insp,.ly-modal-ov,.dock-tab,.pop,.row-menu{display:none!important}
+  .ly-side,.ly-playbar,.ly-insp,.ly-modal-ov,.dock-tab,.pop,.row-menu{display:none!important}
   .ly-work{display:block}
   .app{display:block}
   .main,.desk{display:block;height:auto;overflow:visible;padding:0;background:none}
@@ -670,7 +670,6 @@ body.grid-hidden .ly-gridbar{display:none}
   .lay-e .dock{padding:14px 14px 16px}
   .lay-e.grid-hidden .dock{padding:0}
   .lay-e .ly-bpm .pop-bpm-v,.lay-e .ly-modal input{font-size:16px} /* iPhone zooms into smaller fields */
-  .lay-e .ly-song{padding-left:12px;padding-right:12px}
   .lay-e .ly-modal-ov{padding-top:12vh}
 }
 /* Phones (≤640px): still one row, slimmed — ☰ · ▶ 80 · metronome · mixer · Share · Copy.
@@ -725,27 +724,6 @@ body.grid-hidden .ly-gridbar{display:none}
 .ctx-i.rm-chk.on:hover{background:var(--bg-c)}
 
 /* D · the song strip: its sections in order, above the playbar */
-.ly-song{flex-shrink:0;display:flex;align-items:stretch;gap:var(--sp-3);padding:10px var(--sp-4) 12px;background:var(--bg);border-top:1px solid var(--brd-lt);position:relative;z-index:24}
-.ly-song-head{display:flex;flex-direction:column;justify-content:center;width:64px;flex-shrink:0}
-.ly-song-t{font-size:var(--fs-sm);line-height:var(--lh-sm);font-weight:var(--fw-semi);color:var(--pri)}
-.ly-song-n{font-size:var(--fs-xs);line-height:var(--lh-xs);color:var(--mut)}
-.ly-song-row{flex:1;min-width:0;display:flex;gap:var(--sp-2);overflow-x:auto;padding:2px;scrollbar-width:none}
-.ly-song-row::-webkit-scrollbar{display:none}
-.ly-sc{position:relative;flex:0 0 160px;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:var(--r);background:var(--strip);box-shadow:0 0 0 1px var(--brd-lt);cursor:pointer;outline:none;transition:box-shadow .12s,background .12s}
-.ly-sc:hover{background:var(--bg-c)}
-.ly-sc:focus-visible{box-shadow:0 0 0 2px var(--brd-h)}
-.ly-sc.on{background:var(--surf);box-shadow:0 0 0 1.5px var(--pri),var(--sh-sm)}
-.ly-sc-top{display:flex;align-items:baseline;gap:6px;height:20px;padding:0 4px;padding-right:30px}
-.ly-sc-i{font-size:10px;font-weight:var(--fw-medium);color:var(--fnt);font-variant-numeric:tabular-nums}
-.ly-sc-nm{font-size:var(--fs-xs);line-height:20px;font-weight:var(--fw-semi);color:var(--pri);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:var(--rs);outline:none}
-.ly-sc-nm[contenteditable="true"]{background:var(--surf);box-shadow:0 0 0 2px var(--surf),0 0 0 3px var(--brd-h);text-overflow:clip;cursor:text}
-.ly-sc-sheet{height:40px;overflow:hidden;display:flex;align-items:center;padding:2px 4px 0;border-radius:var(--r);background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
-.ly-sc-sheet svg{width:100%;height:auto;display:block}
-.ly-sc .ly-sc-more{top:6px;right:6px}
-.ly-sc:hover .ly-sc-more,.ly-sc.on .ly-sc-more{opacity:1}
-.ly-sc-add{flex:0 0 96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px dashed var(--brd);border-radius:var(--r);background:transparent;font-family:inherit;font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--ico-c);cursor:pointer;transition:border-color .12s,color .12s,background .12s}
-.ly-sc-add:hover{border-color:var(--brd-h);color:var(--pri);background:var(--bg-c)}
-.ly-sc-add [data-icon]{font-size:var(--ico)}
 /* abc2svg draws each staff line's closing barline ON the svg's right edge; don't clip it */
 #notArea svg{overflow:visible}
 
@@ -773,7 +751,6 @@ body.grid-hidden .gt{border-bottom-color:transparent}
 body.grid-hidden .gt-fold [data-icon]{transform:rotate(180deg)}
 .lay button.gt-b:focus{outline:none}
 .lay button.gt-b:focus-visible{outline:2px solid var(--brd-h);outline-offset:2px}
-body.song-off .ly-song{display:none}
 @media(max-width:900px){
   .gt{display:flex;gap:2px;height:52px;padding:0 var(--sp-2)}
   .gt-mid::before{content:"";width:1px;height:16px;margin:0 var(--sp-1);background:var(--brd);flex-shrink:0}
@@ -812,28 +789,8 @@ body.song-off .ly-song{display:none}
 
 /* ─── SECTION CARDS ─── (Studio) every card has its own ⋯ (Rename, Duplicate,
    Clear notes, Move, Delete); on the picked card, a click on the name renames it */
-.lay-e .ly-sc .ly-sc-more{opacity:1;width:var(--ico-slot);height:24px;top:4px;right:4px;background:transparent;color:var(--ico-c)}
-.lay-e .ly-sc .ly-sc-more:hover,.lay-e .ly-sc .ly-sc-more:focus-visible{background:var(--hov-soft);color:var(--pri)}
-.lay-e .ly-sc-top{padding-right:var(--ico-slot)}
-.ly-sc.on .ly-sc-nm:not([contenteditable="true"]){cursor:text}
 /* Groove · Sheet: what the sheet shows (app/layouts.js viewSwitch) */
-.lay .ly-view{margin:0 0 0 var(--sp-2);flex:none;width:auto}
-.lay .ly-view .seg-b{flex:none;padding:0 var(--sp-3)}
-.perm-on .ly-view{display:none}
-/* Sheet view: one block per section; a click on another one edits it */
-.sheet-sec{position:relative}
-.sheet-sec:not(.on){cursor:pointer}
-.sheet-sec:not(.on):hover::before,.sheet-sec.on::before{content:'';position:absolute;left:-14px;top:30px;bottom:6px;width:3px;border-radius:2px;background:#e2e2e2}
-.sheet-sec.on::before{background:#333} /* on the white paper in both themes */
-@media print{.sheet-sec::before{display:none}}
-.ly-viewbar{display:none}
-@media(max-width:640px){
-  .lay-e .ly-viewbar{display:flex;justify-content:center;padding:10px 12px;flex:none;background:var(--desk)}
-  .lay-e .ly-viewbar .ly-view{margin:0;height:32px}
-  .perm-on .ly-viewbar{display:none!important}
-}
-@media(max-width:640px){.sheet-sec::before{left:-8px}}
-/* Groove view: the paper is a card around the groove, centered on the desk (Sheet view keeps the full page) */
+/* The paper is a card around the groove, centered on the desk */
 .groove-card .desk{padding-bottom:48px}
 .groove-card .sheet{flex:none;width:auto;max-width:100%;margin:auto 0;padding:32px 40px 36px;border-radius:var(--r)}
 @media(max-width:900px){.groove-card .desk{padding-bottom:12px}.groove-card .sheet{width:100%;padding:20px 12px 24px}}
@@ -997,8 +954,6 @@ body.song-off .ly-song{display:none}
 /* Round 5 (2026-12-06): Play is a circle; Metronome opens its popover like Playback;
    Groove · Sheet is a two-icon switch at the playbar's left end; phones: ☰ · ▶ − 80 + · ⋯ */
 .lay-e .ly-transport .tb-play,.lay-e .ly-playbar .tb-play{border-radius:50%}
-.lay-e .ly-view .seg-b{padding:0;width:36px;justify-content:center}
-.lay-e .ly-view .seg-b [data-icon]{font-size:var(--ico)}
 .lay-e .ly-split .ly-icon.on{background:var(--hov-soft);color:var(--pri)}
 .lay-e .ly-split .ly-icon.lit.on{color:var(--on-ink)}
 .pop-metro .ly-blk{margin:var(--sp-3) 0 var(--sp-1)}
@@ -1017,19 +972,10 @@ body.song-off .ly-song{display:none}
   .lay-e .ly-playbar .pop.pop-pbmore{padding:var(--pad-menu)}
 }
 @media(max-width:340px){.lay-e .ly-transport .tb-play{height:32px}}
-/* the view switch: same page frame, one line = Groove, three = Sheet; the picked one in full ink */
-.lay-e .ly-view .seg-b{color:var(--mut)}
-.lay-e .ly-view .seg-b.on{color:var(--pri)}
-/* even padding: 30px square buttons in the 36px track (3px all round), 6px around each 18px icon;
-   flush with the bar's 16px edge, like Copy image on the right */
-.lay-e .ly-view{margin-left:0;gap:2px;padding:3px}
-.lay-e .ly-view .seg-b{width:30px;height:30px;flex:none}
 /* Settings › Staff lines: a small staff before each label */
 .st-seg .seg-b{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .st-ico{width:16px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round}
 .gt-tog[hidden]{display:none}
-.song-off .pb-view,.perm-on .pb-view{display:none}
-@media(max-width:640px){.lay-e .ly-view{display:none}} /* phones: Sheet view is in the ⋯ menu */
 /* Record video dialog (app/video.js): the preview on the left, the choices on the right; stacked on phones */
 .vid-dlg{width:760px;flex-direction:row;align-items:stretch;gap:20px;max-height:calc(100dvh - 14vh - 16px);overflow:auto}
 .vid-prev{flex:0 0 280px;display:flex;align-items:center;justify-content:center;padding:16px;border-radius:var(--r);background:var(--bg-c)}
@@ -1165,7 +1111,6 @@ body.pmo-on{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.pmo-track,.pmo-h{transition-duration:.01s}.pmo-count.beat{animation:none}}
 @media print{.pmo{display:none!important}}
 /* a section that repeats: ×2 beside its name on the card */
-.ly-sc-rep{font-size:10px;font-weight:var(--fw-semi);color:var(--mut);font-variant-numeric:tabular-nums}
 /* ─── Groove panel: compact rows, label left, control right (after the Ritmo Transport prototype) ─── */
 .gp{display:flex;flex-direction:column}
 .gp-row{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:var(--sp-3);min-height:40px;font-size:var(--fs-sm)}
@@ -1192,10 +1137,6 @@ body.pmo-on{overflow:hidden}
 .lay-e .ly-playbar .tb-play,:root[data-accent] .lay-e .ly-playbar .tb-play{background:var(--hov-soft);color:var(--pri);box-shadow:none}
 .lay-e .ly-playbar .tb-play:hover,:root[data-accent] .lay-e .ly-playbar .tb-play:hover,.lay-e .ly-playbar .tb-play.on{background:var(--brd)}
 .lay-e .ly-playbar .tb-play [data-icon]{font-size:16px}
-.lay-e .ly-pb-left .ly-view{height:auto;padding:0;gap:4px;align-items:center;background:none}
-.lay-e .ly-pb-left .ly-view .seg-b{width:var(--ico-slot);height:var(--ico-slot);border-radius:var(--r);background:none;box-shadow:none}
-.lay-e .ly-pb-left .ly-view .seg-b:hover{background:var(--hov-soft);color:var(--pri)}
-.lay-e .ly-pb-left .ly-view .seg-b.on{color:var(--on-ink)}
 /* ─── Practice mode › the practice panel (exploration: every practice setting lives here) ───
    Docked on the left on desktop; a sheet over the music on phones. Same rows as the sidebar. */
 .pmo-side{position:fixed;z-index:6;top:0;right:0;bottom:0;width:340px;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--brd);box-shadow:-12px 0 32px -8px rgba(0,0,0,.14);transform:translateX(104%);visibility:hidden;transition:transform .22s cubic-bezier(.2,.8,.2,1),visibility 0s .22s,opacity .5s}
@@ -1256,3 +1197,71 @@ body.pmo-on{overflow:hidden}
 .pmo-side .pmo-perm-slot>.perm-body>:first-child{margin-top:0}.pmo-side .pmo-perm{padding-top:var(--sp-3)}
 .pmo-side .pmo-perm .perm-body>.pop-sub:first-child{margin-top:0;padding-top:0}
 .pmo-sec.pmo-cut{opacity:0!important;transition:opacity .2s}
+
+/* ─── the layout (2026-12-20): one top bar, no sidebar, no sections ─── app/layouts.js
+   Ritmo · title | Play · − 80 BPM + · 4/4 · 1/16 · Metronome · Mixer | Practice · Library · Share · Settings.
+   Phones: Ritmo · title · Share on top; Play · − 80 + · 4/4 · 1/16 · ⋯ at the bottom, in thumb reach. */
+.lay-e .ly-pb-left{display:flex;align-items:center;gap:var(--sp-3);min-width:0}
+.lay-e .ly-pb-left .logo{flex:none;font-size:var(--fs-lg);font-weight:var(--fw-medium);color:var(--pri);letter-spacing:-.03em}
+.lay-e .ly-pb-left .ly-meta{position:relative;min-width:0;max-width:100%;margin-left:var(--sp-3);height:var(--ico-slot);padding:0 var(--sp-2);border-radius:var(--r)}
+.lay-e .ly-pb-left .ly-meta::before{content:'';position:absolute;left:calc(-1 * var(--sp-3));top:50%;width:1px;height:20px;margin-top:-10px;background:var(--brd)}
+.lay-e .ly-pb-left .ly-meta:hover{background:var(--hov-soft)}
+.lay-e .ly-pb-left .ly-meta-txt{display:flex;flex-direction:row;align-items:baseline;gap:6px;min-width:0}
+.lay-e .ly-pb-left .ly-meta-t{font-size:var(--fs-sm);line-height:var(--lh-sm);font-weight:var(--fw-medium);color:var(--pri);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lay-e .ly-pb-left .ly-meta-t.ly-ph{color:var(--mut);font-weight:var(--fw-normal)}
+.lay-e .ly-pb-left .ly-meta-a{font-size:var(--fs-sm);line-height:var(--lh-sm);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:4;min-width:0}
+.lay-e .ly-pb-left .ly-meta-a::before{content:'·';margin-right:6px;color:var(--fnt)}
+.lay-e .ly-pb-left .ly-meta-a.ly-ph{display:none}
+.lay-e .ly-groove{padding:0 6px 0 10px}
+.lay-e .ly-groove .ly-lbl{font-weight:var(--fw-medium);font-variant-numeric:tabular-nums}
+.lay-e .ly-groove.on{background:var(--hov-soft);box-shadow:none}
+.lay-e .ly-out{justify-self:end;display:flex;align-items:center;gap:4px}
+.lay-e .ly-playbar .pop-gp{min-width:300px}
+.lay-e .pop-gp .gp{margin-top:var(--sp-2)}
+/* the Library popover: saved and example grooves, scrolling */
+.lay-e .pop-lib{width:340px;max-height:min(640px,calc(100vh - 88px));overflow-y:auto;padding:var(--sp-3)}
+.lay-e .pop-lib .ly-lib{border-top:0}
+.lay-e .pop-lib .ly-lib-list{overflow:visible;padding:0}
+.lay-e .pop-lib .ly-lib-grp .ly-save{margin-left:auto;margin-right:calc(-1 * var(--sp-2))}
+.lay-e .pop-lib .ly-lib-grp:first-child{min-height:28px;padding-top:0}
+/* Share: icons in front of each row; Copy image first, with a hint */
+#pop-export{min-width:240px}
+#pop-export .pop-ico{gap:var(--sp-3)}
+#pop-export .pop-ico [data-icon]{font-size:var(--ico);color:var(--ico-c);flex:none}
+#pop-export .pop-hint{margin-left:auto;padding-left:var(--sp-3);font-size:var(--fs-xs);color:var(--mut)}
+#pop-export #copyPngBtn{color:var(--pri);font-weight:var(--fw-medium)}
+/* "Image copied" */
+.toast{position:fixed;left:50%;bottom:24px;z-index:900;transform:translate(-50%,8px);padding:8px 14px;border-radius:var(--r);background:var(--pri);color:var(--bg);font-size:var(--fs-sm);line-height:var(--lh-sm);box-shadow:var(--sh-md);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1100px){.lay-e .ly-pb-left .ly-meta-a{display:none}}
+@media(max-width:960px){.lay-e .ly-pb-left .ly-meta{display:none}}
+@media(max-width:640px){
+  .lay-e .ly-playbar{grid-template-columns:1fr auto;height:52px;padding:0 6px 0 16px}
+  .lay-e .ly-pb-left .ly-meta{display:block;margin-left:var(--sp-2);padding:0 var(--sp-2)}
+  .lay-e .ly-pb-left .ly-meta::before{display:none}
+  .lay-e .ly-pb-left .ly-meta-txt{height:100%;align-items:center}
+  .lay-e .ly-playbar #practiceBtn,.lay-e .ly-playbar #libBtn,.lay-e .ly-playbar #settingsBtn{display:none}
+  .lay-e .ly-playbar #exportBtn{display:inline-flex;width:var(--ctl-h);height:var(--ctl-h)}
+  /* the transport: a bar at the bottom */
+  .lay-e .ly-playbar .ly-transport{position:fixed;left:0;right:0;bottom:0;z-index:200;justify-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:4px;
+    height:calc(60px + env(safe-area-inset-bottom));padding:0 10px env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--brd)}
+  .lay-e .ly-playbar .ly-tempo{flex:1;justify-content:space-between;gap:2px}
+  .lay-e .ly-playbar .ly-tempo .ly-cap-sep{display:none}
+  .lay-e .ly-playbar .ly-split,.lay-e .ly-playbar #mixCtrl{display:none}
+  .lay-e .ly-playbar .ly-groove{display:inline-flex}
+  .lay-e .ly-playbar .ly-pbmore{display:flex}
+  .lay-e .main{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+  /* menus from the bottom bar open as cards above it; from the top bar, under it */
+  .lay-e .ly-playbar .pop,.lay-e .ly-playbar .pop.pop-tr{top:60px;max-height:calc(100dvh - 140px);overflow-y:auto}
+  .lay-e .ly-playbar .ly-transport .pop{top:auto;bottom:calc(68px + env(safe-area-inset-bottom))}
+  .lay-e .pop-lib{width:auto}
+  .lay-e .ly-playbar .pop-gp{min-width:0}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){.lay-e .ly-pb-left .ly-meta{display:none}}
+.lay-e #pop-export #copyPngBtn span{display:inline}
+.lay-e #pop-export #copyPngBtn .pop-hint{font-weight:var(--fw-normal)}
+.lay-e .ly-playbar #pop-export #copyPngBtn{display:flex}
+.lay-e #pop-export #copyPngBtn,:root[data-accent] .lay-e #pop-export #copyPngBtn{width:100%;height:auto;min-height:var(--row-h);padding:0 var(--row-px);justify-content:flex-start;white-space:nowrap;background:transparent;box-shadow:none;border:0;color:var(--pri)}
+.lay-e #pop-export #copyPngBtn:hover{background:var(--hov-soft)}
+.lay-e #pop-export #copyPngBtn [data-icon]{display:inline-block}
