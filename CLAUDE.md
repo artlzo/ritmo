@@ -14,9 +14,9 @@ groove → copy the notation to clipboard → paste into Figma.
 ## Layout (no build step)
 
 - `index.html` — markup only.
-- `app/styles.css` — all styles. Icons are Phosphor's icon font from aa-controls' `icons.css`
-  (`<i class="ph ph-name">`, Fill only for play/pause; sized by font-size); in JS use `ico(name)`
-  (layouts.js), which maps Ritmo's few own names (groove, practice, toms…) to Phosphor ones.
+- `app/styles.css` — all styles. Icons are Lucide, drawn by aa-controls' `icons.js`
+  (`<i data-icon="name">`, `data-icon-fill` only for play/pause; sized by font-size, line = `--aa-icon-stroke`); in JS use `ico(name)`
+  (layouts.js), which maps Ritmo's few own names (groove, practice, toms…) to Lucide ones.
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
   `state` → `glyphs` → `notation` → `audio` → `uisound` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
   `library` → `export` → `midi` → `video` → `onboarding` → `layouts` → `practicemode` → `about` → `main` (`main` calls `init()`). Top-level code in a
