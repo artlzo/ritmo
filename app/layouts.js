@@ -2,13 +2,13 @@
 // organized"). One groove, no sections, no sidebar. Everything moves the existing controls from
 // index.html (their ids and listeners travel with them), so nothing is wired twice.
 //
-//   top bar   Ritmo · title and author  |  Play · − 80 BPM + · 4/4 · 1/16 · Metronome · Mixer
-//             |  Practice mode · Library · Share · Settings
-//             4/4 · 1/16 opens the groove settings (beats, note value, grid, feel, swing);
+//   top bar   Ritmo · title and author  |  Play · − 80 BPM + · Tap · Metronome · Mixer · Practice mode
+//             |  Library · Share · Settings
 //             Library is a popover of saved and example grooves; Share holds Copy image,
 //             Print, SVG, MIDI and video; Settings (the gear) is a small modal.
-//   phones    Ritmo · Play · − 80 + · ⋯   (the ⋯ lists the rest; each row opens its popover as a card)
-//   the grid  its own toolbar on top: fold | undo · redo · Stickings · Toms … Clear
+//   phones    top: Ritmo · title · Share · Settings; bottom: Play · − 80 + · Metronome · Mixer · ⋯
+//   the grid  its own toolbar on top: fold | undo · redo | 4/4 · 1/16 | Stickings · Toms … Clear
+//             (4/4 opens beats and note value; 1/16 opens grid, feel and swing)
 //
 // The groove on the grid is saved as you edit ('ritmo.groove'), so a reload keeps it.
 
@@ -93,15 +93,22 @@ function buildTopbar(){
   LY.swing=mk('div','ly-field');LY.swingR=lq('#swingR');LY.swing.append(lq('#swingRow'),LY.swingR);
   // Groove: the "4/4 · 1/16" button opens beats, note value, grid, feel and swing
   const grC=ctrlOf('[data-pop="groove"]'),grB=grC.querySelector('[data-pop]'),disp=lq('#grooveDisp');
-  grB.className='ly-ib ly-dd ly-groove';grB.removeAttribute('title');grB.textContent='';grB.append(disp);grB.insertAdjacentHTML('beforeend',CARET);
-  disp.className='ly-lbl';
+  grB.className='gt-b gt-txt ly-groove';grB.removeAttribute('title');grB.textContent='';grB.append(disp);
+  disp.className='';
   const pg=lq('#pop-groove');pg.classList.add('pop-play','pop-gp');
   // Metronome: one button; its popover has on/off, rate, sound, beat-1 accent and volume
   const metPop=lq('#pop-met'),metSec=pg.querySelector('[data-from="met"]');
   while(metSec.firstChild) metPop.appendChild(metSec.firstChild);
   metSec.remove();
-  const gp=groovePanel();
-  pg.innerHTML='';pg.append(mk('span','pop-cap','Groove'),...gp);
+  const [gpTime,gpFeel]=groovePanel();
+  pg.innerHTML='';pg.append(mk('span','pop-cap','Time signature'),gpTime);
+  // the grid: 1/16 opens grid, feel and swing
+  LY.grooveCtl=grC;
+  LY.feelCtl=mk('div','tb-ctrl');
+  LY.feelBtn=mk('button','gt-b gt-txt ly-feel');LY.feelBtn.type='button';LY.feelBtn.dataset.pop='feel';
+  const pf=mk('div','pop pop-play pop-gp');pf.id='pop-feel';pf.append(mk('span','pop-cap','Grid and feel'),gpFeel);
+  pf.addEventListener('click',e=>e.stopPropagation());
+  wirePop(LY.feelBtn);LY.feelCtl.append(LY.feelBtn,pf);
   LY.met=mk('div','tb-ctrl ly-split');
   LY.metTog=mk('button','ly-ib ly-icon',ico('metronome'));LY.metTog.type='button';LY.metTog.dataset.pop='met';
   wirePop(LY.metTog);
@@ -114,7 +121,13 @@ function buildTopbar(){
   const mxC=lq('#mixCtrl');mxC.classList.remove('m-hide');
   trayBtn(lq('#mixBtn'),'sliders-horizontal','Mixer',{caret:false});
   [ctrlOf('[data-pop="bpm"]'),ctrlOf('#metBtn'),ctrlOf('#detailsBtn')].forEach(c=>c.classList.add('ly-gone'));
-  tray.append(bpm,mk('span','ly-cap-sep'),grC,LY.met,mxC);
+  // Tap: tap the beat to set the tempo (the last few taps, averaged)
+  LY.tap=mk('button','ly-ib ly-tap','Tap');LY.tap.type='button';
+  let taps=[];
+  LY.tap.addEventListener('click',()=>{const t=performance.now();taps=taps.filter(x=>t-x<2500);taps.push(t);
+    if(taps.length>1){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);setBpm(Math.max(40,Math.min(240,Math.round(60000/d))));syncControls()}
+    if(taps.length>6) taps.shift()});
+  tray.append(bpm,LY.tap,mk('span','ly-cap-sep'),LY.met,mxC);
   LY.transport.append(lq('#playBtn'),tray);
 
   // right: Practice mode · Library · Share · Settings
@@ -143,7 +156,8 @@ function buildTopbar(){
   LY.gear=mk('button','ly-ib ly-ghost ly-icon',ico('settings'));LY.gear.type='button';LY.gear.id='settingsBtn';
   LY.gear.setAttribute('aria-label','Settings');LY.gear.setAttribute('aria-haspopup','dialog');
   LY.gear.addEventListener('click',e=>{e.stopPropagation();openSettings()});
-  out.append(LY.pmo,libC,ctrlOf('#exportBtn'),LY.gear);
+  tray.append(LY.pmo); // practice mode sits with the transport: it's how you play along
+  out.append(libC,ctrlOf('#exportBtn'),LY.gear);
   bar.append(left,LY.transport,out);
   ctrlOf('#toolsBtn').classList.add('ly-gone');
   // the old ⋯ menu's library: the Library popover replaces it
@@ -158,7 +172,8 @@ function syncLayout(){
   if(!LY.metTog) return; // the mixer syncs while it is built, before the top bar exists
   LY.metTog.classList.toggle('lit',S.met!=='off');
   if(LY.refHist) LY.refHist();
-  const g=lq('#grooveDisp');if(g) g.textContent=S.tsNum+'/'+S.tsDen+' · '+subdivLabel();
+  const g=lq('#grooveDisp');if(g) g.textContent=S.tsNum+'/'+S.tsDen;
+  if(LY.feelBtn) LY.feelBtn.textContent=subdivLabel()+(S.swing>0&&!/T/i.test(subdivLabel())?' swing':'');
   syncMeta();
   const mx=lq('#mixBtn');if(mx) mx.classList.toggle('lit',MIX_CH.some(c=>MUTE[c.id]||MIX[c.id]!==80));
   const sr=lq('#swingR');if(sr) paintRange(sr);
@@ -176,8 +191,9 @@ function lyBlock(title,...nodes){
 function groovePanel(){
   const ts=lq('#pop-groove [data-from="ts"]'),sd=lq('#pop-groove [data-from="subdiv"]');
   const num=ts.querySelector('#tsNumSel'),den=ts.querySelector('#tsDenSel');
-  const box=mk('div','gp');
-  const row=(label,...nodes)=>{const r=mk('div','gp-row');r.appendChild(mk('span','gp-l',label));const c=mk('div','gp-c');nodes.forEach(n=>c.appendChild(n));r.appendChild(c);box.appendChild(r);return r};
+  const box=mk('div','gp'),box2=mk('div','gp'); // time signature · grid, feel and swing
+  let into=box;
+  const row=(label,...nodes)=>{const r=mk('div','gp-row');r.appendChild(mk('span','gp-l',label));const c=mk('div','gp-c');nodes.forEach(n=>c.appendChild(n));r.appendChild(c);into.appendChild(r);return r};
   const pick=(sel,v)=>{if(sel.value==v) return;sel.value=v;sel.dispatchEvent(new Event('change'))};
   // Beats: − 4 +
   const stp=mk('div','gp-stp'),dn=mk('button','',ico('minus')),up=mk('button','',ico('plus')),val=mk('span','gp-stp-v');
@@ -192,11 +208,11 @@ function groovePanel(){
   row('Beats',stp);row('Note value',nv);
   const segNote=sd.querySelector('#segNote'),segFeel=sd.querySelector('#segFeel');
   [segNote,segFeel].forEach(g=>g.classList.add('gp-seg'));
-  row('Grid',segNote);row('Feel',segFeel);
+  into=box2;row('Grid',segNote);row('Feel',segFeel);
   // Swing: slider, then its value
   const sv=LY.swing.querySelector('#swingV'),sr=LY.swing.querySelector('#swingR'),swRow=LY.swing.querySelector('#swingRow');
   const swing=row('Swing',sr,sv);swing.id='gpSwing';
-  swRow.style.display='none';box.appendChild(swRow); // kept: syncControls() greys it out with triplets
+  swRow.style.display='none';box2.appendChild(swRow); // kept: syncControls() greys it out with triplets
   ts.hidden=true;sd.hidden=true;box.append(ts,sd);
   LY.gpSync=()=>{
     val.textContent=num.value;dn.disabled=num.value==opts[0];up.disabled=num.value==opts[opts.length-1];
@@ -204,7 +220,7 @@ function groovePanel(){
     swing.classList.toggle('off',swRow.classList.contains('off'));
   };
   LY.gpSync();
-  return [box];
+  return [box,box2];
 }
 
 /* ─── the grid toolbar ─── one bar on top of the grid, in groups:
@@ -234,7 +250,8 @@ function gridExtras(){
   fold.setAttribute('aria-label','Show or hide the grid');fold.setAttribute('aria-expanded',String(!gridHidden));
   LY.undo=btn('undo-2','Undo (⌘Z)',()=>undo());
   LY.redo=btn('redo-2','Redo (⌘Y)',()=>redo());
-  left.append(fold,mk('span','gt-sep'),LY.undo,LY.redo);
+  left.append(fold,mk('span','gt-sep'),LY.undo,LY.redo,mk('span','gt-sep'),LY.grooveCtl,LY.feelCtl);
+  LY.grooveCtl.classList.add('gt-ctl');LY.feelCtl.classList.add('gt-ctl');
   // what's shown and heard: on / off
   const tog=mk('div','gt-grp gt-mid');
   const t=(icon,label,title,fn)=>{const b=btn(icon,title,fn,label,'gt-tog');b.setAttribute('aria-pressed','false');tog.appendChild(b);return b};
@@ -460,7 +477,9 @@ function studioTips(){
   dyn(q('#playBtn'),()=>[isPlaying?'Pause':'Play',isPlaying?'Stops and goes back to the start':'Loops the groove','Space']);
   tip(q('#bpmDn'),'Slower','−1 BPM');tip(q('#bpmUp'),'Faster','+1 BPM');
   tip(q('#bpmV'),'Tempo','Type a BPM, 40 to 240');
-  tip(q('.ly-groove'),'Groove','Time signature, grid, feel and swing');
+  tip(LY.tap,'Tap tempo','Tap the beat a few times');
+  tip(q('.ly-groove'),'Time signature','Beats and note value');
+  tip(LY.feelBtn,'Grid and feel','Subdivision, triplets and swing');
   dyn(LY.metTog,()=>['Metronome',(S.met==='off'?'Off':'On')+' · rate, sound and volume']);
   tip(q('#mixBtn'),'Mixer','Volume for each drum and the click');
   tip(LY.pmo,'Practice mode','The groove full screen, with loop and speed trainer','P');
@@ -477,9 +496,9 @@ function studioTips(){
   tip(q('#addMeasBtn'),'Add measure');
 }
 
-/* ─── phones ─── the top bar keeps Ritmo, the title and Share; Play, tempo, the groove
-   and ⋯ sit in a bar at the bottom, in reach of a thumb (Arturo, 2026-12-20). The ⋯ lists
-   the rest; each row opens that same popover as a card. */
+/* ─── phones ─── the top bar keeps Ritmo, the title, Share and Settings; Play, tempo,
+   metronome, mixer and ⋯ sit in a bar at the bottom, in reach of a thumb (Arturo, 2026-12-20).
+   The ⋯ lists the rest; each row opens that same popover as a card. */
 function phoneMore(){
   const wrap=mk('div','tb-ctrl ly-pbmore');
   const btn=mk('button','ly-ib ly-icon',ico('ellipsis'));btn.type='button';btn.id='pbMoreBtn';btn.dataset.pop='pbmore';btn.setAttribute('aria-label','More');
@@ -487,13 +506,10 @@ function phoneMore(){
   const list=mk('div','pop-acts');pop.appendChild(list);
   const openPop=id=>{closePops(id);const p=document.getElementById('pop-'+id);p.classList.add('open');keepInView(p)};
   const rows=[
-    ['metronome','Metronome',()=>S.met==='off'?'Off':'On',()=>openPop('met')],
-    ['sliders-horizontal','Mixer',null,()=>openPop('mix')],
     ['practice','Practice mode',null,()=>{closePops(null);openPracticeMode()},true],
     ['library','Library',null,()=>openPop('lib')],
     '-',
     ['pencil','Title and author',null,()=>{closePops(null);openDetails()},true],
-    ['settings','Settings',null,()=>{closePops(null);openSettings()},true],
   ];
   const refresh=()=>list.querySelectorAll('.pb-st').forEach(el=>{el.textContent=el._st()});
   rows.forEach(r=>{

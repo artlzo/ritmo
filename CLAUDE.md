@@ -69,12 +69,12 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   and follows the playing line via `followNotation()`; the grid never auto-scrolls.
 - **Layout** (`app/layouts.js`, 2026-12-20; Arturo removed sections and the sidebar): one groove, no
   sections, no Groove · Sheet switch, no sidebar. One top bar: Ritmo · title and author (opens the details
-  modal) | Play · − BPM + · "4/4 · 1/16" (`#pop-groove`: beats, note value, grid, feel, swing; `groovePanel()`)
-  · Metronome · Mixer | Practice mode · Library (popover, `#pop-lib`) · Share (Copy image first, then Print,
-  SVG, MIDI, video; a toast says "Image copied") · Settings gear. Phones: Ritmo · title · Share on top;
-  Play · − BPM + · 4/4 · 1/16 · ⋯ in a fixed bottom bar (`phoneMore()`: Metronome, Mixer, Practice mode,
-  Library, Title and author, Settings). The grid has its own toolbar (`gridExtras()`): fold | undo · redo
-  · Stickings · Toms ··· Clear. The groove on the grid is saved as you edit (`ritmo.groove`; on first load it
+  modal) | Play · − BPM + · Tap · Metronome · Mixer · Practice mode | Library (popover, `#pop-lib`) · Share (Copy
+  image first, then Print, SVG, MIDI, video; a toast says "Image copied") · Settings gear. Phones: Ritmo · title ·
+  Share · Settings on top; Play · − BPM + · Metronome · Mixer · ⋯ in a fixed bottom bar (`phoneMore()`: Practice
+  mode, Library, Title and author). The grid has its own toolbar (`gridExtras()`): fold | undo · redo | "4/4"
+  (`#pop-groove`: beats, note value) · "1/16" (`#pop-feel`: grid, feel, swing; Arturo: no dot between them) |
+  Stickings · Toms ··· Clear. The groove on the grid is saved as you edit (`ritmo.groove`; on first load it
   takes the open section of the old `ritmo.song`).
   Settings (gear) is one small modal (`buildSettings()`): appearance, plus Staff lines 5 / 3 / 1
   (`ritmo.staff`; `staffLines()` in notation.js redraws the engine's 5-line staff in the SVG, notes don't move;

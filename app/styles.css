@@ -1240,15 +1240,16 @@ body.pmo-on{overflow:hidden}
   .lay-e .ly-pb-left .ly-meta{display:block;margin-left:var(--sp-2);padding:0 var(--sp-2)}
   .lay-e .ly-pb-left .ly-meta::before{display:none}
   .lay-e .ly-pb-left .ly-meta-txt{height:100%;align-items:center}
-  .lay-e .ly-playbar #practiceBtn,.lay-e .ly-playbar #libBtn,.lay-e .ly-playbar #settingsBtn{display:none}
+  .lay-e .ly-playbar #practiceBtn,.lay-e .ly-playbar #libBtn{display:none}
+  .lay-e .ly-playbar #settingsBtn{display:inline-flex;width:var(--ctl-h);height:var(--ctl-h)}
   .lay-e .ly-playbar #exportBtn{display:inline-flex;width:var(--ctl-h);height:var(--ctl-h)}
   /* the transport: a bar at the bottom */
   .lay-e .ly-playbar .ly-transport{position:fixed;left:0;right:0;bottom:0;z-index:200;justify-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:4px;
     height:calc(60px + env(safe-area-inset-bottom));padding:0 10px env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--brd)}
-  .lay-e .ly-playbar .ly-tempo{flex:1;justify-content:space-between;gap:2px}
-  .lay-e .ly-playbar .ly-tempo .ly-cap-sep{display:none}
-  .lay-e .ly-playbar .ly-split,.lay-e .ly-playbar #mixCtrl{display:none}
-  .lay-e .ly-playbar .ly-groove{display:inline-flex}
+  .lay-e .ly-playbar .ly-tempo{flex:1;justify-content:flex-start;gap:2px}
+  .lay-e .ly-playbar .ly-tempo .ly-cap-sep{display:block;margin:0 auto 0 6px;visibility:hidden} /* pushes metronome · mixer right */
+  .lay-e .ly-playbar .ly-split,.lay-e .ly-playbar #mixCtrl{display:flex}
+  .lay-e .ly-playbar .ly-split>.ly-icon,.lay-e .ly-playbar #mixBtn{display:inline-flex;width:var(--ctl-h);height:var(--ctl-h)}
   .lay-e .ly-playbar .ly-pbmore{display:flex}
   .lay-e .main{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
   /* menus from the bottom bar open as cards above it; from the top bar, under it */
@@ -1265,3 +1266,13 @@ body.pmo-on{overflow:hidden}
 .lay-e #pop-export #copyPngBtn,:root[data-accent] .lay-e #pop-export #copyPngBtn{width:100%;height:auto;min-height:var(--row-h);padding:0 var(--row-px);justify-content:flex-start;white-space:nowrap;background:transparent;box-shadow:none;border:0;color:var(--pri)}
 .lay-e #pop-export #copyPngBtn:hover{background:var(--hov-soft)}
 .lay-e #pop-export #copyPngBtn [data-icon]{display:inline-block}
+
+/* time signature and grid: two text buttons in the grid toolbar, after undo · redo (Arturo: no dot) */
+.lay-e .gt-ctl{display:flex}
+.lay-e .gt-txt{padding:0 8px;color:var(--pri);font-variant-numeric:tabular-nums}
+.lay-e .gt-txt:hover,.lay-e .gt-txt.on{background:var(--hov-soft)}
+.lay-e .gt .pop{bottom:calc(100% + 8px)}
+
+.lay-e .ly-tap{padding:0 8px;font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--sec)}
+@media(max-width:640px){.lay-e .ly-tap,.lay-e .ly-playbar .ly-transport #practiceBtn{display:none}}
+.lay-e .gt-txt b{font-weight:inherit}
