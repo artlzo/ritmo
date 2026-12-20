@@ -1200,9 +1200,18 @@ body.pmo-on{overflow:hidden}
    Docked on the left on desktop; a sheet over the music on phones. Same rows as the sidebar. */
 .pmo-side{position:fixed;z-index:6;top:0;right:0;bottom:0;width:340px;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--brd);box-shadow:-12px 0 32px -8px rgba(0,0,0,.14);transform:translateX(104%);visibility:hidden;transition:transform .22s cubic-bezier(.2,.8,.2,1),visibility 0s .22s,opacity .5s}
 .pmo.pmo-side-on .pmo-side{transform:none;visibility:visible;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .5s} /* slides in over the music; nothing under it moves */
-.pmo-side-h{display:flex;align-items:center;justify-content:space-between;flex:none;height:60px;padding:0 var(--sp-3) 0 20px;font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--pri)}
+.pmo-side-h{display:flex;align-items:flex-end;justify-content:space-between;flex:none;height:60px;padding:0 var(--sp-3) 0 20px;border-bottom:1px solid var(--brd);font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--pri)}
+.pmo-side-h .aa-tabs{border-bottom:0;gap:20px}
+.pmo-side-h .pmo-ib{align-self:center}
 .pmo-side-close{display:none!important}
-.pmo-side-scroll{flex:1;min-height:0;overflow-y:auto;border-top:1px solid var(--brd)}
+.pmo-side-scroll{flex:1;min-height:0;overflow-y:auto}
+.pmo-tab[hidden]{display:none}
+.pmo-side .aa-sections>.aa-collapse{padding-inline:20px}
+.pmo-side .aa-collapse>summary{min-height:48px;font-size:var(--fs-sm);font-weight:var(--fw-semi)}
+.pmo-side .aa-collapse-actions .tog{margin-right:4px}
+.pmo-side .pmo-perm{padding:var(--sp-4) 20px;border-bottom:1px solid var(--aa-border-primary)}
+.pmo-side .pmo-perm[hidden]{display:none}
+.pmo-side .pmo-perm+.aa-collapse{border-top:0}
 .pmo-side .ly-sec-body.pmo-sb{gap:var(--sp-2);padding:0 20px var(--sp-4)}
 .pmo-side .gp-row{grid-template-columns:104px minmax(0,1fr)}
 .pmo-side .gp-row+.gp-row{border-top:0}
@@ -1238,9 +1247,11 @@ body.pmo-on{overflow:hidden}
 .pmo-side .pmo-what:has(.seg-b[hidden]){grid-template-columns:repeat(2,1fr)}
 .pmo-side .pmo-r-sec{margin-top:var(--sp-1)}
 .pmo-side summary .tog{margin-right:var(--sp-3)}
-.pmo-modes{padding:var(--sp-4) 20px var(--sp-4)}
+.pmo-modes{padding:var(--sp-4) 20px var(--sp-4);border-bottom:1px solid var(--aa-border-primary)}
 .pmo-modes .seg.pmo-what{margin:0 0 var(--sp-2)}
 .pmo-grp-h{display:flex;align-items:flex-end;height:36px;padding:0 20px 8px;background:#F8F8F8;border-top:1px solid var(--brd-lt);border-bottom:1px solid var(--brd-lt);font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--mut)}
 .pmo-grp .ly-sec+.ly-sec{border-top:1px solid var(--brd-lt)}
 .pmo-side .pmo-grp>.ly-sec:not([hidden]):first-of-type,.pmo-grp-h+.ly-sec[hidden]+.ly-sec{border-top:0}
-.pmo-side .pmo-perm .pmo-perm-slot{padding-top:var(--sp-4)}
+.pmo-side .pmo-perm .pmo-perm-slot{padding-top:0}
+.pmo-side .pmo-perm-slot>.perm-body>:first-child{margin-top:0}.pmo-side .pmo-perm{padding-top:var(--sp-3)}
+.pmo-side .pmo-perm .perm-body>.pop-sub:first-child{margin-top:0;padding-top:0}

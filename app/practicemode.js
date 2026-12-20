@@ -475,20 +475,22 @@ function pmoRange(){
   return [Math.min(PMO_P.from,t),t];
 }
 const pmoTrainer=()=>PMO_P.loop&&PMO_P.trainer;
+// A section that folds: the design system's collapse (an on/off switch can sit in its header)
 function pmoSideSec(key,name,open,html,sw){
-  return `<details class="ly-sec pmo-ss" data-s="${key}"${open?' open':''}><summary><span class="ly-sec-t">${name}</span>${sw?pmoSw(sw):''}${CARET}</summary><div class="ly-sec-body pmo-sb"><div class="gp">${html}</div></div></details>`;
+  return `<details class="aa-collapse pmo-ss" data-s="${key}"${open?' open':''}><summary>${name}${sw?`<span class="aa-collapse-actions">${pmoSw(sw)}</span>`:''}</summary><div class="aa-collapse-body pmo-sb"><div class="gp">${html}</div></div></details>`;
 }
 function pmoGr(l,c,cls){return `<div class="gp-row${cls?' '+cls:''}"><span class="gp-l">${l}</span><div class="gp-c">${c}</div></div>`}
 function pmoNum(k,min,max,lbl,u){return `<label class="pr-f"><span class="pr-lbl">${lbl}</span><input type="number" class="pr-in" data-k="${k}" min="${min}" max="${max}" inputmode="numeric" aria-label="${lbl}"><span class="pr-u">${u}</span></label>`}
 function pmoBuildSide(side){
+  // Two tabs (the design system's): Practice = the mode and its options; Settings = what applies to every mode
   side.innerHTML=
-    `<div class="pmo-side-h"><span>Practice</span><button type="button" class="pmo-ib pmo-side-x pmo-side-hide" data-a="settings" aria-label="Hide the panel">${ico('panel-right-close')}</button><button type="button" class="pmo-ib pmo-side-x pmo-side-close" data-a="settings" aria-label="Close">${ico('x')}</button></div>
-    <div class="pmo-side-scroll">`+
-    // the mode: what you practice. Its own options follow, then what applies to every mode
-    `<div class="pmo-modes">`+pmoSeg('what',[['groove','Groove'],['song','Song'],['perm','Permutations']]).replace('class="seg pmo-seg"','class="seg pmo-seg pmo-what"')+
+    `<div class="pmo-side-h"><div class="aa-tabs" role="tablist" aria-label="Practice panel"><button type="button" role="tab" aria-selected="true" data-tab="practice">Practice</button><button type="button" role="tab" aria-selected="false" tabindex="-1" data-tab="settings">Settings</button></div><button type="button" class="pmo-ib pmo-side-x pmo-side-hide" data-a="settings" aria-label="Hide the panel">${ico('panel-right-close')}</button><button type="button" class="pmo-ib pmo-side-x pmo-side-close" data-a="settings" aria-label="Close">${ico('x')}</button></div>
+    <div class="pmo-side-scroll">
+    <div class="pmo-tab" data-tab="practice" role="tabpanel">
+    <div class="pmo-modes">`+pmoSeg('what',[['groove','Groove'],['song','Song'],['perm','Permutations']]).replace('class="seg pmo-seg"','class="seg pmo-seg pmo-what"')+
       `<p class="pmo-note pmo-what-note"></p></div>
-    <div class="pmo-grp"><div class="pmo-grp-h pmo-mode-h"></div>`+
-    `<div class="ly-sec pmo-ss pmo-perm" data-s="perm"><div class="ly-sec-body pmo-sb pmo-perm-slot"></div></div>`+
+    <div class="aa-sections">`+
+    `<div class="pmo-ss pmo-perm" data-s="perm"><div class="pmo-perm-slot"></div></div>`+
     pmoSideSec('loop','Loop',true,
       pmoGr('From','<select class="sel pmo-sel" data-k="from" aria-label="First measure"></select>','pmo-r-loop')+
       pmoGr('To','<select class="sel pmo-sel" data-k="to" aria-label="Last measure"></select>','pmo-r-loop')+
@@ -497,19 +499,25 @@ function pmoBuildSide(side){
     pmoSideSec('trainer','Speed trainer',true,
       `<div class="pr-grid pmo-train">${pmoNum('tStart',40,240,'Start','BPM')}${pmoNum('tTarget',40,240,'Target','BPM')}${pmoNum('tStep',1,40,'Step','BPM')}${pmoNum('tEvery',1,32,'Every','loops')}</div>`+
       '<p class="pmo-note pmo-train-note"></p>','trainer')+
-    `</div><div class="pmo-grp"><div class="pmo-grp-h">All modes</div>`+
-    pmoSideSec('click','Count-in and click',false,
+    `</div></div>
+    <div class="pmo-tab" data-tab="settings" role="tabpanel" hidden><div class="aa-sections">`+
+    pmoSideSec('click','Count-in and click',true,
       pmoGr('Count-in',pmoSeg('count',[[0,'Off'],[1,'1 bar'],[2,'2 bars']]))+
       pmoGr('Click',pmoSw('click'))+
       pmoGr('Rate',pmoSeg('rate',[['4','4th'],['8','8th'],['3','Trip'],['16','16th']]),'pmo-r-rate'))+
-    `<details class="ly-sec pmo-ss" data-s="mix"><summary><span class="ly-sec-t">Mixer</span>${CARET}</summary><div class="ly-sec-body pmo-sb pmo-mix-slot"></div></details>`+
-    pmoSideSec('view','View',false,
+    `<details class="aa-collapse pmo-ss" data-s="mix" open><summary>Mixer</summary><div class="aa-collapse-body pmo-sb pmo-mix-slot"></div></details>`+
+    pmoSideSec('view','View',true,
       pmoGr('Direction',pmoSeg('dir',[['down','Down'],['row','Sideways']]))+
       pmoGr('Measures',pmoSeg('across',[[1,'1'],[2,'2'],[3,'3'],[4,'4']]))+
       pmoGr('Stickings',pmoSw('stick'))+
       pmoGr('Dim other parts',pmoSw('focus'))+
       pmoGr('Hide controls',pmoSw('hide')))+
-    `</div></div>`;
+    `</div></div></div>`;
+  side.querySelectorAll('[role="tab"]').forEach(t=>t.addEventListener('click',()=>{
+    side.querySelectorAll('[role="tab"]').forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1});
+    side.querySelectorAll('.pmo-tab').forEach(x=>x.hidden=x.dataset.tab!==t.dataset.tab);
+    side.querySelector('.pmo-side-scroll').scrollTop=0;
+  }));
   const reload=()=>{const was=PMO.playing;if(was) pmoStop();pmoLoad();pmoRender();pmoSyncSide();if(was) pmoPlay()};
   side.addEventListener('click',e=>{
     // a switch in a section's header flips itself, not the section
@@ -557,7 +565,6 @@ function pmoSyncSide(){
   segWhat.querySelector('[data-v="perm"]').disabled=!ok44;
   p.querySelector('[data-s="perm"]').hidden=PMO_P.what!=='perm';
   const n=PMO.ord.length,secN=new Set(PMO.bars.map(b=>b.si)).size;
-  p.querySelector('.pmo-mode-h').textContent={groove:'Groove options',song:'Song options',perm:'Permutation options'}[PMO_P.what];
   p.querySelector('.pmo-what-note').textContent=
     PMO_P.what==='perm'?'Measure 1 of the groove becomes a practice sheet: the hi-hat stays, and the kick or snare moves through every variation. Your groove isn\u2019t changed.'
     :PMO_P.what==='song'?'Every section in order, each repeat written out.'
