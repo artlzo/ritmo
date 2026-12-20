@@ -296,9 +296,13 @@ function pmoFocus(jump){
   if(down){ // the line you're on near the top, the next lines under it
     const top=p.grp.offsetTop,read=16; // the line you're on starts the page: no half-cut line above it
     v=`translate(${Math.round((W-tr.offsetWidth)/2)}px,${Math.round(read-top)}px)`;
+    // a line that would be cut by the bottom edge stays hidden until the page moves up to it
+    const dy=read-top;
+    PMO.track.querySelectorAll('.pmo-sec').forEach(g=>g.classList.toggle('pmo-cut',g.offsetTop+dy+g.offsetHeight>H));
   }else{
     const read=Math.max(innerWidth<900?16:24,W*.04);
     v=`translateX(${Math.round(read-p.el.offsetLeft)}px)`; // the track is the measures' offset parent
+    PMO.track.querySelectorAll('.pmo-cut').forEach(g=>g.classList.remove('pmo-cut'));
   }
   if(jump){tr.style.transition='none';tr.style.transform=v;void tr.offsetWidth;tr.style.transition=''}
   else tr.style.transform=v;
