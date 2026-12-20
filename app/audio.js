@@ -298,5 +298,5 @@ async function togglePlay(){
 
 function renderPlayBtn(){
   const b=document.getElementById('playBtn'),i=document.getElementById('playIco');
-  b.classList.toggle('on',isPlaying);i.className='ph-fill '+(isPlaying?'ph-pause':'ph-play');
+  b.classList.toggle('on',isPlaying);i.dataset.icon=isPlaying?'pause':'play';
 }

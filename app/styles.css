@@ -1,5 +1,4 @@
-/* Icons: Phosphor's icon font from aa-controls (icons.css), sized by font-size */
-.ph,.ph-fill{display:inline-block;width:1em;height:1em;line-height:1;flex-shrink:0;vertical-align:-.125em}
+/* icons: <i data-icon> (Lucide), base size and line from aa-controls.css; sized here by font-size */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 /* hidden always hides, even where a class sets display (an invisible practice-mode layer used to stay on top and eat every click) */
 [hidden]{display:none!important}
@@ -91,7 +90,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,s
 .tb-actions{margin-left:auto;display:flex;align-items:center;gap:2px}
 .topbtn{width:var(--ico-slot);height:var(--ico-slot);border:none;background:transparent;border-radius:var(--r);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--sec);transition:background .12s,color .12s}
 .topbtn:hover,.topbtn.on{background:var(--bg-c);color:var(--pri)}
-.topbtn .ph{font-size:var(--ico);line-height:1} /* same icon size as the toolbar */
+.topbtn [data-icon]{font-size:var(--ico);line-height:1} /* same icon size as the toolbar */
 /* top-bar popovers open downward, right-aligned.
    .pop.pop-tr (not .pop-tr): must outrank the later .pop base rule, whose
    bottom:calc(100%+12px) would otherwise combine with our top and collapse
@@ -154,7 +153,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,s
 }
 .tb-btn:hover{background:var(--bg-c);color:var(--pri)}
 .tb-btn:active{transform:scale(.95)}
-.tb-btn .ph{font-size:var(--ico);line-height:1;flex-shrink:0}
+.tb-btn [data-icon]{font-size:var(--ico);line-height:1;flex-shrink:0}
 .tb-btn.tb-play{background:var(--pri);color:var(--on-pri);width:40px;box-shadow:var(--sh-xs)}
 .tb-btn.tb-play:hover{background:var(--pri-h)}
 .tb-btn.tb-play.on{background:var(--sec)}
@@ -250,13 +249,13 @@ body.perm-on .g-meas-add{visibility:hidden} /* keeps its space, so the grid stay
 /* top-right corner of its measure: right edge flush with the last cell, 6px above the beat labels */
 .g-meas-x{position:absolute;top:-26px;right:0;width:20px;height:20px;border:none;background:transparent;color:var(--ico-c);border-radius:var(--r);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .1s,color .1s;z-index:3}
 .g-meas-x:hover{background:var(--bg-c);color:var(--pri)}
-.g-meas-x .ph{font-size:var(--ico)}
+.g-meas-x [data-icon]{font-size:var(--ico)}
 /* hovering a measure's ✕ fades the cells it would remove */
 .cell.rm-pre{opacity:.3}
 /* ghost add button, vertically centered to the right of the last measure */
 .g-meas-add{width:32px;height:32px;flex-shrink:0;border:1px dashed var(--brd);border-radius:var(--r);background:transparent;color:var(--ico-c);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .12s,color .12s,background .12s}
 .g-meas-add:hover{border-color:var(--brd-h);color:var(--pri);background:var(--bg-c)}
-.g-meas-add .ph{font-size:var(--ico)}
+.g-meas-add [data-icon]{font-size:var(--ico)}
 
 /* ─── MAIN: the desk (notation on a sheet of paper) over the dock (grid) ─── */
 .main{flex:1;display:flex;flex-direction:column;min-height:0;min-width:0}
@@ -275,8 +274,8 @@ body.perm-on .g-meas-add{visibility:hidden} /* keeps its space, so the grid stay
    Centered without a transform so its edges stay on whole pixels. */
 .dock-tab{display:flex;position:absolute;left:0;right:0;bottom:calc(100% + 12px);width:max-content;margin:0 auto;align-items:center;gap:6px;height:30px;padding:0 14px 0 11px;border:1px solid var(--brd);border-radius:var(--r);background:var(--surf);font-family:inherit;font-weight:var(--fw-medium);font-size:var(--fs-xs);color:var(--sec);cursor:pointer;box-shadow:var(--sh-sm);transition:color .12s}
 .dock-tab:hover{color:var(--pri)}
-.dock-tab .ph{font-size:var(--ico);transition:transform .15s}
-body.grid-hidden .dock-tab .ph{transform:rotate(180deg)}
+.dock-tab [data-icon]{font-size:var(--ico);transition:transform .15s}
+body.grid-hidden .dock-tab [data-icon]{transform:rotate(180deg)}
 /* folded: still laid out (0 height, clipped) so the staff keeps its size and place */
 body.grid-hidden .dock{padding:0;box-shadow:none;border-top-color:transparent}
 body.grid-hidden .grid-outer{height:0;overflow:hidden}
@@ -427,7 +426,7 @@ body.grid-hidden .grid-outer{height:0;overflow:hidden}
 .mix-rng::-webkit-slider-thumb{margin:0 0 0 -6px}
 .mix-mute{width:var(--ico-slot);height:var(--ico-slot);border:0;background:transparent;border-radius:var(--rs);color:var(--ico-c);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .12s,color .12s}
 .mix-mute:hover{background:var(--hov-soft);color:var(--pri)}
-.mix-mute .ph{font-size:var(--ico)}
+.mix-mute [data-icon]{font-size:var(--ico)}
 .mix-lbl{font-size:var(--fs-xs);line-height:var(--lh-xs);font-weight:var(--fw-medium);color:var(--sec);white-space:nowrap}
 .mix-row.muted .mix-v{color:var(--mut)}
 .mix-row.muted .mix-mute{background:var(--seg-on);color:var(--pri);box-shadow:var(--sh-xs)}
@@ -453,10 +452,10 @@ body.grid-hidden .grid-outer{height:0;overflow:hidden}
 .lay .ly-ib{display:inline-flex;align-items:center;gap:6px;height:var(--ico-slot);padding:0 10px;border:0;border-radius:var(--r);background:transparent;font-family:inherit;font-weight:var(--fw-medium);font-size:var(--fs-sm);color:var(--ico-c);cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums;transition:background .12s,color .12s,box-shadow .12s}
 .lay .ly-ib:hover{background:var(--hov-soft);color:var(--pri)}
 .lay .ly-ib.on{background:var(--seg-on);color:var(--pri);box-shadow:var(--seg-on-sh)}
-.lay .ly-ib .ph{font-size:var(--ico)}
+.lay .ly-ib [data-icon]{font-size:var(--ico)}
 .lay .ly-ib .ly-car{font-size:var(--ico-xs);color:var(--mut);margin-right:-2px}
 .lay .ly-ib.ly-icon{width:var(--ico-slot);padding:0;justify-content:center}
-.lay .ly-ib.ly-icon .ph{font-size:var(--ico)}
+.lay .ly-ib.ly-icon [data-icon]{font-size:var(--ico)}
 .lay .ly-ib .ly-lbl{color:var(--pri)}
 /* a dot when something inside is on (stickings, permutations, a changed mix) */
 .ly-dot{display:none;width:6px;height:6px;border-radius:50%;background:var(--pri);margin-left:-2px}
@@ -476,16 +475,16 @@ body.grid-hidden .grid-outer{height:0;overflow:hidden}
 .ly-primary{display:inline-flex;align-items:center;gap:var(--sp-2);height:var(--ctl-h);padding:0 var(--sp-3);border:0;border-radius:var(--r);background:var(--pri);color:var(--on-pri);font-family:inherit;font-weight:var(--fw-medium);font-size:var(--fs-sm);cursor:pointer;box-shadow:var(--sh-xs);white-space:nowrap;transition:background .12s,transform .08s}
 .ly-primary:hover{background:var(--pri-h)}
 .ly-primary:active{transform:scale(.98)}
-.ly-primary .ph{font-size:var(--ico)}
+.ly-primary [data-icon]{font-size:var(--ico)}
 
 /* transport: Play · − 80 BPM + · metronome ▾ */
 .ly-transport{display:flex;align-items:center;gap:var(--sp-2)}
 .lay .ly-transport .tb-play{width:var(--ctl-h);height:var(--ctl-h);min-width:var(--ctl-h);padding:0;margin:0;border-radius:var(--r);box-shadow:none} /* on its own, the same size and corners as the trays */
-.lay .ly-transport .tb-play .ph-fill,.gt-play .tb-play .ph-fill{font-size:var(--ico)}
+.lay .ly-transport .tb-play [data-icon],.gt-play .tb-play [data-icon]{font-size:var(--ico)}
 .ly-bpm{display:flex;align-items:center}
 .ly-bpm .pop-step{width:var(--ico-slot);height:var(--ico-slot);border:0;border-radius:var(--r);background:transparent;box-shadow:none;color:var(--ico-c)}
 .ly-bpm .pop-step:hover{background:var(--hov-soft);color:var(--pri)}
-.ly-bpm .pop-step .ph{font-size:var(--ico)}
+.ly-bpm .pop-step [data-icon]{font-size:var(--ico)}
 .ly-bpm .pop-bpm-v{width:38px;height:26px;padding:0;font-size:var(--fs-sm);font-weight:var(--fw-semi);text-align:center;border-radius:var(--rs);transition:background .12s,box-shadow .12s}
 .ly-bpm .pop-bpm-v:hover{background:var(--hov-soft)}
 .ly-bpm .pop-bpm-v:focus{background:var(--surf);box-shadow:0 0 0 1px var(--brd-h)} /* a plain field edge while typing: no raised pill */
@@ -507,7 +506,7 @@ body.grid-hidden .grid-outer{height:0;overflow:hidden}
 .ly-meta-t.ly-ph{color:var(--mut);font-weight:var(--fw-medium)}
 .ly-meta-a{font-size:var(--fs-xs);line-height:var(--lh-xs);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ly-meta-pen{display:flex;flex-shrink:0;color:var(--ico-c);transition:color .12s}
-.ly-meta-pen .ph{font-size:var(--ico)}
+.ly-meta-pen [data-icon]{font-size:var(--ico)}
 .ly-meta:hover .ly-meta-pen{color:var(--pri)}
 
 /* the details modal */
@@ -624,14 +623,14 @@ body.grid-hidden .grid-outer{height:0;overflow:hidden}
 .ly-gb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;min-width:28px;padding:0 6px;border:0;border-radius:var(--rs);background:transparent;color:var(--sec);font-family:inherit;font-size:var(--fs-xs);font-weight:var(--fw-medium);cursor:pointer;transition:background .12s,color .12s}
 .ly-gb:hover:not(:disabled){background:var(--hov-soft);color:var(--pri)}
 .ly-gb:disabled{color:var(--fnt);cursor:default}
-.ly-gb .ph{font-size:var(--ico)}
+.ly-gb [data-icon]{font-size:var(--ico)}
 .ly-gb-txt{padding:0 8px 0 6px;color:var(--mut)}
-.ly-gb-txt .ph{font-size:var(--ico)}
+.ly-gb-txt [data-icon]{font-size:var(--ico)}
 body.grid-hidden .ly-gridbar{display:none}
 .g-add-row{display:flex;align-items:center;height:28px;margin-top:5px}
 .g-add{position:sticky;left:0;z-index:2;width:34px;height:24px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--brd);border-radius:var(--rs);background:var(--bg);color:var(--ico-c);cursor:pointer;transition:border-color .12s,color .12s,background .12s}
 .g-add:hover{border-color:var(--brd-h);color:var(--pri);background:var(--bg-c)}
-.g-add .ph{font-size:var(--ico)}
+.g-add [data-icon]{font-size:var(--ico)}
 .row-menu .rm-cap{padding:6px var(--row-px) 4px;font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--mut)}
 .row-menu .rm-div{height:1px;margin:4px 0;background:var(--brd-lt)}
 .row-menu .rm-note{max-width:200px;white-space:normal;padding:4px var(--row-px) 6px;font-size:var(--fs-xs);line-height:var(--lh-xs);color:var(--mut)}
@@ -640,7 +639,7 @@ body.grid-hidden .ly-gridbar{display:none}
 .add-menu{min-width:200px}
 .rm-chk{display:flex;align-items:center;gap:var(--sp-2)}
 .rm-ck{width:16px;display:inline-flex;justify-content:center;visibility:hidden}
-.rm-ck .ph{font-size:var(--ico)}
+.rm-ck [data-icon]{font-size:var(--ico)}
 .rm-chk.on .rm-ck{visibility:visible}
 
 /* D · Library: grooves as small sheets, like cards in the Glaze sidebar */
@@ -699,7 +698,7 @@ body.grid-hidden .ly-gridbar{display:none}
 .ly-lib{flex:1;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--brd)}
 .ly-lib-head{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 var(--sp-3) 0 20px;flex-shrink:0;font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--pri)}
 .lay .ly-save{height:var(--ico-slot);padding:0 10px 0 8px;font-size:var(--fs-xs)}
-.lay .ly-save .ph{font-size:var(--ico)}
+.lay .ly-save [data-icon]{font-size:var(--ico)}
 .ly-lib-list{flex:1;min-height:0;overflow-y:auto;padding:0 var(--sp-3) 24px;display:flex;flex-direction:column;gap:var(--sp-2)}
 .ly-lib-grp{display:flex;align-items:center;gap:6px;padding:var(--sp-3) var(--sp-2) 0;font-size:var(--fs-xs);line-height:var(--lh-xs);font-weight:var(--fw-medium);color:var(--mut)}
 .ly-lib-grp:first-child{padding-top:0}
@@ -717,7 +716,7 @@ body.grid-hidden .ly-gridbar{display:none}
 .ly-card-nm{font-size:var(--fs-sm);line-height:var(--lh-sm);font-weight:var(--fw-medium);color:var(--pri);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ly-card-meta{font-size:var(--fs-xs);line-height:var(--lh-xs);color:var(--mut)}
 .ly-card-more{position:absolute;top:8px;right:8px;z-index:1;width:26px;height:20px;display:flex;align-items:center;justify-content:center;border:0;border-radius:var(--r);background:rgba(24,24,27,.78);color:#fff;cursor:pointer;opacity:0;transition:opacity .12s}
-.ly-card-more .ph{font-size:var(--ico)}
+.ly-card-more [data-icon]{font-size:var(--ico)}
 .ly-card:hover .ly-card-more,.ly-card.on .ly-card-more,.ly-card-more:focus-visible{opacity:1}
 .lay-d .ly-insp{width:264px}
 .lay-d .ly-insp-head{padding:var(--sp-3);height:60px;box-sizing:border-box;border-bottom:1px solid var(--brd)} /* carries the playbar's line across */
@@ -746,7 +745,7 @@ body.grid-hidden .ly-gridbar{display:none}
 .ly-sc:hover .ly-sc-more,.ly-sc.on .ly-sc-more{opacity:1}
 .ly-sc-add{flex:0 0 96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px dashed var(--brd);border-radius:var(--r);background:transparent;font-family:inherit;font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--ico-c);cursor:pointer;transition:border-color .12s,color .12s,background .12s}
 .ly-sc-add:hover{border-color:var(--brd-h);color:var(--pri);background:var(--bg-c)}
-.ly-sc-add .ph{font-size:var(--ico)}
+.ly-sc-add [data-icon]{font-size:var(--ico)}
 /* abc2svg draws each staff line's closing barline ON the svg's right edge; don't clip it */
 #notArea svg{overflow:visible}
 
@@ -764,14 +763,14 @@ body.grid-hidden .gt{border-bottom-color:transparent}
 .gt-end{justify-self:end}
 .gt-sep{width:1px;height:16px;margin:0 var(--sp-1);background:var(--brd);flex-shrink:0}
 .gt-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--ico-slot);min-width:var(--ico-slot);padding:0;border:0;border-radius:var(--r);background:transparent;color:var(--ico-c);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-medium);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .12s,color .12s}
-.gt-b .ph{font-size:var(--ico)}
+.gt-b [data-icon]{font-size:var(--ico)}
 .gt-b:has(.gt-lbl){padding:0 10px 0 8px}
 .gt-b:hover:not(:disabled){background:var(--hov-soft);color:var(--pri)}
 .gt-b:disabled{color:var(--fnt);cursor:default}
 .gt-tog.lit,.gt-tog.lit:hover:not(:disabled){background:var(--bg-c);color:var(--pri)}
 :root[data-theme="dark"] .gt-tog.lit{background:var(--seg-on)}
-.gt-fold .ph{transition:transform .15s}
-body.grid-hidden .gt-fold .ph{transform:rotate(180deg)}
+.gt-fold [data-icon]{transition:transform .15s}
+body.grid-hidden .gt-fold [data-icon]{transform:rotate(180deg)}
 .lay button.gt-b:focus{outline:none}
 .lay button.gt-b:focus-visible{outline:2px solid var(--brd-h);outline-offset:2px}
 body.song-off .ly-song{display:none}
@@ -877,7 +876,7 @@ body.song-off .ly-song{display:none}
    The loop icon is lit while Play loops, muted when it plays once (like the metronome's) */
 .ly-play-ctl{position:relative;display:flex}
 .lay .ly-play-car{color:var(--ico-c)}
-.lay .ly-play-car.looping>.ph:first-child{color:var(--pri)}
+.lay .ly-play-car.looping>[data-icon]:first-child{color:var(--pri)}
 .ly-playbar .ly-play-ctl .pop{left:-3px;right:auto;transform:none}
 .pop-play{width:312px;min-width:0}
 .pop-play .pr{gap:var(--sp-4)}
@@ -968,7 +967,7 @@ body.song-off .ly-song{display:none}
 .lay-e .ly-playbar .ly-ib.on,.lay-e .ly-playbar .ly-ib.on:hover,.lay-e .ly-split:has(.ly-car-btn.on){background:var(--hov-soft);box-shadow:none;color:var(--pri)}
 .lay-e .ly-split:has(.ly-icon.lit){background:transparent;box-shadow:none}
 .lay-e .ly-split .ly-icon.lit,.lay-e .ly-split .ly-icon.lit:hover{color:var(--on-ink)}
-.lay-e .ly-play-car.looping>.ph:first-child,.lay-e .ly-play-car.looping:hover{color:var(--on-ink)}
+.lay-e .ly-play-car.looping>[data-icon]:first-child,.lay-e .ly-play-car.looping:hover{color:var(--on-ink)}
 .lay-e .gt-tog.lit,.lay-e .gt-tog.lit:hover:not(:disabled),:root[data-theme="dark"] .lay-e .gt-tog.lit{background:transparent;color:var(--on-ink)}
 .lay-e .gt-tog.lit:hover:not(:disabled){background:var(--hov-soft)}
 /* icon-only, ghost: Mixer, Share, Copy image, and the grid bar; square 32px slots */
@@ -999,14 +998,14 @@ body.song-off .ly-song{display:none}
    Groove · Sheet is a two-icon switch at the playbar's left end; phones: ☰ · ▶ − 80 + · ⋯ */
 .lay-e .ly-transport .tb-play,.lay-e .ly-playbar .tb-play{border-radius:50%}
 .lay-e .ly-view .seg-b{padding:0;width:36px;justify-content:center}
-.lay-e .ly-view .seg-b .ph{font-size:var(--ico)}
+.lay-e .ly-view .seg-b [data-icon]{font-size:var(--ico)}
 .lay-e .ly-split .ly-icon.on{background:var(--hov-soft);color:var(--pri)}
 .lay-e .ly-split .ly-icon.lit.on{color:var(--on-ink)}
 .pop-metro .ly-blk{margin:var(--sp-3) 0 var(--sp-1)}
 .pop-metro .ly-blk-h{display:block;margin-bottom:var(--sp-2)}
 .ly-pbmore{display:none}
 .pb-row{display:flex;align-items:center;gap:var(--sp-3)}
-.pb-row .ph{font-size:var(--ico);color:var(--ico-c)}
+.pb-row [data-icon]{font-size:var(--ico);color:var(--ico-c)}
 .pb-lb{flex:1;text-align:left}
 .pb-st{color:var(--mut);font-size:var(--fs-sm)}
 .pb-row .pb-car{font-size:var(--ico-xs);color:var(--mut)}
@@ -1057,7 +1056,7 @@ body.song-off .ly-song{display:none}
 /* ─── ABOUT ─── from Settings (app/about.js): the RITMO wordmark is drum tab, and it plays */
 .ly-set-f{justify-content:space-between;align-items:center}
 .ab-open{display:inline-flex;align-items:center;gap:6px;height:var(--ctl-h);padding:0 var(--sp-2);margin-left:calc(-1 * var(--sp-2));border:0;border-radius:var(--r);background:transparent;font-family:inherit;font-weight:var(--fw-medium);font-size:var(--fs-sm);color:var(--sec);cursor:pointer;transition:background .12s,color .12s}
-.ab-open .ph{font-size:16px;color:var(--ico-c)}
+.ab-open [data-icon]{font-size:16px;color:var(--ico-c)}
 .ab-open:hover{background:var(--hov-soft);color:var(--pri)}
 .ab{width:400px;gap:20px}
 .ab-head{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);margin:-20px -20px 0;padding:36px 16px 32px;border-bottom:1px solid var(--brd);background:var(--desk);border-radius:var(--r) var(--r) 0 0}
@@ -1104,7 +1103,7 @@ body.pmo-on{overflow:hidden}
 .pmo-hints kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;margin-right:4px;border:1px solid #d4d4d8;border-bottom-width:2px;border-radius:5px;background:#fafafa;font-family:inherit;font-size:11px;font-weight:var(--fw-medium);line-height:1;color:#3f3f46}
 .pmo-hints kbd+kbd{margin-left:-2px}
 .pmo-ib{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--ico-slot);height:var(--ico-slot);padding:0;border:0;border-radius:var(--r);background:transparent;font-family:inherit;font-weight:var(--fw-medium);font-size:var(--fs-sm);color:var(--ico-c);cursor:pointer;transition:background .12s,color .12s}
-.pmo-ib .ph{font-size:var(--ico)}
+.pmo-ib [data-icon]{font-size:var(--ico)}
 .pmo-ib:hover{background:var(--hov-soft);color:var(--pri)}
 .pmo-ib[aria-expanded="true"]{background:var(--seg-on);color:var(--pri);box-shadow:var(--seg-on-sh)}
 /* the stage: one row, the measure you're on at the reading position on the left */
@@ -1149,7 +1148,7 @@ body.pmo-on{overflow:hidden}
 .pmo-play{display:grid;place-items:center;flex:none;width:var(--ctl-h);height:var(--ctl-h);padding:0;border:0;border-radius:50%;background:var(--hov-soft);color:var(--pri);cursor:pointer;transition:background .12s,transform .08s}
 .pmo-play:hover{background:var(--brd)}
 .pmo-play:active{transform:scale(.96)}
-.pmo-play .ph{font-size:16px}
+.pmo-play [data-icon]{font-size:16px}
 .pmo-sep{width:1px;height:16px;background:var(--brd);flex:none}
 .pmo-stp{display:flex;align-items:center}
 .pmo-bpm{display:flex;align-items:baseline;gap:4px;padding:0 4px;font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--mut)}
@@ -1191,7 +1190,7 @@ body.pmo-on{overflow:hidden}
    is two ghost icons, the picked one in the accent ink, no tray */
 .lay-e .ly-playbar .tb-play,:root[data-accent] .lay-e .ly-playbar .tb-play{background:var(--hov-soft);color:var(--pri);box-shadow:none}
 .lay-e .ly-playbar .tb-play:hover,:root[data-accent] .lay-e .ly-playbar .tb-play:hover,.lay-e .ly-playbar .tb-play.on{background:var(--brd)}
-.lay-e .ly-playbar .tb-play .ph-fill{font-size:16px}
+.lay-e .ly-playbar .tb-play [data-icon]{font-size:16px}
 .lay-e .ly-pb-left .ly-view{height:auto;padding:0;gap:4px;align-items:center;background:none}
 .lay-e .ly-pb-left .ly-view .seg-b{width:var(--ico-slot);height:var(--ico-slot);border-radius:var(--r);background:none;box-shadow:none}
 .lay-e .ly-pb-left .ly-view .seg-b:hover{background:var(--hov-soft);color:var(--pri)}

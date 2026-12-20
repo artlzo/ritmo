@@ -29,11 +29,11 @@ let LAYOUT='';
 
 const lq=s=>document.querySelector(s);
 function mk(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
-// Icons: Phosphor from aa-controls (icons.css), Regular; Fill only for play and pause. Ritmo's names are
-// Phosphor names, except these few Ritmo-only ones (Phosphor has no drum: toms = cylinder).
-const ICO_AS={'play-fill':'play','pause-fill':'pause',groove:'music-notes',practice:'monitor-play','zoom-in':'magnifying-glass-plus','zoom-out':'magnifying-glass-minus','circles-three':'cylinder'};
-const ico=(n,cls)=>`<i class="${/-fill$/.test(n)?'ph-fill':'ph'} ph-${ICO_AS[n]||n}${cls?' '+cls:''}" aria-hidden="true"></i>`;
-const CARET=ico('caret-down','ly-car');
+// Icons: Lucide, drawn by aa-controls' icons.js (also ones added later). Ritmo's names are Lucide names,
+// except these few Ritmo-only ones; a -fill name is drawn filled (play, pause only).
+const ICO_AS={'play-fill':'play','pause-fill':'pause',groove:'music',practice:'monitor-play',toms:'drum'};
+const ico=(n,cls)=>`<i data-icon="${ICO_AS[n]||n}"${/-fill$/.test(n)?' data-icon-fill':''}${cls?` class="${cls}"`:''} aria-hidden="true"></i>`;
+const CARET=ico('chevron-down','ly-car');
 const ctrlOf=sel=>lq(sel).closest('.tb-ctrl');
 
 function wireLayouts(){
@@ -99,7 +99,7 @@ let LY={};
 function layoutCommon(){
   // Score title + author as text, with a pencil; both open the details modal
   LY.meta=mk('button','ly-meta');LY.meta.type='button';LY.meta.title='Edit title and author';
-  LY.meta.innerHTML='<span class="ly-meta-txt"><span class="ly-meta-t"></span><span class="ly-meta-a"></span></span><span class="ly-meta-pen">'+ico('pencil-simple')+'</span>';
+  LY.meta.innerHTML='<span class="ly-meta-txt"><span class="ly-meta-t"></span><span class="ly-meta-a"></span></span><span class="ly-meta-pen">'+ico('pencil')+'</span>';
   LY.meta.addEventListener('click',openDetails);
   buildDetailsModal();
   ctrlOf('#detailsBtn').classList.add('ly-gone');
@@ -130,11 +130,11 @@ function layoutCommon(){
   ctrlOf('[data-pop="bpm"]').classList.add('ly-gone');
   // Output: Share ▾ (quiet) and Copy image (the one filled button)
   const cp=lq('#copyPngBtn');cp.className='ly-primary';cp.innerHTML=ico(LAYOUT==='e'?'copy':'image')+'<span>Copy image</span>';
-  trayBtn(lq('#exportBtn'),'export','Share',{caret:false});lq('#exportBtn').classList.add('ly-outline');
+  trayBtn(lq('#exportBtn'),'share','Share',{caret:false});lq('#exportBtn').classList.add('ly-outline');
   lq('#shareBtn').classList.add('ly-gone'); // no Copy link
   lq('#moreBtn').className='ly-ib ly-ghost ly-icon';
   // Settings: a gear beside ⋯ (it travels with it); Studio's ⋯ had nothing else left, so it goes
-  LY.gear=mk('button','ly-ib ly-ghost ly-icon',ico('gear-six'));LY.gear.type='button';LY.gear.id='settingsBtn';
+  LY.gear=mk('button','ly-ib ly-ghost ly-icon',ico('settings'));LY.gear.type='button';LY.gear.id='settingsBtn';
   LY.gear.title='Settings';LY.gear.setAttribute('aria-label','Settings');LY.gear.setAttribute('aria-haspopup','dialog');
   LY.gear.addEventListener('click',e=>{e.stopPropagation();openSettings()});
   ctrlOf('#moreBtn').insertBefore(LY.gear,lq('#moreBtn'));
@@ -240,20 +240,20 @@ function gridExtras(){
     b.type='button';b.title=title;b.setAttribute('aria-label',label||title);b.addEventListener('click',fn);return b};
   // fold | undo · redo
   const left=mk('div','gt-grp gt-left');
-  const fold=lq('#dockTab');fold.className='gt-b gt-fold';fold.innerHTML=ico('caret-down'); // keeps its id and listener
+  const fold=lq('#dockTab');fold.className='gt-b gt-fold';fold.innerHTML=ico('chevron-down'); // keeps its id and listener
   fold.setAttribute('aria-label','Show or hide the grid');fold.setAttribute('aria-expanded',String(!gridHidden));
-  LY.undo=btn('arrow-counter-clockwise','Undo (⌘Z)',()=>undo());
-  LY.redo=btn('arrow-clockwise','Redo (⌘Y)',()=>redo());
+  LY.undo=btn('undo-2','Undo (⌘Z)',()=>undo());
+  LY.redo=btn('redo-2','Redo (⌘Y)',()=>redo());
   left.append(fold,mk('span','gt-sep'),LY.undo,LY.redo);
   // what's shown and heard: on / off
   const tog=mk('div','gt-grp gt-mid');
   const t=(icon,label,title,fn)=>{const b=btn(icon,title,fn,label,'gt-tog');b.setAttribute('aria-pressed','false');tog.appendChild(b);return b};
-  LY.gtStick=t('hand-tap','Stickings','Stickings row on / off',()=>{S.showStick=!S.showStick;syncAll()});
-  LY.gtToms=t('circles-three','Toms','Toms rows on / off',()=>{S.showToms=!S.showToms;syncAll()});
-  if(LY.song) LY.gtSec=t('cards','Sections','Show or hide the song sections',()=>{setSongOff(!songOff());LY.refHist()});
+  LY.gtStick=t('hand','Stickings','Stickings row on / off',()=>{S.showStick=!S.showStick;syncAll()});
+  LY.gtToms=t('toms','Toms','Toms rows on / off',()=>{S.showToms=!S.showToms;syncAll()});
+  if(LY.song) LY.gtSec=t('layers','Sections','Show or hide the song sections',()=>{setSongOff(!songOff());LY.refHist()});
   // Clear, on its own at the end
   const end=mk('div','gt-grp gt-end');
-  end.appendChild(btn('trash','Clear all notes',()=>lq('#clearBtn').click(),'Clear'));
+  end.appendChild(btn('trash-2','Clear all notes',()=>lq('#clearBtn').click(),'Clear'));
   gt.append(left,tog,end);
   LY.refHist=()=>{
     LY.undo.disabled=!undoStack.length;LY.redo.disabled=!redoStack.length;
@@ -394,8 +394,8 @@ function layoutE(){
   playbar(main);
   // the playbar's left end: show the sidebar (when it's folded away)
   const left=lq('.ly-playbar').firstElementChild;left.className='ly-pb-left';
-  const open=mk('button','ly-ib ly-icon ly-ghost ly-side-open',ico('sidebar-simple'));open.type='button';open.title='Show the sidebar';
-  const hide=mk('button','ly-ib ly-icon ly-ghost',ico('sidebar-simple'));hide.type='button';hide.title='Hide the sidebar';
+  const open=mk('button','ly-ib ly-icon ly-ghost ly-side-open',ico('panel-left'));open.type='button';open.title='Show the sidebar';
+  const hide=mk('button','ly-ib ly-icon ly-ghost',ico('panel-left'));hide.type='button';hide.title='Hide the sidebar';
   lq('.ly-side-head').insertBefore(hide,lq('.ly-side-head').lastChild);
   const setSide=off=>{document.body.classList.toggle('side-off',off);try{localStorage.setItem('ritmo.sideOff',off?'1':'')}catch(e){}
     if(typeof alignNotation==='function') requestAnimationFrame(alignNotation)};
@@ -466,7 +466,7 @@ const subName=d=>({4:'Quarters',8:'8ths',16:'16ths',32:'32nds',12:'8th triplets'
 function libraryPanel(){
   const wrap=mk('div','ly-lib');
   const head=mk('div','ly-lib-head','<span>Library</span>');
-  LY.save=mk('button','ly-ib ly-save',ico('bookmark-simple')+'<span>Save</span>');LY.save.type='button';
+  LY.save=mk('button','ly-ib ly-save',ico('bookmark')+'<span>Save</span>');LY.save.type='button';
   LY.save.title='Save this groove to My grooves';
   LY.save.addEventListener('click',saveCurrent);
   head.appendChild(LY.save);
@@ -494,7 +494,7 @@ function libCard(key,g,num,opts={}){
   c.addEventListener('click',e=>{if(!e.target.closest('.ly-card-more'))load()});
   c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();load()}});
   if(opts.menu){
-    const m=mk('button','ly-card-more',ico('dots-three'));m.type='button';m.title='More';
+    const m=mk('button','ly-card-more',ico('ellipsis'));m.type='button';m.title='More';
     m.addEventListener('click',e=>{e.stopPropagation();cardMenu(m,opts.menu)});
     c.appendChild(m);
   }
@@ -665,7 +665,7 @@ function renderSong(){
     const nm=mk('span','ly-sc-nm',sec.nm);
     top.append(mk('span','ly-sc-i',String(i+1)),nm);
     if(secReps(sec)>1) top.appendChild(mk('span','ly-sc-rep','×'+secReps(sec)));
-    const more=mk('button','ly-card-more ly-sc-more',ico('dots-three'));more.type='button';more.setAttribute('aria-label',sec.nm+' options');tip(more,'Section options','Rename, duplicate, move, delete');
+    const more=mk('button','ly-card-more ly-sc-more',ico('ellipsis'));more.type='button';more.setAttribute('aria-label',sec.nm+' options');tip(more,'Section options','Rename, duplicate, move, delete');
     c.append(top,mk('div','ly-sc-sheet',thumbSvg(sec.g)),more);
     // a click picks the card; on the picked card, a click on its name renames it
     c.addEventListener('click',e=>{if(e.target.closest('.ly-sc-more')||nm.isContentEditable) return;
@@ -840,7 +840,7 @@ function studioTips(){
    The ⋯ lists what the bar holds on desktop; each row opens that same popover as a card. */
 function phoneMore(){
   const wrap=mk('div','tb-ctrl ly-pbmore');
-  const btn=mk('button','ly-ib ly-icon',ico('dots-three'));btn.type='button';btn.id='pbMoreBtn';btn.dataset.pop='pbmore';
+  const btn=mk('button','ly-ib ly-icon',ico('ellipsis'));btn.type='button';btn.id='pbMoreBtn';btn.dataset.pop='pbmore';
   const pop=mk('div','pop pop-menu pop-pbmore');pop.id='pop-pbmore';
   const list=mk('div','pop-acts');pop.appendChild(list);
   const openPop=id=>{closePops(id);const p=document.getElementById('pop-'+id);p.classList.add('open');keepInView(p)};
@@ -849,13 +849,13 @@ function phoneMore(){
     ['repeat','Playback',()=>PR.loop?'Loops':'Plays once',()=>openPop('play')],
     ['metronome','Metronome',()=>S.met==='off'?'Off':'On',()=>openPop('met')],
     ['sliders-horizontal','Mixer',null,()=>openPop('mix')],
-    ['export','Share',null,()=>openPop('export')],
+    ['share','Share',null,()=>openPop('share')],
     ['copy','Copy image',null,()=>{closePops(null);lq('#copyPngBtn').click()}],
     ['file-text','Sheet view',()=>LY.view==='sheet'?'On':'Off',()=>{setView(LY.view==='sheet'?'groove':'sheet');refresh()}],
   ];
   const refresh=()=>list.querySelectorAll('.pb-st').forEach((el,i)=>{const f=rows.filter(r=>r[2])[i][2];el.textContent=f()});
   rows.forEach(([ic,lb,st,fn])=>{
-    const b=mk('button','pop-act pb-row',ico(ic)+`<span class="pb-lb">${lb}</span>`+(st?'<span class="pb-st"></span>':'')+(lb==='Copy image'||lb==='Sheet view'||lb==='Practice mode'?'':ico('caret-right','pb-car')));
+    const b=mk('button','pop-act pb-row',ico(ic)+`<span class="pb-lb">${lb}</span>`+(st?'<span class="pb-st"></span>':'')+(lb==='Copy image'||lb==='Sheet view'||lb==='Practice mode'?'':ico('chevron-right','pb-car')));
     if(lb==='Sheet view') b.classList.add('pb-view'); // hidden with the sections off or permutations on
     b.type='button';b.addEventListener('click',e=>{e.stopPropagation();fn()});list.appendChild(b)});
   btn.addEventListener('click',refresh);
