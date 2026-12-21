@@ -42,10 +42,10 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
 - **Audio** (`app/audio.js`): real Groove Scribe drum samples (`samples/`)
   loaded into `Tone.Players`, triggered by Ritmo's sequencer (`SAMPLE_FILES`). Drums run through
   `buildFx()` (EQ, saturation, reverb; Mixer › Sound presets, `SOUND_PRESETS`, Default = no effects); the click skips it.
-- **Interface sounds** (`app/uisound.js`): a quiet click on presses, Kenney's Interface Sounds (CC0) in
-  `samples/ui/`. One capture-phase `click` listener on window picks the sound after the app updates
-  (grid note on/off, switch on/off, popover open, any other button); Play, sliders, text fields and
-  keyboard presses stay silent. Own AudioContext, not the Tone graph or mixer. Settings › Interface
+- **Interface sounds** (`app/uisound.js`): one quiet click everywhere (Art 2026-12-21: "the sound when I hide the grid"):
+  Kenney's click_003 (Interface Sounds, CC0, `samples/ui/tap.wav`) at 0.9 speed, 0.8 volume. One capture-phase `click`
+  listener on window plays it for any button, cell, switch, menu item or tab after the app updates; Play, sliders, text
+  fields and keyboard presses stay silent. Own AudioContext, not the Tone graph or mixer. Settings › Interface
   sounds On / Off (`ritmo.uiSound`, '0' = off).
 - **Playhead**: reuses the engine's `highlightNoteInABCSVGByIndex()` +
   `#abcNoteNum_<uid>_<N>` rects; `onStep` highlights `#sounding-steps-so-far`.
