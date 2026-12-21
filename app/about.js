@@ -19,6 +19,8 @@ function buildAbout(){
   const art=mk('div','ab-art');art.setAttribute('role','img');art.setAttribute('aria-label','Ritmo');
   ABOUT_ART.forEach((rows,i)=>{const l=mk('span','ab-l');l.style.setProperty('--i',i);l.setAttribute('aria-hidden','true');l.textContent=rows.join('\n');art.appendChild(l)});
   const head=mk('div','ab-head');head.appendChild(art);
+  // back to Settings, where About opens from (Arturo, 2026-12-21)
+  const back=mk('button','st-back ab-back',ico('chevron-left')+'Settings');back.type='button';head.appendChild(back);
   const body=mk('div','ab-body');
   body.innerHTML=
     '<p class="ab-p">Made by Arturo Liranzo · <a href="https://liranzo.art" target="_blank" rel="noopener">liranzo.art</a></p>'+
@@ -29,8 +31,8 @@ function buildAbout(){
   const foot=mk('div','ly-modal-f');foot.appendChild(done);
   m.append(head,body,foot);ov.appendChild(m);document.body.appendChild(ov);
   ABOUT={ov,art,timer:null};
-  const close=()=>{clearInterval(ABOUT.timer);ov.hidden=true;if(LY.settings){LY.settings.hidden=false;const b=LY.settings.querySelector('.ab-open');if(b) b.focus()}};
-  done.addEventListener('click',close);
+  const close=()=>{clearInterval(ABOUT.timer);ov.hidden=true;if(LY.settings){LY.settings.hidden=false;const b=LY.settings.querySelector('.st-about');if(b) b.focus()}};
+  done.addEventListener('click',close);back.addEventListener('click',close);
   ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
   ov.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}});
   art.addEventListener('click',decodeAbout);

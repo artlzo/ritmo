@@ -465,7 +465,7 @@ function buildSettings(){
   const home=mk('div','st-screen st-home'),sub=mk('div','st-screen st-sub');sub.hidden=true;
   const head=mk('div','st-head');const ttl=mk('div','ly-modal-h','Settings');ttl.id='lySetT';head.appendChild(ttl);home.appendChild(head);
   const list=mk('div','st-list');home.appendChild(list);
-  const row=(lbl,ctl)=>{const r=mk('div','st-row');r.append(mk('span','st-l',lbl));if(ctl) r.appendChild(ctl);list.appendChild(r);return r};
+  const row=(lbl,ctl,icon)=>{const r=mk('div','st-row');if(icon) r.insertAdjacentHTML('beforeend',ico(icon,'st-i'));r.append(mk('span','st-l',lbl));if(ctl) r.appendChild(ctl);list.appendChild(r);return r};
   const select=(lbl,opts,cur,on)=>{const w=mk('div','aa-select st-sel');w.dataset.variant='ghost';const sel=document.createElement('select');sel.setAttribute('aria-label',lbl);
     opts.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)});
     sel.value=cur();sel.addEventListener('change',()=>on(sel.value));w.appendChild(sel);w._sync=()=>{sel.value=cur()};return w};
@@ -476,20 +476,20 @@ function buildSettings(){
   theme.hidden=true;m.appendChild(theme);
   const curTheme=()=>{try{return localStorage.getItem('ritmo.theme')||'system'}catch(e){return 'system'}};
   const appSel=select('Appearance',[['system','System'],['light','Light'],['dark','Dark']],curTheme,v=>{const b=theme.querySelector(`.seg-b[data-theme="${v}"]`);if(b) b.click()});
-  row('Appearance',appSel);
+  row('Appearance',appSel,'sun-moon');
   // Theme and accent: a row that opens its own screen
   const thVal=mk('span','st-v');
-  const thRow=mk('button','st-row st-go');thRow.type='button';thRow.append(mk('span','st-l','Theme'),thVal);thRow.insertAdjacentHTML('beforeend',ico('chevron-right'));list.appendChild(thRow);
+  const thRow=mk('button','st-row st-go');thRow.type='button';thRow.insertAdjacentHTML('beforeend',ico('palette','st-i'));thRow.append(mk('span','st-l','Theme'),thVal);thRow.insertAdjacentHTML('beforeend',ico('chevron-right'));list.appendChild(thRow);
   const lblOf=(arr,v)=>(arr.find(x=>x[0]===v)||arr[0])[1];
   const refTh=()=>{thVal.textContent=lblOf(PALETTES,themePref('palette','neutral'))+', '+lblOf(ACCENTS,themePref('accent','mono'))};
   // Staff lines: 5 / 3 / 1 (notation.js: staffLines)
-  row('Staff lines',select('Staff lines',[['5','5 lines'],['3','3 lines'],['1','1 line']],staffPref,v=>{try{localStorage.setItem(STAFF_KEY,v)}catch(e){}syncAll();if(typeof renderLibList==='function') renderLibList()}));
+  row('Staff lines',select('Staff lines',[['5','5 lines'],['3','3 lines'],['1','1 line']],staffPref,v=>{try{localStorage.setItem(STAFF_KEY,v)}catch(e){}syncAll();if(typeof renderLibList==='function') renderLibList()}),'align-justify');
   // Interface sounds: a switch (app/uisound.js)
   const sw=mk('label','aa-switch','<input type="checkbox" role="switch" aria-label="Interface sounds"><span class="aa-switch-track"></span>');
   const swIn=sw.querySelector('input');swIn.checked=uiSoundOn();swIn.addEventListener('change',()=>setUiSound(swIn.checked));
-  row('Interface sounds',sw);
+  row('Interface sounds',sw,'volume-2');
   // About: who made it, and the Groove Scribe credit (app/about.js)
-  const about=mk('button','st-row st-go');about.type='button';about.append(mk('span','st-l','About Ritmo'));about.insertAdjacentHTML('beforeend',ico('chevron-right'));
+  const about=mk('button','st-row st-go st-about');about.type='button';about.insertAdjacentHTML('beforeend',ico('info','st-i'));about.append(mk('span','st-l','About Ritmo'));about.insertAdjacentHTML('beforeend',ico('chevron-right'));
   about.addEventListener('click',()=>openAbout());list.appendChild(about);
   const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
   const foot=mk('div','ly-modal-f ly-set-f');foot.append(done);home.appendChild(foot);

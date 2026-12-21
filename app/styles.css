@@ -1348,8 +1348,8 @@ body.pmo-on{overflow:hidden}
 .ly-settings .st-sel{margin-right:-8px}
 .ly-settings .st-sel select{font-size:var(--fs-sm);color:var(--sec)}
 .ly-settings .ly-set-f{justify-content:flex-end;padding:8px 12px 0}
-.ly-settings .st-back{display:inline-flex;align-items:center;gap:2px;margin-left:-6px;padding:4px 6px;border:0;background:none;border-radius:var(--r);font:inherit;font-size:var(--fs-sm);color:var(--sec);cursor:pointer}
-.ly-settings .st-back:hover{color:var(--pri);background:var(--hov,rgba(0,0,0,.04))}
+.st-back{display:inline-flex;align-items:center;gap:2px;margin-left:-6px;padding:4px 6px;border:0;background:none;border-radius:var(--r);font:inherit;font-size:var(--fs-sm);color:var(--sec);cursor:pointer}
+.st-back:hover{color:var(--pri);background:var(--hov,rgba(0,0,0,.04))}
 .ly-settings .st-sub-t{margin-left:auto;margin-right:auto;transform:translateX(-36px)}
 .ly-settings .st-sub-b{display:flex;flex-direction:column;gap:var(--sp-4);padding:4px 12px 8px}
 /* Title and author on the paper (sheetMeta): empty = a quiet line in the paper's top margin that shows
@@ -1386,3 +1386,16 @@ body.pmo-on{overflow:hidden}
 .sheet .sp-add:hover{border-color:#999;color:#111}
 @media (hover:none){.sheet .sp-add{opacity:1}}
 @media print{.sheet .sp-more,.sheet .sp-add{display:none}.sheet.many .sp.on{box-shadow:none}}
+/* Settings rows get an icon each, a divider above Done, a bit more air (Arturo, 2026-12-21) */
+.ly-settings .st-row{min-height:44px}
+.ly-settings .st-i{font-size:16px;color:var(--ico-c,var(--sec));flex:none;width:18px;text-align:center}
+.ly-settings .ly-set-f{margin-top:8px;padding:12px 12px 0;border-top:1px solid var(--brd)}
+.ly-settings .st-head{padding:4px 12px 10px}
+/* About: a way back to Settings, top left of the header */
+.ab-head .ab-back{position:absolute;top:10px;left:10px;margin:0}
+/* Title and author: off the paper's top edge */
+.sheet:not(.has-meta) .sheet-meta{top:16px}
+.sheet.has-meta .sheet-meta{margin-top:8px}
+.lay-e .sheet:not(.has-meta){padding-top:52px}
+.lay-e .sheet:not(.has-meta) .sheet-meta{top:18px}
+.ab-head{padding-top:52px}
