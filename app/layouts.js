@@ -470,8 +470,11 @@ function buildSettings(){
   const sw=mk('label','aa-switch','<input type="checkbox" role="switch" aria-label="Interface sounds"><span class="aa-switch-track"></span>');
   const swIn=sw.querySelector('input');swIn.checked=uiSoundOn();swIn.addEventListener('change',()=>setUiSound(swIn.checked));
   row('Interface sounds',sw,'volume-2');
+  // Learn Ritmo: what it's for, what each part does, the shortcuts (app/learn.js)
+  const learn=mk('button','st-row st-go st-learn');learn.type='button';learn.insertAdjacentHTML('beforeend',ico('book-open','st-i'));learn.append(mk('span','st-l','Learn'));learn.insertAdjacentHTML('beforeend',ico('chevron-right','st-c'));
+  learn.addEventListener('click',()=>openLearn());list.appendChild(learn);
   // About: who made it, and the Groove Scribe credit (app/about.js)
-  const about=mk('button','st-row st-go st-about');about.type='button';about.insertAdjacentHTML('beforeend',ico('info','st-i'));about.append(mk('span','st-l','About Ritmo'));about.insertAdjacentHTML('beforeend',ico('chevron-right','st-c'));
+  const about=mk('button','st-row st-go st-about');about.type='button';about.insertAdjacentHTML('beforeend',ico('info','st-i'));about.append(mk('span','st-l','About'));about.insertAdjacentHTML('beforeend',ico('chevron-right','st-c'));
   about.addEventListener('click',()=>openAbout());list.appendChild(about);
   // the Theme screen: back to Settings, the four themes, the accents
   const back=mk('button','st-back',ico('chevron-left')+'Settings');back.type='button';

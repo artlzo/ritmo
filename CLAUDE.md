@@ -19,7 +19,7 @@ groove → copy the notation to clipboard → paste into Figma.
   (layouts.js), which maps Ritmo's few own names (groove, practice, toms…) to Lucide ones.
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
   `state` → `glyphs` → `notation` → `audio` → `uisound` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
-  `library` → `export` → `midi` → `video` → `onboarding` → `layouts` → `practicemode` → `about` → `main` (`main` calls `init()`). Top-level code in a
+  `library` → `export` → `midi` → `video` → `onboarding` → `layouts` → `practicemode` → `about` → `learn` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
 - `engine/` — Groove Scribe's `groove_utils.js`, `abc2svg-1.js`, `jsmidgen.js`,
@@ -88,9 +88,12 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   a screen ends in a right chevron (Theme: palette + accent; About, which has ‹ Settings and X). Appearance, Theme, Staff lines 5 / 3 / 1
   (`ritmo.staff`; `staffLines()` in notation.js redraws the engine's 5-line staff in the SVG, notes don't move;
   1 line = one instrument: the grid shows only the snare row and `shownPattern()` drops the other voices from
-  notation, playback and MIDI without deleting them) and interface sounds. Its footer has "About Ritmo"
+  notation, playback and MIDI without deleting them) and interface sounds. Its footer has "About"
   (`app/about.js`): RITMO in ASCII block letters that decode out of noise, then hop and shine in the accent color on a loop, "Made by Arturo Liranzo" + liranzo.art,
   and Acknowledgements (Lou Montulli and Mike Johnston for Groove Scribe; also abc2svg, jsmidgen, Tone.js, Lucide). No background box.
+  Above About sits "Learn" (rows say Learn and About, no "Ritmo": Arturo) (`app/learn.js`, Arturo 2026-12-21): a full page over the app like a docs site (centered
+  column, a Back button where docs sites put their side navigation): Overview (what Ritmo is for, Write · Hear · Export; Arturo: export is the focus now, not copy), How it works (one line per
+  part, `LEARN_FEATURES`), Keyboard shortcuts (`LEARN_KEYS`; hidden on touch screens). Keep both lists in step when keys or features change.
   Corners: one radius token, `--r` (6px); the notation `.sheet` keeps 4px.
   Popovers and menus call `keepInView()` so they never leave the screen.
 - **Theme**: chrome colors are CSS variables on `:root`; `:root[data-theme="dark"]`
