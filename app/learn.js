@@ -7,7 +7,6 @@ const LEARN_MOD=LEARN_MAC?'⌘':'Ctrl';
 const LEARN_FEATURES=[
   ['grid-3x3','The grid','Click a cell to add a note. Right-click it (long-press on a phone) for accents, ghost notes and more. Click a row’s name to change the whole row, like hi-hat to ride.'],
   ['play','Play','Loops the groove. Keep editing while it plays.'],
-  ['file-text','The sheet','Shows exactly what’s on the grid. Type a title and author at the top.'],
   ['share','Share','Copy image, then paste it into Figma, a doc or a message. Also print, SVG, MIDI and video.'],
   ['practice','Practice mode','The groove full screen, with count-in, loop, speed trainer and permutations.'],
   ['library','Library','Save your grooves and start from examples.'],
@@ -33,10 +32,11 @@ let LEARN=null;
 // a full page over the app, like a docs site: a centered column, a list of sections on the left (Arturo, 2026-12-21)
 function buildLearn(){
   const pg=mk('div','ln-page');pg.hidden=true;pg.setAttribute('role','dialog');pg.setAttribute('aria-modal','true');pg.setAttribute('aria-labelledby','lnT');pg.tabIndex=-1;
-  const bar=mk('div','ln-bar');
-  const back=mk('button','st-back',ico('chevron-left')+'Settings');back.type='button';
-  const x=mk('button','st-x',ico('x'));x.type='button';x.setAttribute('aria-label','Close');
-  bar.append(back,x);
+  // a top bar like the app's own: Ritmo / Learn on the left, the way back on the right (Arturo: the floating X looked off)
+  const bar=mk('div','ln-bar'),bin=mk('div','ln-bar-in');
+  const crumb=mk('div','ln-crumb');crumb.append(mk('span','logo','Ritmo'),mk('span','ln-sep','/'),mk('span','ln-here','Learn'));
+  const back=mk('button','ln-done',ico('arrow-left')+'Back to Ritmo');back.type='button';
+  bin.append(crumb,back);bar.appendChild(bin);
   const wrap=mk('div','ln-wrap'),nav=mk('nav','ln-nav'),main=mk('div','ln-main');nav.setAttribute('aria-label','On this page');
   const sec=(id,title)=>{const s=mk('section','ln-sec');s.id='ln-'+id;s.appendChild(mk('h2','ln-h',title));main.appendChild(s);
     const a=mk('a','ln-nl',title);a.href='#ln-'+id;a.dataset.to=id;nav.appendChild(a);return s};
@@ -73,9 +73,9 @@ function buildLearn(){
     if(pg.scrollTop+pg.clientHeight>=pg.scrollHeight-2) cur=secs[secs.length-1];
     nav.querySelectorAll('.ln-nl').forEach(a=>a.classList.toggle('on','ln-'+a.dataset.to===cur.id))};
   pg.addEventListener('scroll',mark,{passive:true});LEARN.mark=mark;
-  const close=()=>{pg.hidden=true;if(LY.settings){LY.settings.hidden=false;const b=LY.settings.querySelector('.st-learn');if(b) b.focus()}};
+  // leaving goes back to the app, not to Settings: it's a page of its own
+  const close=()=>{pg.hidden=true;if(LY.settings) LY.settings.hidden=true;if(LY.gear) LY.gear.focus({focusVisible:false})};
   back.addEventListener('click',close);
-  x.addEventListener('click',()=>{close();if(LY.settings) LY.settings.hidden=true});
   pg.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}});
 }
 function openLearn(){
