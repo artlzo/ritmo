@@ -1004,6 +1004,7 @@ body.grid-hidden .gt-fold [data-icon]{transform:rotate(180deg)}
 .row-menu .rm-chk.on .rm-ck{visibility:visible}
 .row-menu.rows{min-width:188px}
 .row-menu.rows small{margin-left:auto;font-size:var(--fs-xs);color:var(--mut)}
+.row-menu.rows small:not([hidden])+.rm-ck{display:none}
 .row-menu.rows .ctx-i:disabled{opacity:.45;cursor:default}
 /* ─── ABOUT ─── from Settings (app/about.js): the RITMO wordmark is drum tab, and it plays */
 .ly-set-f{justify-content:space-between;align-items:center}
