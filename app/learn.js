@@ -7,7 +7,7 @@ const LEARN_MOD=LEARN_MAC?'⌘':'Ctrl';
 const LEARN_FEATURES=[
   ['grid-3x3','The grid','Click a cell to add a note. Right-click it (long-press on a phone) for accents, ghost notes and more. Click a row’s name to change the whole row, like hi-hat to ride.'],
   ['play','Play','Loops the groove. Keep editing while it plays.'],
-  ['share','Share','Copy image, then paste it into Figma, a doc or a message. Also print, SVG, MIDI and video.'],
+  ['share','Share','Print the sheet, download it as SVG, export MIDI for your DAW, or record a video of it playing. Copy image is there too.'],
   ['practice','Practice mode','The groove full screen, with count-in, loop, speed trainer and permutations.'],
   ['library','Library','Save your grooves and start from examples.'],
 ];
@@ -43,9 +43,9 @@ function buildLearn(){
   const h1=mk('h1','ln-h1','Learn Ritmo');h1.id='lnT';main.appendChild(h1);
   // Overview: what it's for
   const ov=sec('overview','Overview');
-  ov.appendChild(mk('p','ln-p','Ritmo is for writing drum grooves fast. Build the groove on the grid, hear it, then copy the notation and paste it anywhere you write music.'));
+  ov.appendChild(mk('p','ln-p','Ritmo is for writing drum grooves fast. Build the groove on the grid, hear it, then export it as sheet music, MIDI or video.'));
   const steps=mk('ol','ln-steps');
-  [['Write','Click the grid to add notes.'],['Hear','Press Play. It loops while you edit.'],['Copy','Share › Copy image, then paste it into Figma, a doc or a message.']]
+  [['Write','Click the grid to add notes.'],['Hear','Press Play. It loops while you edit.'],['Export','Share › print it, or save it as SVG, MIDI or video.']]
     .forEach(([n,d])=>{const li=mk('li','ln-step');li.append(mk('span','ln-sn',n),mk('span','ln-sd',d));steps.appendChild(li)});
   ov.appendChild(steps);
   // How it works: what each part does

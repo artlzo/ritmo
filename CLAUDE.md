@@ -92,7 +92,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   (`app/about.js`): RITMO in ASCII block letters that decode out of noise, then hop and shine in the accent color on a loop, "Made by Arturo Liranzo" + liranzo.art,
   and Acknowledgements (Lou Montulli and Mike Johnston for Groove Scribe; also abc2svg, jsmidgen, Tone.js, Lucide). No background box.
   Above About sits "Learn Ritmo" (`app/learn.js`, Arturo 2026-12-21): a full page over the app like a docs site (centered
-  column, sections listed on the left on desktop): Overview (what Ritmo is for, Write · Hear · Copy), How it works (one line per
+  column, sections listed on the left on desktop): Overview (what Ritmo is for, Write · Hear · Export; Arturo: export is the focus now, not copy), How it works (one line per
   part, `LEARN_FEATURES`), Keyboard shortcuts (`LEARN_KEYS`; hidden on touch screens). Keep both lists in step when keys or features change.
   Corners: one radius token, `--r` (6px); the notation `.sheet` keeps 4px.
   Popovers and menus call `keepInView()` so they never leave the screen.
