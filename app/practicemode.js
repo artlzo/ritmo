@@ -34,7 +34,7 @@ const pmoEsc=s=>String(s).replace(/[<&>"]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt
 
 /* ─── the song, measure by measure ─── */
 // The groove on the grid, on its own
-function pmoSections(){return [{nm:'',g:grooveOnly()}]}
+function pmoSections(){return sheetParts().map(g=>({nm:'',g:Object.assign({},g,{bpm:S.bpm})}))} // the whole sheet, in order
 // Permutations: the sheet from measure 1, a bar per variation, grouped (Singles, Doubles…)
 function pmoPermBars(){
   const sheet=permSheet(),N=sheet[0].hh.length,sc=N/spm(),moving=S.perm.voice,bars=[];
@@ -62,7 +62,7 @@ function pmoBars(){
     if(sec._si!=null) si=sec._si;
     for(let m=0;m<ms;m++){
       const v={};INSTS.forEach(x=>{const a=p[x.id]||[];v[x.id]=a.slice(m*steps,(m+1)*steps)});
-      bars.push({si,nm:named?(sec.nm||'Section '+(si+1)):'',of:reps,m,ms,g,ts:g.ts,tsNum:n,tsDen:d,steps,div:g.div,
+      bars.push({si,nm:named&&sec.nm?sec.nm:'',of:reps,m,ms,g,ts:g.ts,tsNum:n,tsDen:d,steps,div:g.div,
         sub:TONE_SUB[g.div]||'16n',spb:steps/n,bpm:g.bpm||S.bpm,swing:g.swing||0,toms:!!g.toms,stick:!!g.stick,v});
     }
   });

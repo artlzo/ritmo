@@ -1332,3 +1332,57 @@ body.pmo-on{overflow:hidden}
   .lay-e .ly-bottom{display:none}
   .lay-e .ly-playbar:not(.ly-bottom) .pop{top:calc(100% + 8px);bottom:auto}
 }
+/* Settings, iPhone style (Arturo, 2026-12-21): one short list of rows, label left, value right;
+   a pick-one is a ghost dropdown, on/off a switch, Theme opens its own screen. */
+.ly-settings{width:340px;gap:0;padding:12px 8px 12px}
+.ly-settings .st-screen{display:flex;flex-direction:column}
+.ly-settings .st-screen[hidden]{display:none}
+.ly-settings .st-head{display:flex;align-items:center;gap:var(--sp-2);min-height:36px;padding:0 12px 8px}
+.ly-settings .st-list{display:flex;flex-direction:column}
+.ly-settings .st-row{display:flex;align-items:center;gap:var(--sp-3);min-height:40px;padding:0 12px;border-radius:var(--r);font:inherit;font-size:var(--fs-sm);color:var(--pri);background:none;border:0;text-align:left;width:100%}
+.ly-settings .st-l{flex:1;min-width:0}
+.ly-settings .st-v{color:var(--sec)}
+.ly-settings .st-go{cursor:pointer}
+.ly-settings .st-go:hover{background:var(--hov,rgba(0,0,0,.04))}
+.ly-settings .st-go i{color:var(--mut);font-size:14px}
+.ly-settings .st-sel{margin-right:-8px}
+.ly-settings .st-sel select{font-size:var(--fs-sm);color:var(--sec)}
+.ly-settings .ly-set-f{justify-content:flex-end;padding:8px 12px 0}
+.ly-settings .st-back{display:inline-flex;align-items:center;gap:2px;margin-left:-6px;padding:4px 6px;border:0;background:none;border-radius:var(--r);font:inherit;font-size:var(--fs-sm);color:var(--sec);cursor:pointer}
+.ly-settings .st-back:hover{color:var(--pri);background:var(--hov,rgba(0,0,0,.04))}
+.ly-settings .st-sub-t{margin-left:auto;margin-right:auto;transform:translateX(-36px)}
+.ly-settings .st-sub-b{display:flex;flex-direction:column;gap:var(--sp-4);padding:4px 12px 8px}
+/* Title and author on the paper (sheetMeta): empty = a quiet line in the paper's top margin that shows
+   on hover; filled = the title centered, the author under it on the right, like the engine draws them. */
+.sheet{position:relative}
+.sheet-meta{display:flex;flex-direction:column;align-items:stretch;gap:2px;margin:0 0 4px}
+.sheet .sm-in{display:block;width:100%;margin:0;padding:2px 6px;border:0;border-radius:4px;background:transparent;color:#111;outline:none;font-family:calibri,Carlito,serif}
+.sheet .sm-t{font-size:20px;line-height:28px;text-align:center}
+.sheet .sm-a{font:italic 14px/20px serif;text-align:right}
+.sheet .sm-in::placeholder{color:#9a9a9a;opacity:0;transition:opacity .15s}
+.sheet:hover .sm-in::placeholder,.sheet .sm-in:focus::placeholder{opacity:1}
+.sheet .sm-in:hover,.sheet .sm-in:focus{background:rgba(0,0,0,.04)}
+.sheet:not(.has-meta) .sheet-meta{position:absolute;top:4px;left:40px;right:40px;flex-direction:row;align-items:center;margin:0}
+.sheet:not(.has-meta) .sm-t{flex:1;font-size:14px;line-height:20px}
+.sheet:not(.has-meta) .sm-a{width:160px;font-size:13px}
+.sheet:not(.has-meta) .sheet-meta::before{content:'';width:160px;flex:none} /* keeps the title centered */
+@media (hover:none){.sheet .sm-in::placeholder{opacity:1}}
+@media(max-width:640px){.sheet:not(.has-meta) .sheet-meta{left:8px;right:8px}.sheet:not(.has-meta) .sheet-meta::before,.sheet:not(.has-meta) .sm-a{width:100px}}
+@media print{.sheet .sm-in::placeholder{opacity:0}}
+/* The sheet's grooves (wireSheet): one under the other; with two or more, the picked one has a soft box,
+   the others a gray box on hover; click picks. ⋯ shows on hover; + Add groove under the last one. */
+.sheet .sp{position:relative;border-radius:var(--r);margin:0 -12px;padding:4px 12px}
+.sheet .sp+.sp{margin-top:12px}
+.sheet.many .sp:not(.on){cursor:pointer}
+.sheet.many .sp:not(.on):hover{background:rgba(0,0,0,.035)}
+.sheet.many .sp:not(.on) svg{opacity:.55;transition:opacity .12s}.sheet.many .sp:not(.on):hover svg{opacity:1}
+.sheet.many .sp.on{box-shadow:inset 0 0 0 1px #d4d4d4}
+.sheet .sp-more{position:absolute;top:4px;right:4px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:0;border-radius:var(--r);background:#fff;color:#666;cursor:pointer;opacity:0;transition:opacity .12s}
+.sheet .sp:hover .sp-more,.sheet .sp-more:focus-visible{opacity:1}
+.sheet .sp-more:hover{background:#f0f0f0;color:#111}
+@media (hover:none){.sheet .sp.on .sp-more{opacity:1}}
+.sheet .sp-add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;margin:16px 0 0;border:1px dashed #cfcfcf;border-radius:var(--r);background:none;color:#777;font:inherit;font-size:var(--fs-sm);cursor:pointer;opacity:0;transition:opacity .15s}
+.sheet:hover .sp-add,.sheet .sp-add:focus-visible{opacity:1}
+.sheet .sp-add:hover{border-color:#999;color:#111}
+@media (hover:none){.sheet .sp-add{opacity:1}}
+@media print{.sheet .sp-more,.sheet .sp-add{display:none}.sheet.many .sp.on{box-shadow:none}}

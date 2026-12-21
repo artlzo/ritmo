@@ -50,8 +50,82 @@ function restoreGroove(){
   const _sb=setBpm;setBpm=function(v){_sb(v);saveGrooveSoon()};
   lq('#swingR').addEventListener('input',saveGrooveSoon);
   ['#titleIn','#authorIn'].forEach(q=>lq(q).addEventListener('input',saveGrooveSoon));
+  wireSheet();
 }
-function saveGrooveSoon(){clearTimeout(LY.saveT2);LY.saveT2=setTimeout(()=>{try{localStorage.setItem(GROOVE_KEY,JSON.stringify(grooveNow()))}catch(e){}},150)}
+function saveGrooveSoon(){clearTimeout(LY.saveT2);LY.saveT2=setTimeout(()=>{try{localStorage.setItem(GROOVE_KEY,JSON.stringify(grooveNow()));
+  if(SHEET.parts.length){SHEET.parts[SHEET.cur]=partNow();localStorage.setItem(SHEET_KEY,JSON.stringify(SHEET))}}catch(e){}},150)}
+
+/* ─── the sheet: several grooves on one page (Arturo, 2026-12-21: "I want the sheet to be the whole thing") ───
+   The paper shows every groove of the piece, one under the other, no names. Click one to pick it: the grid
+   edits the picked groove (the others are drawn from what was saved). A ⋯ on each groove duplicates,
+   moves or deletes it; "+ Add groove" under the last one adds an empty one. Tempo, title and author are
+   the piece's, not a groove's. Play loops the groove on the grid; practice mode plays the whole sheet. */
+const SHEET_KEY='ritmo.sheet';
+let SHEET={parts:[],cur:0};
+function partNow(){const g=grooveNow();delete g.nm;delete g.au;delete g.bpm;return g}
+function sheetParts(){if(SHEET.parts.length) SHEET.parts[SHEET.cur]=partNow();return SHEET.parts.length?SHEET.parts:[partNow()]}
+// Run fn with groove g on S (the grid isn't touched), then put S back
+function withPart(g,fn){
+  const keep={tsNum:S.tsNum,tsDen:S.tsDen,div:S.div,measures:S.measures,swing:S.swing,pattern:S.pattern,showStick:S.showStick,showToms:S.showToms};
+  try{
+    const [n,d]=g.ts.split('-').map(Number);S.tsNum=n;S.tsDen=d;S.div=g.div;S.measures=g.measures||1;S.swing=g.swing||0;
+    S.showStick=!!g.stick;S.showToms=!!g.toms;S.pattern={};INSTS.forEach(i=>{S.pattern[i.id]=(g.p[i.id]||[]).slice()});resizePattern();
+    return fn();
+  }finally{Object.assign(S,keep)}
+}
+function wireSheet(){
+  try{const sv=JSON.parse(localStorage.getItem(SHEET_KEY)||'null');
+    if(sv&&Array.isArray(sv.parts)&&sv.parts.length&&sv.parts.every(g=>g&&g.ts&&g.p)){SHEET.parts=sv.parts;SHEET.cur=Math.min(Math.max(0,sv.cur|0),sv.parts.length-1)}}catch(e){}
+  if(!SHEET.parts.length){SHEET.parts=[partNow()];SHEET.cur=0}
+  else SHEET.parts[SHEET.cur]=partNow(); // ritmo.groove holds the newest copy of the picked groove
+  const area=lq('#notArea'),_rn=renderNotation;
+  renderNotation=function(){
+    if(permActive()||SHEET.parts.length<2){_rn();wrapParts([area.innerHTML]);return}
+    SHEET.parts[SHEET.cur]=partNow();
+    const meta=NOTE_META,html=[];
+    // the others first, the picked one last: the playhead follows the engine's newest drawing
+    SHEET.parts.forEach((g,i)=>{if(i===SHEET.cur) return;NOTE_META=meta&&i===0;withPart(g,_rn);html[i]=area.innerHTML});
+    NOTE_META=meta&&SHEET.cur===0;try{_rn()}finally{NOTE_META=meta}html[SHEET.cur]=area.innerHTML;
+    wrapParts(html);
+  };
+  function wrapParts(html){
+    const many=html.length>1;
+    area.innerHTML=html.map((h,i)=>`<div class="sp${many&&i===SHEET.cur?' on':''}" data-i="${i}">${h}</div>`).join('');
+    area.querySelectorAll('.sp').forEach(sp=>{const b=mk('button','sp-more',ico('ellipsis'));b.type='button';b.setAttribute('aria-label','Groove options');sp.appendChild(b)});
+    lq('#sheet').classList.toggle('many',many);
+  }
+  area.addEventListener('click',e=>{
+    const sp=e.target.closest('.sp');if(!sp) return;const i=+sp.dataset.i;
+    if(e.target.closest('.sp-more')){e.stopPropagation();partMenu(e.target.closest('.sp-more'),i);return}
+    if(i!==SHEET.cur) pickPart(i);
+  });
+  const add=mk('button','sp-add',ico('plus')+'Add groove');add.type='button';
+  add.addEventListener('click',()=>{
+    sheetParts();const g=partNow();INSTS.forEach(x=>{g.p[x.id]=g.p[x.id].map(()=>0)});g.measures=1;
+    SHEET.parts.push(g);pickPart(SHEET.parts.length-1,true);
+  });
+  lq('#sheet').appendChild(add);
+}
+function pickPart(i,synced){
+  if(!synced) sheetParts();SHEET.cur=i;const g=SHEET.parts[i];
+  const [n,d]=g.ts.split('-').map(Number);S.tsNum=n;S.tsDen=d;S.div=g.div;S.measures=g.measures||1;S.swing=g.swing||0;
+  INSTS.forEach(x=>{S.pattern[x.id]=(g.p[x.id]||[]).slice()});resizePattern();
+  S.showStick=!!g.stick;S.showToms=!!g.toms;
+  undoStack=[];redoStack=[]; // undo is per groove
+  syncAll();saveGrooveSoon();
+  const sp=lq(`#notArea .sp[data-i="${i}"]`);if(sp) sp.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function partMenu(btn,i){
+  const P=SHEET.parts,n=P.length;
+  const move=d=>{sheetParts();const [g]=P.splice(i,1);P.splice(i+d,0,g);
+    SHEET.cur=SHEET.cur===i?i+d:SHEET.cur===i+d?i:SHEET.cur;renderNotation();saveGrooveSoon()};
+  const items=[['Duplicate',()=>{sheetParts();P.splice(i+1,0,JSON.parse(JSON.stringify(P[i])));pickPart(i+1,true)}]];
+  if(i>0) items.push(['Move up',()=>move(-1)]);
+  if(i<n-1) items.push(['Move down',()=>move(1)]);
+  if(n>1) items.push('-',['Delete',()=>{sheetParts();P.splice(i,1);
+    if(SHEET.cur===i) pickPart(Math.min(i,P.length-1),true);else{if(SHEET.cur>i) SHEET.cur--;renderNotation();saveGrooveSoon()}},'rm-danger']);
+  cardMenu(btn,items);
+}
 
 /* ─── shared pieces ─── */
 // Popover trigger for buttons made here (wirePopovers() ran before they existed)
@@ -386,59 +460,79 @@ function renderLibList(){
 function buildSettings(){
   const ov=mk('div','ly-modal-ov ly-set-ov');ov.hidden=true;
   const m=mk('div','ly-modal ly-settings');m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','lySetT');
-  m.appendChild(mk('div','ly-modal-h','Settings'));m.firstChild.id='lySetT';
-  const fld=(lbl,node)=>{const l=mk('div','ly-fld');l.append(mk('span','ly-fld-l',lbl),node);return l};
-  // Appearance: the real System / Light / Dark control (wireTheme's listeners travel with it)
+  // Like the iPhone's Settings (Arturo, 2026-12-21): one short list; a value you pick from is a dropdown,
+  // on/off is a switch, and the bigger pickers (theme and accent) open their own screen with a back button.
+  const home=mk('div','st-screen st-home'),sub=mk('div','st-screen st-sub');sub.hidden=true;
+  const head=mk('div','st-head');const ttl=mk('div','ly-modal-h','Settings');ttl.id='lySetT';head.appendChild(ttl);home.appendChild(head);
+  const list=mk('div','st-list');home.appendChild(list);
+  const row=(lbl,ctl)=>{const r=mk('div','st-row');r.append(mk('span','st-l',lbl));if(ctl) r.appendChild(ctl);list.appendChild(r);return r};
+  const select=(lbl,opts,cur,on)=>{const w=mk('div','aa-select st-sel');w.dataset.variant='ghost';const sel=document.createElement('select');sel.setAttribute('aria-label',lbl);
+    opts.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)});
+    sel.value=cur();sel.addEventListener('change',()=>on(sel.value));w.appendChild(sel);w._sync=()=>{sel.value=cur()};return w};
+  // Appearance: drives the real System / Light / Dark buttons (wireTheme's listeners), kept out of sight
   const theme=lq('#segTheme'),cap=theme.previousElementSibling;
   if(cap&&cap.classList.contains('pop-cap')) cap.remove();
   const div=theme.nextElementSibling;if(div&&div.classList.contains('pop-div')) div.remove();
-  m.appendChild(fld('Appearance',theme));
-  // Theme: four small previews; Accent: round swatches (controls.js: PALETTES, ACCENTS)
-  const cards=mk('div','th-cards');
-  PALETTES.forEach(([v,lbl])=>{const b=mk('button','th-card','<span class="th-prev"><i></i></span>'+lbl);b.type='button';b.dataset.pref='palette';b.dataset.v=v;b.dataset.aaPalette=v; // the preview reads that palette's aa tokens
-    b.addEventListener('click',()=>setThemePref('palette',v,'neutral'));cards.appendChild(b)});
-  m.appendChild(fld('Theme',cards));
-  const accs=mk('div','th-accs');
-  ACCENTS.forEach(([v,lbl])=>{const b=mk('button','th-acc');b.type='button';b.title=lbl;b.setAttribute('aria-label',lbl+' accent');b.dataset.pref='accent';b.dataset.v=v;if(v!=='mono') b.dataset.aaAccent=v; // swatch = that aa accent
-    b.addEventListener('click',()=>setThemePref('accent',v,'mono'));accs.appendChild(b)});
-  m.appendChild(fld('Accent',accs));
-  // Staff lines: 5 / 3 / 1 (notation.js: staffLines); the groove, the sheet, the cards, copy and print
-  const stf=mk('div','seg st-seg');stf.id='segStaff';
-  const glyph=n=>'<svg class="st-ico" viewBox="0 0 16 12" aria-hidden="true">'+({5:[2,4,6,8,10],3:[2,6,10],1:[6]})[n].map(y=>`<path d="M1 ${y}h14"/>`).join('')+'</svg>';
-  [['5','5 lines'],['3','3 lines'],['1','1 line']].forEach(([v,lbl])=>{const b=mk('button','seg-b',glyph(v)+lbl);b.type='button';b.dataset.v=v;
-    b.addEventListener('click',()=>{try{localStorage.setItem(STAFF_KEY,v)}catch(e){}refStaff();syncAll();if(typeof renderLibList==='function') renderLibList()});stf.appendChild(b)});
-  const refStaff=()=>stf.querySelectorAll('.seg-b').forEach(b=>{const on=b.dataset.v===staffPref();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
-  refStaff();
-  m.appendChild(fld('Staff lines',stf));
-  // Interface sounds: a quiet click on presses (app/uisound.js)
-  const snd=mk('div','seg');snd.id='segUiSnd';
-  [['1','On'],['0','Off']].forEach(([v,lbl])=>{const b=mk('button','seg-b',lbl);b.type='button';b.dataset.v=v;
-    b.addEventListener('click',()=>{setUiSound(v==='1');refSnd()});snd.appendChild(b)});
-  const refSnd=()=>snd.querySelectorAll('.seg-b').forEach(b=>{const on=(b.dataset.v==='1')===uiSoundOn();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
-  refSnd();
-  m.appendChild(fld('Interface sounds',snd));
-  // Score: title and author, shown on the sheet and the copied image when filled in
-  const t=lq('#titleIn'),a=lq('#authorIn');t.placeholder='Title';a.placeholder='Author';
-  t.setAttribute('aria-label','Score title');a.setAttribute('aria-label','Score author');
-  const sc=mk('div','ly-score');sc.append(t,a);
-  const sf=fld('Score',sc);sf.appendChild(mk('span','ly-score-n','Shown on the sheet and the copied image.'));m.appendChild(sf);
-  const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
+  theme.hidden=true;m.appendChild(theme);
+  const curTheme=()=>{try{return localStorage.getItem('ritmo.theme')||'system'}catch(e){return 'system'}};
+  const appSel=select('Appearance',[['system','System'],['light','Light'],['dark','Dark']],curTheme,v=>{const b=theme.querySelector(`.seg-b[data-theme="${v}"]`);if(b) b.click()});
+  row('Appearance',appSel);
+  // Theme and accent: a row that opens its own screen
+  const thVal=mk('span','st-v');
+  const thRow=mk('button','st-row st-go');thRow.type='button';thRow.append(mk('span','st-l','Theme'),thVal);thRow.insertAdjacentHTML('beforeend',ico('chevron-right'));list.appendChild(thRow);
+  const lblOf=(arr,v)=>(arr.find(x=>x[0]===v)||arr[0])[1];
+  const refTh=()=>{thVal.textContent=lblOf(PALETTES,themePref('palette','neutral'))+', '+lblOf(ACCENTS,themePref('accent','mono'))};
+  // Staff lines: 5 / 3 / 1 (notation.js: staffLines)
+  row('Staff lines',select('Staff lines',[['5','5 lines'],['3','3 lines'],['1','1 line']],staffPref,v=>{try{localStorage.setItem(STAFF_KEY,v)}catch(e){}syncAll();if(typeof renderLibList==='function') renderLibList()}));
+  // Interface sounds: a switch (app/uisound.js)
+  const sw=mk('label','aa-switch','<input type="checkbox" role="switch" aria-label="Interface sounds"><span class="aa-switch-track"></span>');
+  const swIn=sw.querySelector('input');swIn.checked=uiSoundOn();swIn.addEventListener('change',()=>setUiSound(swIn.checked));
+  row('Interface sounds',sw);
   // About: who made it, and the Groove Scribe credit (app/about.js)
-  const about=mk('button','ab-open',ico('info')+'About Ritmo');about.type='button';
-  about.addEventListener('click',()=>openAbout());
-  const foot=mk('div','ly-modal-f ly-set-f');foot.append(about,done);m.appendChild(foot);
-  ov.appendChild(m);document.body.appendChild(ov);LY.settings=ov;
+  const about=mk('button','st-row st-go');about.type='button';about.append(mk('span','st-l','About Ritmo'));about.insertAdjacentHTML('beforeend',ico('chevron-right'));
+  about.addEventListener('click',()=>openAbout());list.appendChild(about);
+  const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
+  const foot=mk('div','ly-modal-f ly-set-f');foot.append(done);home.appendChild(foot);
+  // the Theme screen: back to Settings, the four themes, the accents
+  const back=mk('button','st-back',ico('chevron-left')+'Settings');back.type='button';
+  const sh=mk('div','st-head');sh.append(back,mk('div','ly-modal-h st-sub-t','Theme'));sub.appendChild(sh);
+  const cards=mk('div','th-cards');
+  PALETTES.forEach(([v,lbl])=>{const b=mk('button','th-card','<span class="th-prev"><i></i></span>'+lbl);b.type='button';b.dataset.pref='palette';b.dataset.v=v;b.dataset.aaPalette=v;
+    b.addEventListener('click',()=>{setThemePref('palette',v,'neutral');refTh()});cards.appendChild(b)});
+  const accs=mk('div','th-accs');
+  ACCENTS.forEach(([v,lbl])=>{const b=mk('button','th-acc');b.type='button';b.title=lbl;b.setAttribute('aria-label',lbl+' accent');b.dataset.pref='accent';b.dataset.v=v;if(v!=='mono') b.dataset.aaAccent=v;
+    b.addEventListener('click',()=>{setThemePref('accent',v,'mono');refTh()});accs.appendChild(b)});
+  const fld=(lbl,node)=>{const l=mk('div','ly-fld');l.append(mk('span','ly-fld-l',lbl),node);return l};
+  const sb=mk('div','st-sub-b');sb.append(cards,fld('Accent',accs));sub.appendChild(sb);
+  const go=to=>{home.hidden=to!=='home';sub.hidden=to==='home';(to==='home'?thRow:back).focus({focusVisible:false})};
+  thRow.addEventListener('click',()=>go('theme'));back.addEventListener('click',()=>go('home'));
+  m.append(home,sub);ov.appendChild(m);document.body.appendChild(ov);LY.settings=ov;
+  LY.setSync=()=>{appSel._sync();swIn.checked=uiSoundOn();refTh();home.hidden=false;sub.hidden=true};
   // mark the saved theme and accent (now that the buttons are on the page)
-  setThemePref('palette',themePref('palette','neutral'),'neutral');setThemePref('accent',themePref('accent','mono'),'mono');
+  setThemePref('palette',themePref('palette','neutral'),'neutral');setThemePref('accent',themePref('accent','mono'),'mono');refTh();
   const close=()=>{ov.hidden=true;if(LY.gear&&LY.gear.offsetParent) LY.gear.focus()};
   done.addEventListener('click',close);
   ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
-  ov.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}});
+  ov.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();if(!sub.hidden) go('home');else close()}});
+  sheetMeta();
 }
 function openSettings(){
   closePops(null);
-  LY.settings.hidden=false;
-  (LY.settings.querySelector('.seg-b.on')||LY.settings.querySelector('button')).focus();
+  LY.setSync();LY.settings.hidden=false;
+  LY.settings.querySelector('.st-home select').focus({focusVisible:false});
+}
+// Title and author live on the paper (Arturo, 2026-12-21: "when I'm hovering over the page, add the title
+// and author", not in Settings). On screen they are text fields at the top of the sheet; the engine
+// draws them only into what leaves the app (copy image, SVG), see NOTE_META in notation.js.
+function sheetMeta(){
+  const t=lq('#titleIn'),a=lq('#authorIn'),sheet=lq('#sheet');
+  t.placeholder='Add title';a.placeholder='Add author';
+  t.setAttribute('aria-label','Title');a.setAttribute('aria-label','Author');
+  t.className='sm-in sm-t';a.className='sm-in sm-a';t.autocomplete=a.autocomplete='off';
+  const hd=mk('div','sheet-meta');hd.append(t,a);sheet.insertBefore(hd,sheet.firstChild);
+  const ref=()=>sheet.classList.toggle('has-meta',!!(t.value.trim()||a.value.trim()));
+  [t,a].forEach(i=>{i.addEventListener('input',ref);i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}})});
+  ref();LY.metaRef=ref;
 }
 
 // A saved groove onto the grid (also the title and author, when it has them)
@@ -448,6 +542,7 @@ function applyGroove(g){
   INSTS.forEach(i=>{S.pattern[i.id]=(g.p[i.id]||[]).slice()});resizePattern();
   S.showStick=!!g.stick;S.showToms=!!g.toms;
   if(g.nm!=null) lq('#titleIn').value=g.nm;if(g.au!=null) lq('#authorIn').value=g.au;
+  if(LY.metaRef) LY.metaRef();
   syncAll();
 }
 

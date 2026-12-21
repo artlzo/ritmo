@@ -9,13 +9,16 @@ const K_MAP={o:'o',f:'x'};                              // kick / hi-hat-foot ->
 const T_MAP={o:'o'};
 const STK_MAP={R:'R',L:'L'};
 function encVoice(arr,map){return '|'+arr.map(v=>(v&&map[v])?map[v]:'-').join('')+'|';}
+let NOTE_META=false; // true while export draws the title and author into the SVG
 function stateToGrooveUrl(){
   const p=shownPattern(S.pattern);
   let u='?TimeSig='+S.tsNum+'/'+S.tsDen+'&Div='+S.div+'&measures='+S.measures+'&tempo='+S.bpm+'&swing='+S.swing;
   u+='&H='+encVoice(p.hihat,H_MAP)+'&S='+encVoice(p.snare,S_MAP)+'&K='+encVoice(p.kick,K_MAP);
   if(S.showToms) u+='&T1='+encVoice(p.tom1,T_MAP)+'&T4='+encVoice(p.tom2,T_MAP);
   if(S.showStick) u+='&Stickings='+encVoice(p.sticking,STK_MAP);
-  // Score details -> engine renders Title (T:) and Author (C:) onto the sheet
+  // Score details -> engine renders Title (T:) and Author (C:), only for what leaves the app (NOTE_META):
+  // on screen the title and author are text fields on the paper (layouts.js: sheetMeta)
+  if(!NOTE_META) return u;
   const title=(document.getElementById('titleIn').value||'').trim();
   const author=(document.getElementById('authorIn').value||'').trim();
   if(title) u+='&Title='+encodeURIComponent(title);

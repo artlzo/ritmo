@@ -67,9 +67,14 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
 - **Playback never changes mode** — Arturo edits while it loops (he rejected
   auto-switching to View). The notation is its own scroll area (`#notWrap`)
   and follows the playing line via `followNotation()`; the grid never auto-scrolls.
-- **Layout** (`app/layouts.js`, 2026-12-20; Arturo removed sections and the sidebar): one groove, no
-  sections, no Groove · Sheet switch, no sidebar. Top bar: Ritmo (no title: Arturo; the score's title and author are
-  in Settings › Score) … Library (popover, `#pop-lib`) · Share (Copy image first, then Print, SVG, MIDI, video;
+- **Layout** (`app/layouts.js`, 2026-12-20; Arturo removed sections and the sidebar): no
+  sections, no Groove · Sheet switch, no sidebar. **The sheet** (`wireSheet()`, 2026-12-21): the paper holds several
+  grooves, one under the other, no names (`SHEET` = {parts, cur} in `ritmo.sheet`); click one to pick it and the grid edits
+  it (the others are drawn through `withPart()`, which puts a saved groove on `S` for one engine render); ⋯ on hover =
+  Duplicate / Move / Delete; "+ Add groove" under the last. Tempo, title, author are the piece's. Play loops the picked
+  groove; practice mode plays the whole sheet (`pmoSections()` = `sheetParts()`). Title and author are text fields at the
+  top of the paper (`sheetMeta()`, placeholders show on hover); the engine draws them only into exports (`NOTE_META`,
+  `combinedNotationSVG()` re-renders with them). Top bar: Ritmo (no title in the bar) … Library (popover, `#pop-lib`) · Share (Copy image first, then Print, SVG, MIDI, video;
   a toast says "Image copied") · Settings gear. On desktop the transport sits in the top bar, centered between Ritmo and the icons (Arturo picked "option C"):
   Play · − BPM + · Tap | Metronome · Mixer · Practice mode. On phones it is a bar at the bottom (`.ly-bottom`, thumb reach;
   `placeTransport()` moves it on a matchMedia change); phones drop Tap and Library/Practice mode go under ⋯ (`phoneMore()`).
@@ -78,7 +83,8 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   (`#pop-groove`: beats, note value) · "1/16" (`#pop-feel`: grid, feel, swing; Arturo: no dot between them) |
   Stickings · Toms ··· Clear. The groove on the grid is saved as you edit (`ritmo.groove`; on first load it
   takes the open section of the old `ritmo.song`).
-  Settings (gear) is one small modal (`buildSettings()`): appearance, plus Staff lines 5 / 3 / 1
+  Settings (gear) is one small modal (`buildSettings()`), iPhone style (Arturo 2026-12-21): rows, a pick-one is a ghost
+  `aa-select`, on/off an `aa-switch`, Theme (palette + accent) opens its own screen with a back button. Appearance, Theme, Staff lines 5 / 3 / 1
   (`ritmo.staff`; `staffLines()` in notation.js redraws the engine's 5-line staff in the SVG, notes don't move;
   1 line = one instrument: the grid shows only the snare row and `shownPattern()` drops the other voices from
   notation, playback and MIDI without deleting them) and interface sounds. Its footer has "About Ritmo"

@@ -12,7 +12,14 @@ function copyLink(){
 // so copy/download include every measure, not just the first system. Nesting
 // the originals keeps <use href="#pclef"> etc. resolvable via the first
 // system's <defs> within the combined document.
+// The title and author are fields on the paper on screen; what leaves the app gets the engine's own
+// title and author, so this draws the notation once with them (NOTE_META) and puts the screen back.
 function combinedNotationSVG(){
+  const meta=!permActive()&&(document.getElementById('titleIn').value.trim()||document.getElementById('authorIn').value.trim());
+  if(!meta) return combinedNotationSVG1();
+  NOTE_META=true;try{renderNotation();return combinedNotationSVG1()}finally{NOTE_META=false;renderNotation()}
+}
+function combinedNotationSVG1(){
   const svgs=[...document.querySelectorAll('#notArea svg')];if(!svgs.length)return null;
   const dims=svgs.map(s=>{const vb=s.getAttribute('viewBox').split(' ').map(Number);return{w:vb[2],h:vb[3]}});
   // +2: abc2svg draws a staff line's closing barline ON its right edge (x = width), so a tight box cuts it off
