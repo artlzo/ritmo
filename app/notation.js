@@ -141,6 +141,15 @@ function grooveABC(gd,width){
 // The engine sets the title close over the first staff (the beams almost touch
 // it). With a title, give the music more room below the header: a %%musicspace
 // just before K: (the end of the header) wins over any the engine set earlier.
+// The author goes centered under the title (Arturo, 2026-12-21), not right-aligned as the engine's C: line:
+// it becomes the tune's second T: line, which abc2svg draws as a centered subtitle.
+function centerAuthor(abc){
+  const m=abc.match(/^C:(.*)$/m);if(!m) return abc;
+  abc=abc.replace(/^C:.*\n?/m,'');
+  const hasT=/^T:/m.test(abc);
+  return hasT?abc.replace(/^(T:.*)$/m,'$1\nT:'+m[1]).replace(/^K:/m,'%%subtitlefont serif-Italic 14\nK:')
+             :abc.replace(/^K:/m,'T:'+m[1]+'\n%%titlefont serif-Italic 14\nK:');
+}
 function titleSpace(abc){
   if(!/^T: *\S/m.test(abc)) return abc;
   return abc.replace(/^K:/m,'%%musicspace 36px\nK:');
@@ -213,7 +222,7 @@ function renderNotation(){
       abc=grooveABC(GU.getGrooveDataFromUrlString(stateToGrooveUrl()),notationWidth());
       abc=joinMeasureLines(abc,measuresPerLine());
     }
-    abc=titleSpace(abc);
+    abc=titleSpace(centerAuthor(abc));
     document.getElementById('notArea').innerHTML=staffLines(GU.renderABCtoSVG(abc).svg);
     alignNotation();
   }catch(e){document.getElementById('notArea').innerHTML='<div style="color:#b00;padding:8px;font-size:12px">notation error: '+(e&&e.message||e)+'</div>';}

@@ -1418,3 +1418,34 @@ body.pmo-on{overflow:hidden}
 .ly-settings{padding-bottom:8px}
 .ab-head .ab-x{position:absolute;top:8px;right:14px;margin:0}
 .ly-settings .st-row .st-i{font-size:17px!important}.ly-settings .st-row .st-c{font-size:15px!important}
+/* Header glyphs on the content's edges (Arturo's red lines, 2026-12-21): the drawn chevron and X, not their
+   boxes, line up with the cards and rows under them */
+.ly-settings .st-back{margin-left:-11px}
+.st-x{margin-right:-11.5px}
+.ab-head .ab-x{right:8.5px}
+.ab-head .ab-back{left:9px}
+/* Round 3 on the paper (Arturo, 2026-12-21) ─ the title with the author centered under it, both states the same */
+.lay-e .sheet .sheet-meta{position:static;flex-direction:column;align-items:stretch;gap:0;margin:0 0 12px}
+.lay-e .sheet .sheet-meta::before{display:none}
+.lay-e .sheet .sm-t{font-size:20px;line-height:28px}
+.lay-e .sheet .sm-a{width:auto;font-size:14px;line-height:20px;text-align:center}
+.lay-e .sheet:not(.has-meta){padding-top:40px}
+/* ─ the paper is a page: letter proportions, starting near the top of the desk and running past the fold,
+   so it reads as a sheet of paper, not a card floating in the middle */
+.lay-e.groove-card .desk{justify-content:flex-start;padding-top:32px}
+.lay-e.groove-card .sheet{margin:0 0 48px;aspect-ratio:8.5/11;flex:none;padding-top:40px}
+@media(max-width:900px){.lay-e.groove-card .desk{padding-top:12px}.lay-e.groove-card .sheet{margin-bottom:12px}}
+/* ─ several grooves read as one piece of music: no boxes, no dimming; the groove on the grid is marked by a
+   thin line in the left margin (faint on hover for the others); ⋯ sits in the right margin on hover;
+   Add groove is a quiet line of text under the music */
+.sheet .sp,.sheet .sp+.sp{margin:0;padding:0;border-radius:0}
+.sheet.many .sp.on{box-shadow:none}
+.sheet.many .sp:not(.on):hover{background:none}
+.sheet.many .sp:not(.on) svg,.sheet.many .sp:not(.on):hover svg{opacity:1}
+.sheet.many .sp::before{content:'';position:absolute;left:-18px;top:14px;bottom:14px;width:2px;border-radius:2px;background:var(--acc,#1a1a1a);opacity:0;transition:opacity .12s}
+.sheet.many .sp.on::before{opacity:1}
+.sheet.many .sp:not(.on):hover::before{opacity:.25}
+.sheet .sp-more{top:6px;right:-34px;width:28px;height:28px;background:none}
+.sheet .sp-add{justify-content:flex-start;width:auto;height:28px;margin:8px 0 0;padding:0 6px;border:0;border-radius:4px;color:#8a8a8a;font-size:var(--fs-sm)}
+.sheet .sp-add:hover{background:rgba(0,0,0,.04);color:#111}
+@media(max-width:900px){.sheet.many .sp::before{left:-9px}.sheet .sp-more{right:-6px;top:-2px}}
