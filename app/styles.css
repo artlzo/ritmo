@@ -1449,3 +1449,14 @@ body.pmo-on{overflow:hidden}
 .sheet .sp-add{justify-content:flex-start;width:auto;height:28px;margin:8px 0 0;padding:0 6px;border:0;border-radius:4px;color:#8a8a8a;font-size:var(--fs-sm)}
 .sheet .sp-add:hover{background:rgba(0,0,0,.04);color:#111}
 @media(max-width:900px){.sheet.many .sp::before{left:-9px}.sheet .sp-more{right:-6px;top:-2px}}
+/* Grooves picker (Settings › Grooves › Several): quiet, in the paper's top-left corner; one groove at a time */
+.sheet .sp-pick{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:0;border-radius:var(--r);background:none;color:#555;font:inherit;font-size:var(--fs-sm);cursor:pointer}
+.sheet .sp-pick[hidden]{display:none}
+.sheet .sp-pick small{color:#999;font-size:inherit}
+.sheet .sp-pick i{color:#999;font-size:13px}
+.sheet .sp-pick:hover{background:rgba(0,0,0,.05);color:#111}
+.row-menu.gm .ctx-i{display:flex;align-items:center;gap:8px}
+.row-menu.gm .ctx-i small{margin-left:auto;padding-left:16px;color:var(--mut)}
+.row-menu.gm .gm-ck{display:inline-flex;width:16px}
+.row-menu.gm .ctx-i i{font-size:15px}
+@media print{.sheet .sp-pick{display:none}}

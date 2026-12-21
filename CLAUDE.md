@@ -68,11 +68,11 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   auto-switching to View). The notation is its own scroll area (`#notWrap`)
   and follows the playing line via `followNotation()`; the grid never auto-scrolls.
 - **Layout** (`app/layouts.js`, 2026-12-20; Arturo removed sections and the sidebar): no
-  sections, no Groove · Sheet switch, no sidebar. **The sheet** (`wireSheet()`, 2026-12-21): the paper holds several
-  grooves, one under the other, no names (`SHEET` = {parts, cur} in `ritmo.sheet`); click one to pick it and the grid edits
-  it (the others are drawn through `withPart()`, which puts a saved groove on `S` for one engine render); ⋯ on hover =
-  Duplicate / Move / Delete; "+ Add groove" under the last. Tempo, title, author are the piece's. Play loops the picked
-  groove; practice mode plays the whole sheet (`pmoSections()` = `sheetParts()`). Title and author are text fields at the
+  sections, no Groove · Sheet switch, no sidebar. **The sheet is the grid** (`wireSheet()`, Arturo 2026-12-21: "the grid represents what is on the
+  sheet"): the paper shows exactly the grid's measures, "+ Add measure" under the music = the grid's +. Settings ›
+  Grooves: One grid (default) or Several (`ritmo.grooves`): a picker in the paper's top-left corner ("Groove 2 of 3",
+  `grooveMenu()`) switches / adds / duplicates / deletes grooves, ONE AT A TIME on the paper (`SHEET` = {parts, cur} in
+  `ritmo.sheet`); tempo, title, author are the piece's; Play, practice mode and Copy image use the groove on the grid. Title and author are text fields at the
   top of the paper (`sheetMeta()`, placeholders show on hover); the engine draws them only into exports (`NOTE_META`,
   `combinedNotationSVG()` re-renders with them). Top bar: Ritmo (no title in the bar) … Library (popover, `#pop-lib`) · Share (Copy image first, then Print, SVG, MIDI, video;
   a toast says "Image copied") · Settings gear. On desktop the transport sits in the top bar, centered between Ritmo and the icons (Arturo picked "option C"):

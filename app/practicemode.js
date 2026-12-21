@@ -34,7 +34,7 @@ const pmoEsc=s=>String(s).replace(/[<&>"]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt
 
 /* ─── the song, measure by measure ─── */
 // The groove on the grid, on its own
-function pmoSections(){return sheetParts().map(g=>({nm:'',g:Object.assign({},g,{bpm:S.bpm})}))} // the whole sheet, in order
+function pmoSections(){return [{nm:'',g:grooveOnly()}]} // the sheet is the grid
 // Permutations: the sheet from measure 1, a bar per variation, grouped (Singles, Doubles…)
 function pmoPermBars(){
   const sheet=permSheet(),N=sheet[0].hh.length,sc=N/spm(),moving=S.perm.voice,bars=[];

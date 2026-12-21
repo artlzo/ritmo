@@ -52,79 +52,57 @@ function restoreGroove(){
   ['#titleIn','#authorIn'].forEach(q=>lq(q).addEventListener('input',saveGrooveSoon));
   wireSheet();
 }
-function saveGrooveSoon(){clearTimeout(LY.saveT2);LY.saveT2=setTimeout(()=>{try{localStorage.setItem(GROOVE_KEY,JSON.stringify(grooveNow()));
-  if(SHEET.parts.length){SHEET.parts[SHEET.cur]=partNow();localStorage.setItem(SHEET_KEY,JSON.stringify(SHEET))}}catch(e){}},150)}
+function saveGrooveSoon(){clearTimeout(LY.saveT2);LY.saveT2=setTimeout(()=>{try{localStorage.setItem(GROOVE_KEY,JSON.stringify(grooveNow()));saveSheet()}catch(e){}},150)}
 
-/* ─── the sheet: several grooves on one page (Arturo, 2026-12-21: "I want the sheet to be the whole thing") ───
-   The paper shows every groove of the piece, one under the other, no names. Click one to pick it: the grid
-   edits the picked groove (the others are drawn from what was saved). A ⋯ on each groove duplicates,
-   moves or deletes it; "+ Add groove" under the last one adds an empty one. Tempo, title and author are
-   the piece's, not a groove's. Play loops the groove on the grid; practice mode plays the whole sheet. */
+/* ─── the sheet IS the grid (Arturo, 2026-12-21: "the grid represents what is on the sheet") ───
+   The paper shows exactly the grid's measures; "+ Add measure" under the music (on hover) is the grid's +.
+   On top of that a piece can hold several grooves, seen ONE AT A TIME (Arturo picked "Both"): the picker in
+   the paper's top-left corner ("Groove 2 ▾") switches, adds, duplicates and deletes them. Tempo, title and
+   author are the piece's. Play, practice mode and Copy image use the groove on the grid. */
 const SHEET_KEY='ritmo.sheet';
 let SHEET={parts:[],cur:0};
 function partNow(){const g=grooveNow();delete g.nm;delete g.au;delete g.bpm;return g}
-function sheetParts(){if(SHEET.parts.length) SHEET.parts[SHEET.cur]=partNow();return SHEET.parts.length?SHEET.parts:[partNow()]}
-// Run fn with groove g on S (the grid isn't touched), then put S back
-function withPart(g,fn){
-  const keep={tsNum:S.tsNum,tsDen:S.tsDen,div:S.div,measures:S.measures,swing:S.swing,pattern:S.pattern,showStick:S.showStick,showToms:S.showToms};
-  try{
-    const [n,d]=g.ts.split('-').map(Number);S.tsNum=n;S.tsDen=d;S.div=g.div;S.measures=g.measures||1;S.swing=g.swing||0;
-    S.showStick=!!g.stick;S.showToms=!!g.toms;S.pattern={};INSTS.forEach(i=>{S.pattern[i.id]=(g.p[i.id]||[]).slice()});resizePattern();
-    return fn();
-  }finally{Object.assign(S,keep)}
-}
+function sheetParts(){if(SHEET.parts.length) SHEET.parts[SHEET.cur]=partNow();return SHEET.parts}
 function wireSheet(){
   try{const sv=JSON.parse(localStorage.getItem(SHEET_KEY)||'null');
     if(sv&&Array.isArray(sv.parts)&&sv.parts.length&&sv.parts.every(g=>g&&g.ts&&g.p)){SHEET.parts=sv.parts;SHEET.cur=Math.min(Math.max(0,sv.cur|0),sv.parts.length-1)}}catch(e){}
-  if(!SHEET.parts.length){SHEET.parts=[partNow()];SHEET.cur=0}
-  else SHEET.parts[SHEET.cur]=partNow(); // ritmo.groove holds the newest copy of the picked groove
-  const area=lq('#notArea'),_rn=renderNotation;
-  renderNotation=function(){
-    if(permActive()||SHEET.parts.length<2){_rn();wrapParts([area.innerHTML]);return}
-    SHEET.parts[SHEET.cur]=partNow();
-    const meta=NOTE_META,html=[];
-    // the others first, the picked one last: the playhead follows the engine's newest drawing
-    SHEET.parts.forEach((g,i)=>{if(i===SHEET.cur) return;NOTE_META=meta&&i===0;withPart(g,_rn);html[i]=area.innerHTML});
-    NOTE_META=meta&&SHEET.cur===0;try{_rn()}finally{NOTE_META=meta}html[SHEET.cur]=area.innerHTML;
-    wrapParts(html);
-  };
-  function wrapParts(html){
-    const many=html.length>1;
-    area.innerHTML=html.map((h,i)=>`<div class="sp${many&&i===SHEET.cur?' on':''}" data-i="${i}">${h}</div>`).join('');
-    area.querySelectorAll('.sp').forEach(sp=>{const b=mk('button','sp-more',ico('ellipsis'));b.type='button';b.setAttribute('aria-label','Groove options');sp.appendChild(b)});
-    lq('#sheet').classList.toggle('many',many);
-  }
-  area.addEventListener('click',e=>{
-    const sp=e.target.closest('.sp');if(!sp) return;const i=+sp.dataset.i;
-    if(e.target.closest('.sp-more')){e.stopPropagation();partMenu(e.target.closest('.sp-more'),i);return}
-    if(i!==SHEET.cur) pickPart(i);
-  });
-  const add=mk('button','sp-add',ico('plus')+'Add groove');add.type='button';
-  add.addEventListener('click',()=>{
-    sheetParts();const g=partNow();INSTS.forEach(x=>{g.p[x.id]=g.p[x.id].map(()=>0)});g.measures=1;
-    SHEET.parts.push(g);pickPart(SHEET.parts.length-1,true);
-  });
-  lq('#sheet').appendChild(add);
+  if(!SHEET.parts.length) SHEET.parts=[partNow()];
+  SHEET.parts[SHEET.cur]=partNow(); // ritmo.groove holds the newest copy of the groove on the grid
+  const sheet=lq('#sheet');
+  const add=mk('button','sp-add',ico('plus')+'Add measure');add.type='button';
+  add.addEventListener('click',()=>addMeasure());sheet.appendChild(add);
+  const pick=mk('button','sp-pick');pick.type='button';pick.setAttribute('aria-label','Grooves');LY.grvPick=pick;
+  pick.addEventListener('click',e=>{e.stopPropagation();grooveMenu(pick)});sheet.appendChild(pick);
+  refPick();
 }
+// Settings › Grooves (Arturo, 2026-12-21: "I want that to be a setting"): One = the grid is the whole piece (default);
+// Several = the picker on the paper, one groove at a time
+const GRV_MODE_KEY='ritmo.grooves';
+function grooveMode(){try{return localStorage.getItem(GRV_MODE_KEY)==='several'?'several':'one'}catch(e){return 'one'}}
+function setGrooveMode(v){try{v==='several'?localStorage.setItem(GRV_MODE_KEY,'several'):localStorage.removeItem(GRV_MODE_KEY)}catch(e){}refPick()}
+function refPick(){
+  const p=LY.grvPick;if(!p) return;
+  p.hidden=grooveMode()!=='several';
+  p.innerHTML=`<span>Groove ${SHEET.cur+1}</span>`+(SHEET.parts.length>1?`<small>of ${SHEET.parts.length}</small>`:'')+ico('chevrons-up-down');
+  lq('#sheet').classList.toggle('many',SHEET.parts.length>1);
+}
+function saveSheet(){try{sheetParts();localStorage.setItem(SHEET_KEY,JSON.stringify(SHEET))}catch(e){}}
 function pickPart(i,synced){
   if(!synced) sheetParts();SHEET.cur=i;const g=SHEET.parts[i];
   const [n,d]=g.ts.split('-').map(Number);S.tsNum=n;S.tsDen=d;S.div=g.div;S.measures=g.measures||1;S.swing=g.swing||0;
   INSTS.forEach(x=>{S.pattern[x.id]=(g.p[x.id]||[]).slice()});resizePattern();
   S.showStick=!!g.stick;S.showToms=!!g.toms;
   undoStack=[];redoStack=[]; // undo is per groove
-  syncAll();saveGrooveSoon();
-  const sp=lq(`#notArea .sp[data-i="${i}"]`);if(sp) sp.scrollIntoView({block:'nearest',behavior:'smooth'});
+  syncAll();refPick();saveGrooveSoon();
 }
-function partMenu(btn,i){
-  const P=SHEET.parts,n=P.length;
-  const move=d=>{sheetParts();const [g]=P.splice(i,1);P.splice(i+d,0,g);
-    SHEET.cur=SHEET.cur===i?i+d:SHEET.cur===i+d?i:SHEET.cur;renderNotation();saveGrooveSoon()};
-  const items=[['Duplicate',()=>{sheetParts();P.splice(i+1,0,JSON.parse(JSON.stringify(P[i])));pickPart(i+1,true)}]];
-  if(i>0) items.push(['Move up',()=>move(-1)]);
-  if(i<n-1) items.push(['Move down',()=>move(1)]);
-  if(n>1) items.push('-',['Delete',()=>{sheetParts();P.splice(i,1);
-    if(SHEET.cur===i) pickPart(Math.min(i,P.length-1),true);else{if(SHEET.cur>i) SHEET.cur--;renderNotation();saveGrooveSoon()}},'rm-danger']);
+function grooveMenu(btn){
+  const P=sheetParts(),n=P.length,i=SHEET.cur;
+  const items=P.map((g,k)=>[`<span class="gm-ck">${k===i?ico('check'):''}</span>Groove ${k+1}<small>${g.measures||1} bar${(g.measures||1)>1?'s':''} · ${g.ts.replace('-','/')}</small>`,()=>{if(k!==i) pickPart(k)}]);
+  items.push('-',[ico('plus')+'New groove',()=>{const g=partNow();INSTS.forEach(x=>{g.p[x.id]=g.p[x.id].slice(0,spm()).map(()=>0)});g.measures=1;P.push(g);pickPart(P.length-1,true)}],
+    [ico('copy')+'Duplicate',()=>{P.splice(i+1,0,JSON.parse(JSON.stringify(P[i])));pickPart(i+1,true)}]);
+  if(n>1) items.push([ico('trash-2')+'Delete this groove',()=>{P.splice(i,1);pickPart(Math.min(i,P.length-1),true)},'rm-danger']);
   cardMenu(btn,items);
+  if(openRowMenu) openRowMenu.classList.add('gm');
 }
 
 /* ─── shared pieces ─── */
@@ -486,6 +464,7 @@ function buildSettings(){
   const lblOf=(arr,v)=>(arr.find(x=>x[0]===v)||arr[0])[1];
   const refTh=()=>{thVal.textContent=lblOf(PALETTES,themePref('palette','neutral'))+', '+lblOf(ACCENTS,themePref('accent','mono'))};
   // Staff lines: 5 / 3 / 1 (notation.js: staffLines)
+  row('Grooves',select('Grooves',[['one','One grid'],['several','Several']],grooveMode,setGrooveMode),'layers');
   row('Staff lines',select('Staff lines',[['5','5 lines'],['3','3 lines'],['1','1 line']],staffPref,v=>{try{localStorage.setItem(STAFF_KEY,v)}catch(e){}syncAll();if(typeof renderLibList==='function') renderLibList()}),'align-justify');
   // Interface sounds: a switch (app/uisound.js)
   const sw=mk('label','aa-switch','<input type="checkbox" role="switch" aria-label="Interface sounds"><span class="aa-switch-track"></span>');
