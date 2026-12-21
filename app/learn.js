@@ -32,14 +32,15 @@ let LEARN=null;
 // a full page over the app, like a docs site: a centered column, a list of sections on the left (Arturo, 2026-12-21)
 function buildLearn(){
   const pg=mk('div','ln-page');pg.hidden=true;pg.setAttribute('role','dialog');pg.setAttribute('aria-modal','true');pg.setAttribute('aria-labelledby','lnT');pg.tabIndex=-1;
-  // a top bar like the app's own: Ritmo / Learn on the left, the way back on the right (Arturo: the floating X looked off)
+  // a top bar like the app's own (Arturo: the floating X looked off); the way back sits where a docs site's
+  // side navigation would be (Arturo: no side navigation, a back button instead)
   const bar=mk('div','ln-bar'),bin=mk('div','ln-bar-in');
   const crumb=mk('div','ln-crumb');crumb.append(mk('span','logo','Ritmo'),mk('span','ln-sep','/'),mk('span','ln-here','Learn'));
-  const back=mk('button','ln-done',ico('arrow-left')+'Back to Ritmo');back.type='button';
-  bin.append(crumb,back);bar.appendChild(bin);
-  const wrap=mk('div','ln-wrap'),nav=mk('nav','ln-nav'),main=mk('div','ln-main');nav.setAttribute('aria-label','On this page');
+  bin.append(crumb);bar.appendChild(bin);
+  const wrap=mk('div','ln-wrap'),side=mk('div','ln-side'),main=mk('div','ln-main');
+  const back=mk('button','ln-done',ico('arrow-left')+'Back');back.type='button';side.appendChild(back);
   const sec=(id,title)=>{const s=mk('section','ln-sec');s.id='ln-'+id;s.appendChild(mk('h2','ln-h',title));main.appendChild(s);
-    const a=mk('a','ln-nl',title);a.href='#ln-'+id;a.dataset.to=id;nav.appendChild(a);return s};
+    return s};
   const h1=mk('h1','ln-h1','Learn Ritmo');h1.id='lnT';main.appendChild(h1);
   // Overview: what it's for
   const ov=sec('overview','Overview');
@@ -63,16 +64,8 @@ function buildLearn(){
       const kb=mk('span','ln-kb');keys.forEach(k=>kb.appendChild(k==='/'?mk('span','ln-or','or'):mk('kbd','',k)));
       r.appendChild(kb);tb.appendChild(r)});
     ks.appendChild(tb)});
-  wrap.append(nav,main);pg.append(bar,wrap);document.body.appendChild(pg);
-  LEARN={pg,nav};
-  // the section list: a click scrolls there; the one you're reading is marked
-  nav.addEventListener('click',e=>{const a=e.target.closest('.ln-nl');if(!a) return;e.preventDefault();
-    const t=pg.querySelector('#ln-'+a.dataset.to);pg.scrollTo({top:a.dataset.to==='overview'?0:t.offsetTop-64,behavior:'smooth'})});
-  const mark=()=>{const secs=[...pg.querySelectorAll('.ln-sec')];let cur=secs[0];
-    secs.forEach(s=>{if(s.getBoundingClientRect().top<140) cur=s});
-    if(pg.scrollTop+pg.clientHeight>=pg.scrollHeight-2) cur=secs[secs.length-1];
-    nav.querySelectorAll('.ln-nl').forEach(a=>a.classList.toggle('on','ln-'+a.dataset.to===cur.id))};
-  pg.addEventListener('scroll',mark,{passive:true});LEARN.mark=mark;
+  wrap.append(side,main);pg.append(bar,wrap);document.body.appendChild(pg);
+  LEARN={pg};
   // leaving goes back to the app, not to Settings: it's a page of its own
   const close=()=>{pg.hidden=true;if(LY.settings) LY.settings.hidden=true;if(LY.gear) LY.gear.focus({focusVisible:false})};
   back.addEventListener('click',close);
@@ -81,5 +74,5 @@ function buildLearn(){
 function openLearn(){
   if(!LEARN) buildLearn();
   if(LY.settings) LY.settings.hidden=true;
-  LEARN.pg.hidden=false;LEARN.pg.scrollTop=0;LEARN.mark();LEARN.pg.focus();
+  LEARN.pg.hidden=false;LEARN.pg.scrollTop=0;LEARN.pg.focus();
 }
