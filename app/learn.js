@@ -5,7 +5,7 @@ const LEARN_MAC=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
 const LEARN_MOD=LEARN_MAC?'⌘':'Ctrl';
 // what each part does: [icon, name, one line]
 const LEARN_FEATURES=[
-  ['grid-3x3','The grid','Click a cell to add a note. Right-click it (long-press on a phone) for accents, ghost notes and more. Click a row’s name to change the whole row, like hi-hat to ride.'],
+  ['grid-3x3','The grid','Click a cell to add a note. Right-click it (long-press on a phone) for accents, ghost notes and more. Click a row’s name to change the whole row, like hi-hat to ride. The drum button shows or hides instruments: toms, tambourine, clap and the rest of the kit.'],
   ['play','Play','Loops the groove. Keep editing while it plays.'],
   ['share','Share','Print the sheet, download it as SVG, export MIDI for your DAW, or record a video of it playing. Copy image is there too.'],
   ['practice','Practice mode','The groove full screen, with count-in, loop, speed trainer and permutations.'],

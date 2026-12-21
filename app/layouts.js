@@ -7,7 +7,7 @@
 //             Library is a popover of saved and example grooves; Share holds Copy image,
 //             Print, SVG, MIDI and video; Settings (the gear) is a small modal.
 //   phones    top: Ritmo · Share · Settings (Library and Practice mode move into the bottom bar's ⋯)
-//   the grid  its own toolbar on top: fold | undo · redo | 4/4 · 1/16 | Stickings · Toms … Clear
+//   the grid  its own toolbar on top: fold | undo · redo | 4/4 · 1/16 | Stickings · Instruments … Clear
 //             (4/4 opens beats and note value; 1/16 opens grid, feel and swing)
 //
 // The groove on the grid is saved as you edit ('ritmo.groove'), so a reload keeps it.
@@ -91,7 +91,7 @@ function pickPart(i,synced){
   if(!synced) sheetParts();SHEET.cur=i;const g=SHEET.parts[i];
   const [n,d]=g.ts.split('-').map(Number);S.tsNum=n;S.tsDen=d;S.div=g.div;S.measures=g.measures||1;S.swing=g.swing||0;
   INSTS.forEach(x=>{S.pattern[x.id]=(g.p[x.id]||[]).slice()});resizePattern();
-  S.showStick=!!g.stick;S.showToms=!!g.toms;
+  S.showStick=!!g.stick;S.show=showOf(g);
   undoStack=[];redoStack=[]; // undo is per groove
   syncAll();refPick();saveGrooveSoon();
 }
@@ -279,18 +279,18 @@ function groovePanel(){
 }
 
 /* ─── the grid toolbar ─── one bar on top of the grid, in groups:
-   fold | undo · redo   ·   Stickings · Toms   ·   Clear
+   fold | undo · redo   ·   Stickings · Instruments   ·   Clear
    The fold is the old Hide grid tab (#dockTab, setGridHidden). */
 function gridExtras(){
-  // The Stickings and Toms rows' label menus get "Remove row"
+  // A row's label menu ends with hiding it (the drum button brings it back)
   const _rm=showRowMenu;
   showRowMenu=function(e,inst,lbl){
     _rm(e,inst,lbl);
-    const k=inst==='sticking'?'showStick':(inst==='tom1'||inst==='tom2')?'showToms':null;
-    if(!k||!openRowMenu) return;
+    const r=rowOf(inst);
+    if(!openRowMenu||(r&&!canHideRow(r.id))) return;
     openRowMenu.appendChild(mk('div','rm-div'));
-    const b=mk('button','ctx-i rm-mut',k==='showToms'?'Remove toms':'Remove row');b.type='button';
-    b.addEventListener('click',()=>{S[k]=false;syncAll();closeRowMenu()});
+    const b=mk('button','ctx-i rm-mut',r&&r.id==='toms'?'Hide toms':'Hide row');b.type='button';
+    b.addEventListener('click',()=>{if(r) toggleRow(r.id);else{S.showStick=false;syncAll()}closeRowMenu()});
     openRowMenu.appendChild(b);
     keepInView(openRowMenu);
   };
@@ -311,20 +311,41 @@ function gridExtras(){
   const tog=mk('div','gt-grp gt-mid');
   const t=(icon,label,title,fn)=>{const b=btn(icon,title,fn,label,'gt-tog');b.setAttribute('aria-pressed','false');tog.appendChild(b);return b};
   LY.gtStick=t('hand','Stickings','Stickings row on / off',()=>{S.showStick=!S.showStick;syncAll()});
-  LY.gtToms=t('toms','Toms','Toms rows on / off',()=>{S.showToms=!S.showToms;syncAll()});
+  LY.gtRows=btn('toms','Show or hide instruments',e=>{e.stopPropagation();rowsMenu(LY.gtRows)},'Instruments','gt-tog');
+  LY.gtRows.setAttribute('aria-haspopup','menu');tog.appendChild(LY.gtRows);
   // Clear, on its own at the end
   const end=mk('div','gt-grp gt-end');
   end.appendChild(btn('trash-2','Clear all notes',()=>lq('#clearBtn').click(),'Clear'));
   gt.append(left,tog,end);
   LY.refHist=()=>{
     LY.undo.disabled=!undoStack.length;LY.redo.disabled=!redoStack.length;
-    LY.gtToms.hidden=oneLine(); // 1-line staff: one instrument, no toms
-    [[LY.gtStick,S.showStick],[LY.gtToms,S.showToms]].forEach(([b,on])=>{if(!b) return;b.classList.toggle('lit',on);b.setAttribute('aria-pressed',String(on))});
+    LY.gtRows.hidden=oneLine(); // 1-line staff: one instrument, nothing to show or hide
+    LY.gtStick.classList.toggle('lit',S.showStick);LY.gtStick.setAttribute('aria-pressed',String(S.showStick));
+    LY.gtRows.classList.toggle('lit',ROWS.some(r=>S.show[r.id]!==!!r.on)); // lit = not the usual hi-hat, snare and kick
   };
   LY.refHist();
   // cell clicks push undo without a full sync
   document.addEventListener('pointerup',()=>setTimeout(LY.refHist));
   document.addEventListener('keyup',LY.refHist);
+}
+
+// The instruments menu: a check per instrument, and it stays open and in place while you pick several.
+// A hidden one that still has notes says so.
+function rowsMenu(btn){
+  if(openRowMenu&&openRowMenu._btn===btn){closeRowMenu();return}
+  closePops(null);cardMenu(btn,[]);
+  const m=openRowMenu;m._btn=btn;m.classList.add('rows');m.setAttribute('role','menu');m.setAttribute('aria-label','Instruments');
+  m.addEventListener('click',e=>e.stopPropagation());
+  const refs=ROWS.map(r=>{
+    if(r.id==='tamb') m.appendChild(mk('div','rm-div')); // the kit, then percussion
+    const b=mk('button','ctx-i rm-chk',`<span>${r.nm}</span><small>Has notes</small>`+ico('check','rm-ck'));
+    b.type='button';b.setAttribute('role','menuitemcheckbox');
+    b.addEventListener('click',()=>{toggleRow(r.id);refs.forEach(f=>f())});m.appendChild(b);
+    return ()=>{const on=S.show[r.id];b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));
+      b.disabled=on&&!canHideRow(r.id);b.querySelector('small').hidden=on||!rowHasNotes(r)};
+  });
+  refs.forEach(f=>f());
+  placeMenu(m,btn);
 }
 
 // My grooves live in localStorage; the examples are LIB (library.js)
@@ -333,14 +354,14 @@ function savedGrooves(){try{return JSON.parse(localStorage.getItem(SAVED_KEY)||'
 function storeGrooves(a){try{localStorage.setItem(SAVED_KEY,JSON.stringify(a))}catch(e){}}
 function grooveNow(){
   return {nm:lq('#titleIn').value.trim(),au:lq('#authorIn').value.trim(),ts:S.tsNum+'-'+S.tsDen,div:S.div,bpm:S.bpm,swing:S.swing,
-    measures:S.measures,stick:S.showStick,toms:S.showToms,p:JSON.parse(JSON.stringify(S.pattern))};
+    measures:S.measures,stick:S.showStick,show:Object.assign({},S.show),p:JSON.parse(JSON.stringify(S.pattern))};
 }
 function loadSaved(g){
   pushUndo();
   const [n,d]=g.ts.split('-').map(Number);S.tsNum=n;S.tsDen=d;S.div=g.div;S.measures=g.measures||1;S.swing=g.swing||0;
   setBpm(g.bpm);
   INSTS.forEach(i=>{S.pattern[i.id]=(g.p[i.id]||[]).slice()});resizePattern();
-  S.showStick=!!g.stick;S.showToms=!!g.toms;
+  S.showStick=!!g.stick;S.show=showOf(g);
   lq('#titleIn').value=g.nm||'';lq('#authorIn').value=g.au||'';
   syncAll();
 }
@@ -349,16 +370,15 @@ function loadSaved(g){
 const THUMB_GU=new GrooveUtils();
 const thumbCache={};
 function thumbSvg(g){
-  const p=shownPattern(g.p),len=(p.hihat||p.snare||p.kick||[]).length,ns=Math.round(len/(g.measures||1));
+  const p=shownPattern(g.p,showOf(g)),len=(p.hihat||p.snare||p.kick||[]).length,ns=Math.round(len/(g.measures||1));
   const v=(k,map)=>encVoice((p[k]||[]).slice(0,ns).concat(Array(Math.max(0,ns-(p[k]||[]).length)).fill(0)),map);
-  let u='?TimeSig='+g.ts.replace('-','/')+'&Div='+g.div+'&measures=1&tempo='+g.bpm+'&swing=0&H='+v('hihat',H_MAP)+'&S='+v('snare',S_MAP)+'&K='+v('kick',K_MAP);
-  if(g.toms) u+='&T1='+v('tom1',T_MAP)+'&T4='+v('tom2',T_MAP);
+  let u='?TimeSig='+g.ts.replace('-','/')+'&Div='+g.div+'&measures=1&tempo='+g.bpm+'&swing=0'+voiceParams(v);
   if(g.stick) u+='&Stickings='+v('sticking',STK_MAP);
   u+='#'+staffPref();
   if(thumbCache[u]) return thumbCache[u];
   let svg='';
   try{
-    svg=staffLines(THUMB_GU.renderABCtoSVG(THUMB_GU.createABCFromGrooveData(THUMB_GU.getGrooveDataFromUrlString(u.split('#')[0]),460)).svg);
+    svg=staffLines(abcToSVG(THUMB_GU,THUMB_GU.createABCFromGrooveData(THUMB_GU.getGrooveDataFromUrlString(u.split('#')[0]),460)));
     // scale to the card: give each <svg> a viewBox from its own size
     svg=svg.replace(/<svg([^>]*?)width="([\d.]+)(?:px)?"([^>]*?)height="([\d.]+)(?:px)?"/g,(m,a,w,b,h)=>/viewBox/.test(m)?m:`<svg${a}width="${w}"${b}height="${h}" viewBox="0 0 ${w} ${h}"`);
   }catch(e){svg='';}
@@ -412,11 +432,14 @@ function cardMenu(btn,items){
     if(!fn){m.appendChild(mk('div','rm-cap',lb));return}               // a caption
     const b=mk('button','ctx-i'+(cls?' '+cls:''),lb);b.type='button';b.addEventListener('click',()=>{closeRowMenu();fn()});m.appendChild(b)});
   document.body.appendChild(m);
+  placeMenu(m,btn);openRowMenu=m;
+}
+function placeMenu(m,btn){
   const r=btn.getBoundingClientRect(),h=m.offsetHeight,w=m.offsetWidth;
   m.style.left=Math.min(r.left,innerWidth-w-8)+'px';
   // under the button, or above it when there's no room below (the song strip is at the bottom)
   m.style.top=(r.bottom+4+h>innerHeight-8?r.top-4-h:r.bottom+4)+'px';
-  keepInView(m);openRowMenu=m;
+  keepInView(m);
 }
 function renderLibList(){
   const L=LY.libList;if(!L) return;L.innerHTML='';
@@ -522,7 +545,7 @@ function applyGroove(g){
   const [n,d]=g.ts.split('-').map(Number);S.tsNum=n;S.tsDen=d;S.div=g.div;S.measures=g.measures||1;S.swing=g.swing||0;
   setBpm(g.bpm);
   INSTS.forEach(i=>{S.pattern[i.id]=(g.p[i.id]||[]).slice()});resizePattern();
-  S.showStick=!!g.stick;S.showToms=!!g.toms;
+  S.showStick=!!g.stick;S.show=showOf(g);
   if(g.nm!=null) lq('#titleIn').value=g.nm;if(g.au!=null) lq('#authorIn').value=g.au;
   if(LY.metaRef) LY.metaRef();
   syncAll();
@@ -549,7 +572,7 @@ function studioTips(){
   dyn(q('#dockTab'),()=>gridHidden?['Show grid','Back to editing']:['Hide grid','More room for the notation']);
   tip(LY.undo,'Undo','','⌘Z');tip(LY.redo,'Redo','','⌘Y');
   tip(LY.gtStick,'Stickings','Show or hide the R and L row');
-  tip(LY.gtToms,'Toms','Show or hide the tom rows');
+  tip(LY.gtRows,'Instruments','Show or hide toms, tambourine, clap…');
   const clr=q('#gridTools .gt-end .gt-b');tip(clr,'Clear','Removes every note');
   tip(q('#addMeasBtn'),'Add measure');
 }

@@ -6,18 +6,51 @@ const NT={
   tom1:[{id:0,ch:'',lb:'Off'},{id:'o',ch:'●',lb:'Normal'}],
   snare:[{id:0,ch:'',lb:'Off'},{id:'o',ch:'●',lb:'Normal'},{id:'O',ch:'●',lb:'Accent'},{id:'g',ch:'·',lb:'Ghost'},{id:'x',ch:'×',lb:'Cross Stick'},{id:'z',ch:'z',lb:'Buzz'}],
   tom2:[{id:0,ch:'',lb:'Off'},{id:'o',ch:'●',lb:'Normal'}],
-  kick:[{id:0,ch:'',lb:'Off'},{id:'o',ch:'●',lb:'Normal'},{id:'f',ch:'×',lb:'HH Foot'}]
+  kick:[{id:0,ch:'',lb:'Off'},{id:'o',ch:'●',lb:'Normal'},{id:'f',ch:'×',lb:'HH Foot'}],
+  tamb:[{id:0,ch:'',lb:'Off'},{id:'o',ch:'◆',lb:'Normal'}],
+  clap:[{id:0,ch:'',lb:'Off'},{id:'o',ch:'×',lb:'Normal'}]
 };
-const INSTS=[{id:'sticking',lb:'SK',nm:'Stickings'},{id:'hihat',lb:'HH',nm:'Hi-Hat'},{id:'tom1',lb:'T1',nm:'Hi Tom'},{id:'snare',lb:'SN',nm:'Snare'},{id:'tom2',lb:'T2',nm:'Lo Tom'},{id:'kick',lb:'KK',nm:'Kick'}];
-const CYCLE={sticking:[0,'R','L'],hihat:[0,'x','X','o'],tom1:[0,'o'],snare:[0,'o','O','g','x'],tom2:[0,'o'],kick:[0,'o','f']};
+// top to bottom, like the staff
+const INSTS=[{id:'sticking',lb:'SK',nm:'Stickings'},{id:'tamb',lb:'TB',nm:'Tambourine'},{id:'hihat',lb:'HH',nm:'Hi-Hat'},{id:'tom1',lb:'T1',nm:'Hi Tom'},{id:'clap',lb:'CL',nm:'Clap'},{id:'snare',lb:'SN',nm:'Snare'},{id:'tom2',lb:'T2',nm:'Lo Tom'},{id:'kick',lb:'KK',nm:'Kick'}];
+const CYCLE={sticking:[0,'R','L'],hihat:[0,'x','X','o'],tom1:[0,'o'],snare:[0,'o','O','g','x'],tom2:[0,'o'],kick:[0,'o','f'],tamb:[0,'o'],clap:[0,'o']};
 const ROW_OPS={
   sticking:[{lb:'All Off',fn:()=>0},{lb:'Alternate R/L',fn:i=>i%2===0?'R':'L'},{lb:'All R',fn:()=>'R'},{lb:'All L',fn:()=>'L'}],
   hihat:[{lb:'All Off',fn:()=>0},{lb:'All On',fn:()=>hhSound()},{lb:'Downbeats',fn:(i,s)=>i%s===0?hhSound():0},{lb:'Upbeats',fn:(i,s)=>i%s!==0?hhSound():0}],
   tom1:[{lb:'All Off',fn:()=>0},{lb:'All On',fn:()=>'o'}],
   snare:[{lb:'All Off',fn:()=>0},{lb:'All Accented',fn:(_,__,v)=>v?'O':0},{lb:'All Normal',fn:(_,__,v)=>v?'o':0},{lb:'All Ghosts',fn:(_,__,v)=>v?'g':0}],
   tom2:[{lb:'All Off',fn:()=>0},{lb:'All On',fn:()=>'o'}],
-  kick:[{lb:'All Off',fn:()=>0},{lb:'All On',fn:()=>'o'},{lb:'HH Foot On Beats',fn:(i,s)=>i%s===0?'f':0}]
+  kick:[{lb:'All Off',fn:()=>0},{lb:'All On',fn:()=>'o'},{lb:'HH Foot On Beats',fn:(i,s)=>i%s===0?'f':0}],
+  tamb:[{lb:'All Off',fn:()=>0},{lb:'All On',fn:()=>'o'},{lb:'Downbeats',fn:(i,s)=>i%s===0?'o':0},{lb:'Backbeats',fn:(i,s)=>i%(2*s)===s?'o':0}],
+  clap:[{lb:'All Off',fn:()=>0},{lb:'Backbeats',fn:(i,s)=>i%(2*s)===s?'o':0}]
 };
+
+// The instruments you can show and hide (the drum button on the grid's toolbar). A hidden one leaves the
+// grid, the sheet, the sound, MIDI and the mixer; its notes stay in the groove and come back with it.
+// S.show = {rowId: bool}, saved with each groove. Stickings aren't an instrument: they have their own button.
+const ROWS=[
+  {id:'hihat',nm:'Hi-hat',insts:['hihat'],on:true},{id:'toms',nm:'Toms',insts:['tom1','tom2']},
+  {id:'snare',nm:'Snare',insts:['snare'],on:true},{id:'kick',nm:'Kick',insts:['kick'],on:true},
+  {id:'tamb',nm:'Tambourine',insts:['tamb']},{id:'clap',nm:'Clap',insts:['clap']}];
+const rowOf=inst=>ROWS.find(r=>r.insts.includes(inst));
+function showDefault(){const o={};ROWS.forEach(r=>o[r.id]=!!r.on);return o}
+// what a saved groove shows; ones saved before the menu existed only knew toms on / off
+function showOf(g){
+  const s=Object.assign(showDefault(),{toms:!!g.toms},g.show);
+  return ROWS.some(r=>s[r.id])?s:showDefault();
+}
+// Is this row on the grid? (1-line staff = one instrument: only the snare)
+function rowOn(inst,show){
+  if(inst==='sticking') return S.showStick;
+  return oneLine()?inst==='snare':!!(show||S.show)[rowOf(inst).id];
+}
+function rowHasNotes(r){return r.insts.some(i=>(S.pattern[i]||[]).some(Boolean))}
+function canHideRow(id){return !oneLine()&&ROWS.some(r=>r.id!==id&&S.show[r.id])} // never the last one
+function toggleRow(id){
+  if(S.show[id]&&!canHideRow(id)) return;
+  S.show[id]=!S.show[id];syncAll();
+}
+// a sound on step j of these voices ({inst: steps})
+function soundsIn(v,j){return INSTS.some(i=>i.id!=='sticking'&&v[i.id]&&v[i.id][j])}
 
 // The hi-hat row can be played on another cymbal as a whole: its label menu's
 // "Change all to" turns every note into that sound, and while the row is all one
@@ -35,7 +68,7 @@ function setHhSound(id){
   for(let i=0;i<p.length;i++) if(p[i]&&!(id==='x'&&p[i]==='X')) p[i]=id; // hi-hat accents stay accents
 }
 
-let S={tsNum:4,tsDen:4,div:16,bpm:80,swing:0,met:'off',measures:1,showStick:false,showToms:false,pattern:{},
+let S={tsNum:4,tsDen:4,div:16,bpm:80,swing:0,met:'off',measures:1,showStick:false,show:showDefault(),pattern:{},
   // permutations: which voice moves, which sections are on (defaults match the legacy app)
   perm:{on:false,voice:'kick',simplify:false,snareStyle:'plain',
     groups:{ostinato:false,singles:true,doubles:true,updown:false,triples:true,quads:false},
@@ -56,7 +89,7 @@ function subLabelsFor(n){
 }
 function numSteps(){return spm()*S.measures}
 function A(n){return new Array(n).fill(0)}
-function makeEmpty(){const n=numSteps();return{sticking:A(n),hihat:A(n),tom1:A(n),snare:A(n),tom2:A(n),kick:A(n)}}
+function makeEmpty(){const n=numSteps();const p={};INSTS.forEach(i=>p[i.id]=A(n));return p}
 function initPattern(){
   S.pattern=makeEmpty();
   for(let m=0;m<S.measures;m++){

@@ -1,8 +1,11 @@
-// Ritmo — Mixer: a channel strip per voice (hi-hat, snare, kick, toms, click):
+// Ritmo — Mixer: a channel strip per voice (the ones on the grid, and the click):
 // level, a vertical fader, mute (for the Click: the metronome's on/off). The
 // levels and routing live in app/audio.js (MIX, MUTE, applyMix). Also paints every slider's filled track (paintRange).
 
-const MIX_SHORT={hh:'Hi-hat',sn:'Snare',kk:'Kick',tom:'Toms',met:'Click'};
+const MIX_SHORT={hh:'Hi-hat',sn:'Snare',kk:'Kick',tom:'Toms',tb:'Tamb',cl:'Clap',met:'Click'};
+// a strip only for what's on the grid (and the voice permutations move); the click always
+const MIX_ROW={hh:'hihat',sn:'snare',kk:'kick',tom:'tom1',tb:'tamb',cl:'clap'};
+function mixShown(ch){const i=MIX_ROW[ch];return !i||rowOn(i)||(permActive()&&S.perm.voice===i)}
 // The Click channel's on/off IS the metronome's on/off (S.met), the same switch
 // as the playbar's metronome button: two separate switches meant the mixer could
 // say "on" while the metronome was off, and it took several clicks to hear a change.
@@ -39,6 +42,7 @@ function buildMixer(){
     const rng=row.querySelector('.mix-rng'),val=row.querySelector('.mix-v'),mute=row.querySelector('.mix-mute');
     const isOff=()=>isMet?!metOn():!!MUTE[ch];
     const sync=()=>{
+      row.hidden=!mixShown(ch);
       const off=isOff()||MIX[ch]===0;
       rng.value=MIX[ch];
       val.textContent=isOff()?'Off':MIX[ch];row.classList.toggle('muted',off);

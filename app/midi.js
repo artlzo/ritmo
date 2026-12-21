@@ -20,6 +20,8 @@ const MIDI_VOICES=[
   {n:53,nm:'Ride bell',gm:53},
   {n:48,nm:'High tom',gm:48},
   {n:43,nm:'Low tom',gm:43},
+  {n:47,nm:'Tambourine',gm:54}, // the engine's toms 2 and 3 (see voiceParams)
+  {n:45,nm:'Clap',gm:39},
   {n:76,nm:'Click accent',gm:76},
   {n:77,nm:'Click',gm:77}
 ];
@@ -43,15 +45,13 @@ function midiNoteName(n){return ['C','C♯','D','D♯','E','F','F♯','G','G♯'
 
 // A saved groove (grooveNow()) -> a Groove Scribe URL, like stateToGrooveUrl()
 function grooveObjToUrl(g){
-  const [n,d]=g.ts.split('-');g=Object.assign({},g,{p:shownPattern(g.p)});
+  const [n,d]=g.ts.split('-');g=Object.assign({},g,{p:shownPattern(g.p,showOf(g))});
   let u='?TimeSig='+n+'/'+d+'&Div='+g.div+'&measures='+(g.measures||1)+'&tempo='+g.bpm+'&swing='+(g.swing||0);
-  u+='&H='+encVoice(g.p.hihat||[],H_MAP)+'&S='+encVoice(g.p.snare||[],S_MAP)+'&K='+encVoice(g.p.kick||[],K_MAP);
-  if(g.toms) u+='&T1='+encVoice(g.p.tom1||[],T_MAP)+'&T4='+encVoice(g.p.tom2||[],T_MAP);
-  return u;
+  return u+voiceParams((k,map)=>encVoice(g.p[k]||[],map));
 }
 // The grid as it is now, in the same shape as a saved groove
 function grooveObjNow(){
-  return {ts:S.tsNum+'-'+S.tsDen,div:S.div,bpm:S.bpm,swing:S.swing,measures:S.measures,toms:S.showToms,p:S.pattern};
+  return {ts:S.tsNum+'-'+S.tsDen,div:S.div,bpm:S.bpm,swing:S.swing,measures:S.measures,show:S.show,p:S.pattern};
 }
 
 // Meta events: tempo, time signature, and a marker when there's a name

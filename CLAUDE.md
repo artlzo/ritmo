@@ -23,7 +23,8 @@ groove → copy the notation to clipboard → paste into Figma.
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
 - `engine/` — Groove Scribe's `groove_utils.js`, `abc2svg-1.js`, `jsmidgen.js`,
-  byte-for-byte. `samples/` — the 17 OGG drum samples Ritmo plays.
+  byte-for-byte. `samples/` — the 19 OGG drum samples Ritmo plays (`Tambourine.ogg` and `Clap.ogg` are
+  synthesized stand-ins until Arturo picks real ones: replace the files, same names).
 - The original Groove Scribe app (`legacy.html`, MIDI.js, etc.) was removed on
   2026-11-29; it's in git history before commit `8f0f86b`.
 
@@ -39,6 +40,8 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   ends in `musicGlyphs()`: the engine's box clef and bold-serif time signatures become Bravura
   outlines (`app/glyphs.js`, loaded before notation.js; paths, not a webfont, so copy/print/Figma match). Note-letter map mirrors the
   engine's `tablatureToABCNotationPerNote` (groove_utils.js:548).
+- **Tambourine and clap** ride on the engine's unused toms T2 and T3 (`voiceParams()`): `abcToSVG()` maps them to a diamond
+  above the hi-hat and an x above the snare; `MIDI_VOICES` sends them as GM 54 and 39. Render every ABC through `abcToSVG()`.
 - **Audio** (`app/audio.js`): real Groove Scribe drum samples (`samples/`)
   loaded into `Tone.Players`, triggered by Ritmo's sequencer (`SAMPLE_FILES`). Drums run through
   `buildFx()` (EQ, saturation, reverb; Mixer › Sound presets, `SOUND_PRESETS`, Default = no effects); the click skips it.
@@ -81,7 +84,9 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   On desktop every bar's content sits in the sheet's 728px column, centered (`--col`; Arturo: no buttons at the window edges). All three bars share one
   grid (`--bar-x` inset, `--bar-b` button size, `--bar-gap`) so their first and last buttons line up. The grid has its own toolbar (`gridExtras()`): fold | undo · redo | "4/4"
   (`#pop-groove`: beats, note value) · "1/16" (`#pop-feel`: grid, feel, swing; Arturo: no dot between them) |
-  Stickings · Toms ··· Clear. The groove on the grid is saved as you edit (`ritmo.groove`; on first load it
+  Stickings · Instruments ··· Clear. Instruments (the drum icon, `rowsMenu()`) shows / hides hi-hat, toms, snare, kick,
+  tambourine, clap (`ROWS`, `S.show`, saved per groove as `show`): a hidden one leaves the grid, sheet, playback, MIDI and
+  mixer (`shownPattern()`, `rowOn()`) but keeps its notes; the last one can't be hidden. The groove on the grid is saved as you edit (`ritmo.groove`; on first load it
   takes the open section of the old `ritmo.song`).
   Settings (gear) is one small modal (`buildSettings()`), iPhone style (Arturo 2026-12-21): rows with an icon each (one size, one color), a close X top right (no Done), no dividers;
   a pick-one shows its value + up-down chevrons over an invisible native select, on/off is an `aa-switch`, a row that opens

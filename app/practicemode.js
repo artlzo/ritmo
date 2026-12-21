@@ -37,17 +37,17 @@ const pmoEsc=s=>String(s).replace(/[<&>"]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt
 function pmoSections(){return [{nm:'',g:grooveOnly()}]} // the sheet is the grid
 // Permutations: the sheet from measure 1, a bar per variation, grouped (Singles, Doubles…)
 function pmoPermBars(){
-  const sheet=permSheet(),N=sheet[0].hh.length,sc=N/spm(),moving=S.perm.voice,bars=[];
+  const sheet=permSheet(),N=sheet[0].hh.length,sc=N/spm(),moving=S.perm.voice,bars=[],p=shownPattern(S.pattern);
   const groups=[...new Set(sheet.map(x=>x.group))];
   sheet.forEach(s=>{
     const v={};
     INSTS.forEach(inst=>{
       if(inst.id===moving){const src=moving==='kick'?s.kk:s.sn,ids=moving==='kick'?PERM_KK_ID:PERM_SN_ID;v[inst.id]=src.map(x=>x?(ids[x]||'o'):0)}
-      else{v[inst.id]=[];for(let i=0;i<N;i++) v[inst.id].push(i%sc?0:(S.pattern[inst.id][i/sc]||0))}
+      else{v[inst.id]=[];for(let i=0;i<N;i++) v[inst.id].push(i%sc?0:(p[inst.id][i/sc]||0))}
     });
     const gi=groups.indexOf(s.group),inG=sheet.filter(x=>x.group===s.group),m=inG.indexOf(s);
     bars.push({si:gi,nm:s.group.nm,of:1,m,ms:inG.length,ts:'4-4',tsNum:4,tsDen:4,steps:N,div:N===48?48:32,
-      sub:N===48?'32t':'32n',spb:N/4,bpm:S.bpm,swing:S.swing||0,toms:!!S.showToms,stick:!!S.showStick,v,perm:true});
+      sub:N===48?'32t':'32n',spb:N/4,bpm:S.bpm,swing:S.swing||0,stick:!!S.showStick,v,perm:true});
   });
   return bars;
 }
@@ -58,12 +58,12 @@ function pmoBars(){
   const named=secs.length>1||secs.some(s=>secReps(s)>1);
   secs.forEach((sec,si)=>{
     const g=sec.g,[n,d]=g.ts.split('-').map(Number),steps=GU.calc_notes_per_measure(g.div,n,d);
-    const p=shownPattern(g.p),reps=secReps(sec),ms=g.measures||1;
+    const p=shownPattern(g.p,showOf(g)),reps=secReps(sec),ms=g.measures||1;
     if(sec._si!=null) si=sec._si;
     for(let m=0;m<ms;m++){
       const v={};INSTS.forEach(x=>{const a=p[x.id]||[];v[x.id]=a.slice(m*steps,(m+1)*steps)});
       bars.push({si,nm:named&&sec.nm?sec.nm:'',of:reps,m,ms,g,ts:g.ts,tsNum:n,tsDen:d,steps,div:g.div,
-        sub:TONE_SUB[g.div]||'16n',spb:steps/n,bpm:g.bpm||S.bpm,swing:g.swing||0,toms:!!g.toms,stick:!!g.stick,v});
+        sub:TONE_SUB[g.div]||'16n',spb:steps/n,bpm:g.bpm||S.bpm,swing:g.swing||0,stick:!!g.stick,v});
     }
   });
   return bars;
@@ -84,8 +84,7 @@ function pmoOrder(bars){
    with a plain barline, and the very last one ends the song with the final bar. */
 function pmoBarSvg(b,clef,tsig,last,stick){
   const enc=(k,map)=>encVoice(b.v[k].concat(Array(Math.max(0,b.steps-b.v[k].length)).fill(0)),map);
-  let u='?TimeSig='+b.tsNum+'/'+b.tsDen+'&Div='+b.div+'&measures=1&tempo='+b.bpm+'&swing=0&H='+enc('hihat',H_MAP)+'&S='+enc('snare',S_MAP)+'&K='+enc('kick',b.perm?{...K_MAP,of:'X'}:K_MAP);
-  if(b.toms) u+='&T1='+enc('tom1',T_MAP)+'&T4='+enc('tom2',T_MAP);
+  let u='?TimeSig='+b.tsNum+'/'+b.tsDen+'&Div='+b.div+'&measures=1&tempo='+b.bpm+'&swing=0'+voiceParams((k,map)=>enc(k,b.perm&&k==='kick'?{...map,of:'X'}:map));
   if(stick) u+='&Stickings='+enc('sticking',STK_MAP);
   const base=Math.max(400,b.steps*(b.perm?14:26))+(clef?36:0)+(tsig?28:0); // room for the clef and the time signature
   let abc=PMO_GU.createABCFromGrooveData(PMO_GU.getGrooveDataFromUrlString(u),base);
@@ -98,7 +97,7 @@ function pmoBarSvg(b,clef,tsig,last,stick){
     L[j]=L[j].replace(/\|\|(\s*)$/,(m,s)=>(last?'|]':'|')+s);
   }
   abc=L.join('\n');
-  let svg=PMO_GU.renderABCtoSVG(abc).svg;
+  let svg=abcToSVG(PMO_GU,abc);
   const sc=+(svg.match(/<g transform="scale\(([\d.]+)\)">/)||[0,1])[1];
   const st=svg.match(/<path class="stroke" d="m[\d.]+ ([\d.]+)\nh[\d.]+(?:m-[\d.]+ -6h[\d.]+){4}"/);
   const vb=(svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)||[0,base*.75,72]).slice(1).map(Number);
@@ -388,7 +387,7 @@ async function pmoPlay(){
       T.bpm.setValueAtTime(b.bpm*PMO.rate,time);
       if(e.o===0||bars[ord[e.o-1].b].si!==b.si) T.swing=isTripletDiv(b.div)?0:b.swing/100;
     }
-    INSTS.forEach(x=>{if(x.id==='sticking')return;if(!b.toms&&(x.id==='tom1'||x.id==='tom2'))return;trig(x.id,b.v[x.id][e.s],time)});
+    INSTS.forEach(x=>trig(x.id,b.v[x.id][e.s],time));
     pmoMet(b,e.s,time);
     Tone.Draw.schedule(()=>pmoStep(e.o,e.s),time);
     if(!loop&&e.o===t&&e.s===b.steps-1)
@@ -428,7 +427,7 @@ function pmoStep(oi,s){
   if(oi!==PMO.at){const back=oi<PMO.at;PMO.at=oi;pmoFocus(back)}
   const p=PMO.panels[oi],b=p.b,v=b.v;
   if(s%b.spb===0) pmoPos(s/b.spb+1);
-  const snd=j=>!!(v.hihat[j]||v.snare[j]||v.kick[j]||(b.toms&&(v.tom1[j]||v.tom2[j])));
+  const snd=j=>soundsIn(v,j);
   if(!snd(s)) return; // a rest: the last note stays lit, like the editor
   let n=-1;for(let j=0;j<=s;j++) if(snd(j)) n++;
   pmoHighlight(p.el.querySelector(`[data-n="${n}"]`));
