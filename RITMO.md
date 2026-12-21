@@ -22,7 +22,9 @@ Read this first in every session, in either app.
 
 ## Now
 
-Last updated 2026-12-20.
+Last updated 2026-12-21.
+
+- **Learn Ritmo page (2026-12-21).** Web. Settings › Learn Ritmo (between the settings and About) opens a full page laid out like a docs site: what Ritmo is for, how each part works, and the keyboard shortcuts. `app/learn.js`.
 
 - **No sections, no sidebar (2026-12-20).** Web. Arturo found sections confusing and the layout disorganized. Sections are gone (cards under the grid, Groove · Sheet switch, Song in practice mode, Whole song in MIDI). No sidebar: a top bar with just Ritmo, Library (a popover), Share (Copy image is its first row) and the settings gear (the score's title and author live in Settings › Score); the transport (Play, tempo, Tap … metronome, mixer, practice mode) is a bar at the bottom on every screen, all bars on one alignment grid. Time signature (4/4) and grid (1/16) are two buttons in the toolbar above the grid. Phones: the same, with Library and practice mode under ⋯. The groove is saved between visits (`ritmo.groove`). The old layouts A–D and the layout picker were deleted (still at git tag `layouts-abcd`).
 - **All practice in practice mode (2026-12-20).** Web. Arturo moved every practice setting out of the editor into practice mode. Its panel (right side, over the music; a sheet on phones) has two tabs: Practice (Groove · Song · Permutations, Loop, Speed trainer) and Settings (Count-in and click, Mixer, View). The editor's sidebar is Groove + Library and Play just loops the grid. Permutations no longer cut the groove to one measure. Open: copy/MIDI of a permutation sheet has no home now; whether Metronome/Mixer also leave the top bar.
