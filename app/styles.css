@@ -306,6 +306,8 @@ body.grid-hidden .grid-outer{height:0;overflow:hidden}
 .cell.on{background:var(--c-on)}
 .cell.on:hover{background:var(--c-on-h)}
 .g-row[data-inst="sticking"] .cell.on{background:var(--c-stick)}
+.g-row[data-inst="tamb"] .cell.on{background:var(--c-hh)}
+.g-row[data-inst="clap"] .cell.on{background:var(--c-tom)}
 .g-row[data-inst="hihat"] .cell.on{background:var(--c-hh)}
 .g-row[data-inst="tom1"] .cell.on{background:var(--c-tom)}
 .g-row[data-inst="snare"] .cell.on{background:var(--c-sn)}
@@ -418,7 +420,8 @@ body.grid-hidden .grid-outer{height:0;overflow:hidden}
 
 /* ─── MIXER ─── a channel strip per voice (app/mixer.js): level, fader, mute, name */
 .pop-mix{min-width:0;width:312px}
-.mixer{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-1)}
+.mixer{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--sp-1)}
+.mix-row[hidden]{display:none}
 .mix-row{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-3) 0 var(--sp-2);border-radius:var(--r);background:var(--strip)}
 .mix-v{font-size:var(--fs-xs);line-height:var(--lh-xs);font-weight:var(--fw-medium);color:var(--pri);font-variant-numeric:tabular-nums}
 .mix-rng{writing-mode:vertical-lr;direction:rtl;width:16px;height:120px}
@@ -999,6 +1002,10 @@ body.grid-hidden .gt-fold [data-icon]{transform:rotate(180deg)}
 .row-menu .rm-chk{gap:var(--sp-4);justify-content:space-between}
 .row-menu .rm-ck{font-size:16px;flex-shrink:0;visibility:hidden;color:var(--on-ink,var(--pri))}
 .row-menu .rm-chk.on .rm-ck{visibility:visible}
+.row-menu.rows{min-width:188px}
+.row-menu.rows small{margin-left:auto;font-size:var(--fs-xs);color:var(--mut)}
+.row-menu.rows small:not([hidden])+.rm-ck{display:none}
+.row-menu.rows .ctx-i:disabled{opacity:.45;cursor:default}
 /* ─── ABOUT ─── from Settings (app/about.js): the RITMO wordmark is drum tab, and it plays */
 .ly-set-f{justify-content:space-between;align-items:center}
 .ab-open{display:inline-flex;align-items:center;gap:6px;height:var(--ctl-h);padding:0 var(--sp-2);margin-left:calc(-1 * var(--sp-2));border:0;border-radius:var(--r);background:transparent;font-family:inherit;font-weight:var(--fw-medium);font-size:var(--fs-sm);color:var(--sec);cursor:pointer;transition:background .12s,color .12s}

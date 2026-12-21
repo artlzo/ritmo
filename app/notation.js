@@ -9,12 +9,21 @@ const K_MAP={o:'o',f:'x'};                              // kick / hi-hat-foot ->
 const T_MAP={o:'o'};
 const STK_MAP={R:'R',L:'L'};
 function encVoice(arr,map){return '|'+arr.map(v=>(v&&map[v])?map[v]:'-').join('')+'|';}
+// The voices of a groove as URL parameters; enc(inst, map) writes one. The engine has four toms and Ritmo uses
+// the first and last: tambourine and clap travel as T2 and T3, and abcToSVG() gives them their own note on the staff.
+function voiceParams(enc){
+  return '&H='+enc('hihat',H_MAP)+'&S='+enc('snare',S_MAP)+'&K='+enc('kick',K_MAP)+
+    '&T1='+enc('tom1',T_MAP)+'&T2='+enc('tamb',T_MAP)+'&T3='+enc('clap',T_MAP)+'&T4='+enc('tom2',T_MAP);
+}
+// Tambourine: a diamond above the hi-hat. Clap: an x in the space above the snare.
+const PERC_ABC='%%beginsvg\n<defs>\n<path id="Tambhead" d="m-3.8,0 l3.8,-3.8 l3.8,3.8 l-3.8,3.8 z" class="fill"/>\n</defs>\n%%endsvg\n'+
+  '%%map drum '+constant_ABC_T2_Normal+' heads=Tambhead print=b\n%%map drum '+constant_ABC_T3_Normal+' heads=Xhead print=e\n';
+function abcToSVG(gu,abc){return gu.renderABCtoSVG(abc.replace(/^K:/m,()=>PERC_ABC+'K:')).svg}
 let NOTE_META=false; // true while export draws the title and author into the SVG
 function stateToGrooveUrl(){
   const p=shownPattern(S.pattern);
   let u='?TimeSig='+S.tsNum+'/'+S.tsDen+'&Div='+S.div+'&measures='+S.measures+'&tempo='+S.bpm+'&swing='+S.swing;
-  u+='&H='+encVoice(p.hihat,H_MAP)+'&S='+encVoice(p.snare,S_MAP)+'&K='+encVoice(p.kick,K_MAP);
-  if(S.showToms) u+='&T1='+encVoice(p.tom1,T_MAP)+'&T4='+encVoice(p.tom2,T_MAP);
+  u+=voiceParams((k,map)=>encVoice(p[k],map));
   if(S.showStick) u+='&Stickings='+encVoice(p.sticking,STK_MAP);
   // Score details -> engine renders Title (T:) and Author (C:), only for what leaves the app (NOTE_META):
   // on screen the title and author are text fields on the paper (layouts.js: sheetMeta)
@@ -166,11 +175,12 @@ function staffPref(){try{const v=localStorage.getItem(STAFF_KEY);return v==='3'|
 // and the notation, playback and MIDI leave the other voices out. Their notes
 // stay in the groove and come back with 3 or 5 lines. Permutations move a voice
 // against the others, so they keep 5 lines.
-const ONE_LINE_OFF=['hihat','kick','tom1','tom2'];
 function oneLine(){return staffPref()==='1'&&!permActive()}
-function shownPattern(p){
-  if(!oneLine()) return p;
-  const q=Object.assign({},p);ONE_LINE_OFF.forEach(k=>{if(q[k]) q[k]=q[k].map(()=>0)});return q;
+// The pattern without the rows that are hidden (rowOn, state.js); shown rows are the same arrays, not copies.
+// show = which rows, for a saved groove (default: the grid's)
+function shownPattern(p,show){
+  const q=Object.assign({},p);
+  INSTS.forEach(i=>{if(i.id!=='sticking'&&q[i.id]&&!rowOn(i.id,show)) q[i.id]=q[i.id].map(()=>0)});return q;
 }
 function staffLines(svg,n){return musicGlyphs(staffLines_(svg,n))}
 function staffLines_(svg,n){
@@ -223,7 +233,7 @@ function renderNotation(){
       abc=joinMeasureLines(abc,measuresPerLine());
     }
     abc=titleSpace(centerAuthor(abc));
-    document.getElementById('notArea').innerHTML=staffLines(GU.renderABCtoSVG(abc).svg);
+    document.getElementById('notArea').innerHTML=staffLines(abcToSVG(GU,abc));
     alignNotation();
   }catch(e){document.getElementById('notArea').innerHTML='<div style="color:#b00;padding:8px;font-size:12px">notation error: '+(e&&e.message||e)+'</div>';}
 }

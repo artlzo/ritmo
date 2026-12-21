@@ -29,7 +29,7 @@ function vidColors(theme){
   const v=n=>{const raw=cs.getPropertyValue(n).trim();if(!raw) return raw;probe.style.color='';probe.style.color=raw;return probe.style.color?getComputedStyle(probe).color:raw};
   const c={desk:v('--desk'),surf:v('--surf'),pri:v('--pri'),sec:v('--sec'),mut:v('--mut'),fnt:v('--fnt'),
     cell:v('--bg-c'),ink:v('--cell-ink'),mark:v('--cell-mark'),markO:v('--cell-mark-o'),accent:v('--on-ink'),
-    on:{sticking:v('--c-stick'),hihat:v('--c-hh'),tom1:v('--c-tom'),snare:v('--c-sn'),tom2:v('--c-tom'),kick:v('--c-kick')},
+    on:{sticking:v('--c-stick'),hihat:v('--c-hh'),tom1:v('--c-tom'),snare:v('--c-sn'),tamb:v('--c-hh'),clap:v('--c-tom'),tom2:v('--c-tom'),kick:v('--c-kick')},
     font:getComputedStyle(document.body).fontFamily};
   probe.remove();root.dataset.theme=was;syncAATheme();
   return c;
@@ -40,11 +40,9 @@ const VID_SUB_Q={'8n':.5,'16n':.25,'32n':.125,'8t':1/3,'16t':1/6,'32t':1/12}; //
 function vidModel(){
   const pm=buildPlayModel(); // the whole groove, not Practice's loop range
   pm.from=0;pm.to=pm.len;
-  const toms=S.showToms;
-  const sounds=j=>!!(pm.v.hihat[j]||pm.v.snare[j]||pm.v.kick[j]||(toms&&(pm.v.tom1[j]||pm.v.tom2[j])));
   // the engine's note index for each step (= # of sounding steps so far); rests keep the last note lit
   const noteAt=[];let idx=-1;
-  for(let j=0;j<pm.len;j++){if(sounds(j))idx++;noteAt.push(idx)}
+  for(let j=0;j<pm.len;j++){if(soundsIn(pm.v,j))idx++;noteAt.push(idx)}
   pm.noteAt=noteAt;
   pm.stepSec=60/S.bpm*(VID_SUB_Q[pm.sub]||.25);
   pm.barSteps=permActive()?pm.len/permSheet().length:spm();
@@ -63,7 +61,7 @@ function vidNotation(fmt){
   }
   const box=document.createElement('div');
   box.style.cssText='position:fixed;left:-99999px;top:0;visibility:hidden';
-  box.innerHTML=staffLines(GU.renderABCtoSVG(abc).svg);
+  box.innerHTML=staffLines(abcToSVG(GU,abc));
   document.body.appendChild(box);
   const svgs=[...box.querySelectorAll('svg')];
   const dims=svgs.map(s=>{const vb=(s.getAttribute('viewBox')||'').split(' ').map(Number);return{w:vb[2]||s.getBoundingClientRect().width,h:vb[3]||s.getBoundingClientRect().height}});
@@ -96,7 +94,7 @@ async function vidScene(opts){
   const F=VID_FMT[opts.fmt],W=F.W,H=F.H,C=vidColors(opts.theme),pm=vidModel(),nt=vidNotation(opts.fmt);
   const wide=opts.fmt==='16x9',sq=opts.fmt==='1x1';
   const pad=wide?96:72,innerW=W-2*pad;
-  const rows=opts.grid&&!permActive()?INSTS.filter(i=>!((i.id==='sticking'&&!S.showStick)||((i.id==='tom1'||i.id==='tom2')&&!S.showToms)||(oneLine()&&ONE_LINE_OFF.includes(i.id)))):[];
+  const rows=opts.grid&&!permActive()?INSTS.filter(i=>rowOn(i.id)):[];
   // vertical layout, top to bottom: title block, sheet, grid, footer
   const titleH=sq?140:wide?150:190,footH=sq?56:72;
   const cellGap=6,rowGap=8,lblW=wide?64:72;
@@ -168,7 +166,7 @@ async function vidScene(opts){
         ctx.textAlign='left';ctx.fillStyle=C.sec;ctx.font=font(500,wide?18:22);ctx.fillText(r.lb,gx,y+cellH/2);
         for(let i=0;i<barSteps;i++){
           const v=S.pattern[r.id][b0+i],x=cx(i),ph=p.step===b0+i;
-          const shown=v&&!(oneLine()&&ONE_LINE_OFF.includes(r.id));
+          const shown=!!v;
           ctx.fillStyle=shown?C.on[r.id]:C.cell;rr(ctx,x,y,cellW,cellH,6);ctx.fill();
           if(ph){
             ctx.save();
@@ -212,21 +210,12 @@ async function vidAudio(sc,opts,rate){
     const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf;g.gain.value=Math.pow(10,db/20);
     s.connect(g);g.connect(comp);s.start(time);
   };
-  const keys=(inst,type)=>{
-    if(!type) return [];
-    if(inst==='hihat') return ['hh_'+type];
-    if(inst==='snare') return ['sn_'+type];
-    if(inst==='kick') return type==='of'?['kk_o','kk_f']:['kk_'+type];
-    if(inst==='tom1') return S.showToms?['t1_o']:[];
-    if(inst==='tom2') return S.showToms?['t2_o']:[];
-    return [];
-  };
   const t0=0,beat=pm.spb;
   // count-in: a click on every beat, beat 1 high
   if(opts.countIn) for(let b=0;b<S.tsNum;b++) hit(b?'met_lo':'met_hi',t0+b*beat*pm.stepSec);
   for(let r=0;r<opts.reps;r++) for(let j=0;j<pm.len;j++){
     const time=t0+sc.ci+(r*pm.len+j)*pm.stepSec;
-    INSTS.forEach(i=>keys(i.id,pm.v[i.id][j]).forEach(k=>hit(k,time)));
+    INSTS.forEach(i=>sampleKeys(i.id,pm.v[i.id][j]).forEach(k=>hit(k,time)));
     if(opts.click&&j%beat===0) hit(j%pm.barSteps===0?'met_hi':'met_lo',time);
   }
   return ctx.startRendering();

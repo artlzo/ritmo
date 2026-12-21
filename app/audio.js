@@ -13,6 +13,7 @@ const SAMPLE_FILES={
   sn_x:'Snare Cross Stick.ogg', sn_z:'Buzz.ogg',
   kk_o:'Kick.ogg', kk_f:'Hi Hat Foot.ogg',
   t1_o:'Rack Tom.ogg', t2_o:'Floor Tom.ogg',
+  tb_o:'Tambourine.ogg', cl_o:'Clap.ogg', // synthesized stand-ins until Arturo picks real ones: replace the files
   met_hi:'metronome1Count.ogg', met_lo:'metronomeClick.ogg', met_sub:'metronomeClick.ogg'
 };
 
@@ -32,8 +33,8 @@ function initAudio(){
 
 /* ═══ MIXER ═══ volume per voice, 0–100 (80 = the samples' own level, 100 = +8 dB),
    plus mute. Saved in localStorage 'ritmo.mix'. The faders are in app/mixer.js. */
-const MIX_CH=[{id:'hh',nm:'Hi-hat'},{id:'sn',nm:'Snare'},{id:'kk',nm:'Kick'},{id:'tom',nm:'Toms'},{id:'met',nm:'Metronome'}];
-const MIX={hh:80,sn:80,kk:80,tom:80,met:80},MUTE={};
+const MIX_CH=[{id:'hh',nm:'Hi-hat'},{id:'sn',nm:'Snare'},{id:'kk',nm:'Kick'},{id:'tom',nm:'Toms'},{id:'tb',nm:'Tambourine'},{id:'cl',nm:'Clap'},{id:'met',nm:'Metronome'}];
+const MIX={hh:80,sn:80,kk:80,tom:80,tb:80,cl:80,met:80},MUTE={};
 try{const m=JSON.parse(localStorage.getItem('ritmo.mix')||'null');if(m){Object.assign(MIX,m.v);Object.assign(MUTE,m.m)}}catch(e){}
 function mixChOf(key){ return /^t[12]_/.test(key)?'tom':key.split('_')[0]; }
 function mixDb(ch){ const v=MUTE[ch]?0:MIX[ch]; return v>0?(v-80)*0.4:-Infinity; }
@@ -55,23 +56,23 @@ function saveMix(){ try{localStorage.setItem('ritmo.mix',JSON.stringify({v:MIX,m
    Default (id 'original') = exactly the sound Ritmo always had. Each preset has a makeup level so
    they play at about the same loudness (louder always seems "better").
    A preference, not part of the groove: localStorage 'ritmo.sound'. */
-const FX_CH=['hh','sn','kk','tom'];
+const FX_CH=['hh','sn','kk','tom','tb','cl'];
 // eq per drum: [low shelf Hz, dB], [bell Hz, dB, Q], [high shelf Hz, dB]
 const SOUND_PRESETS={
   original:{nm:'Default',note:'The samples as they are. No EQ, reverb or warmth.',
     eq:{},sat:0,rev:{decay:1,send:{}},gain:0},
   punchy:{nm:'Punchy',note:'Tighter kick, crisper snare, cleaner hi-hat, a small studio room.',
     eq:{kk:[[70,4],[380,-4,1.4],[4000,3]],sn:[[180,2],[900,-2,1.2],[6000,4]],
-        hh:[[350,-6],[3000,-2,1],[10000,3]],tom:[[100,3],[500,-3,1.2],[5000,2]]},
-    sat:0.12,rev:{decay:0.7,send:{kk:0.02,sn:0.16,hh:0.04,tom:0.12}},gain:-0.6},
+        hh:[[350,-6],[3000,-2,1],[10000,3]],tom:[[100,3],[500,-3,1.2],[5000,2]],cl:[[200,-2],[1200,2,1],[7000,2]]},
+    sat:0.12,rev:{decay:0.7,send:{kk:0.02,sn:0.16,hh:0.04,tom:0.12,tb:0.06,cl:0.16}},gain:-0.6},
   room:{nm:'Room',note:'The kit in a live room: the snare and toms ring out around you.',
     eq:{kk:[[70,2],[400,-2,1],[4000,1]],sn:[[200,1],[900,0,1],[6000,2]],
         hh:[[300,-4],[3000,0,1],[10000,1]],tom:[[100,2],[500,-2,1],[5000,1]]},
-    sat:0.06,rev:{decay:1.8,send:{kk:0.06,sn:0.4,hh:0.12,tom:0.35}},gain:-2.5},
+    sat:0.06,rev:{decay:1.8,send:{kk:0.06,sn:0.4,hh:0.12,tom:0.35,tb:0.2,cl:0.4}},gain:-2.5},
   warm:{nm:'Warm',note:'Softer highs and tape-like warmth, like an old record.',
     eq:{kk:[[90,3],[400,-1,1],[3000,-2]],sn:[[220,3],[1000,0,1],[5000,-4]],
-        hh:[[400,-4],[3000,-3,1],[8000,-5]],tom:[[120,3],[500,-1,1],[4000,-3]]},
-    sat:0.35,rev:{decay:1.1,send:{kk:0.03,sn:0.2,hh:0.05,tom:0.18}},gain:-0.5}
+        hh:[[400,-4],[3000,-3,1],[8000,-5]],tom:[[120,3],[500,-1,1],[4000,-3]],tb:[[400,-2],[3000,-1,1],[8000,-5]],cl:[[200,2],[1000,0,1],[5000,-4]]},
+    sat:0.35,rev:{decay:1.1,send:{kk:0.03,sn:0.2,hh:0.05,tom:0.18,tb:0.08,cl:0.2}},gain:-0.5}
 };
 let SOUND='original',fx=null;
 try{const v=localStorage.getItem('ritmo.sound');if(SOUND_PRESETS[v])SOUND=v}catch(e){}
@@ -123,14 +124,13 @@ function routePlayers(pl,f,master){
 
 function play(key,time){ if(players&&players.loaded&&players.has(key)) players.player(key).start(time); }
 
-function trig(inst,type,time){
-  if(!type) return;
-  if(inst==='hihat') play('hh_'+type,time);
-  else if(inst==='snare') play('sn_'+type,time);
-  else if(inst==='kick'){ if(type==='of'){play('kk_o',time);play('kk_f',time);} else play('kk_'+type,time); } // 'of' = kick + hi-hat foot (permutations)
-  else if(inst==='tom1') play('t1_o',time);
-  else if(inst==='tom2') play('t2_o',time);
+// the samples a note plays
+const INST_KEY={hihat:'hh',snare:'sn',kick:'kk',tom1:'t1',tom2:'t2',tamb:'tb',clap:'cl'};
+function sampleKeys(inst,type){
+  const k=INST_KEY[inst];if(!type||!k) return [];
+  return inst==='kick'&&type==='of'?['kk_o','kk_f']:[k+'_'+type]; // 'of' = kick + hi-hat foot (permutations)
 }
+function trig(inst,type,time){sampleKeys(inst,type).forEach(k=>play(k,time))}
 
 /* ═══ METRONOME ═══ S.met = clicks per beat ('4' = beats, '8', '3' = triplets, '16'),
    or 'off'. Sound and beat-1 accent are a preference, not part of the groove:
@@ -192,14 +192,14 @@ function buildPlayModel(){
     return {len:numSteps(),from:f*spm(),to:(t+1)*spm(),spb:spb(),sub:TONE_SUB[S.div]||'16n',v,grid:i=>i};
   }
   const sheet=permSheet(),N=sheet[0].hh.length,sc=N/spm(),moving=S.perm.voice;
-  const v={};INSTS.forEach(i=>v[i.id]=[]);
+  const v={},p=shownPattern(S.pattern);INSTS.forEach(i=>v[i.id]=[]);
   sheet.forEach(s=>INSTS.forEach(inst=>{
     if(inst.id===moving){
       const src=moving==='kick'?s.kk:s.sn,ids=moving==='kick'?PERM_KK_ID:PERM_SN_ID;
       src.forEach(x=>v[inst.id].push(x?(ids[x]||'o'):0));
     } else {
       // the user's measure 1, spread onto the full-size grid
-      for(let i=0;i<N;i++) v[inst.id].push(i%sc?0:(S.pattern[inst.id][i/sc]||0));
+      for(let i=0;i<N;i++) v[inst.id].push(i%sc?0:(p[inst.id][i/sc]||0));
     }
   }));
   return {len:N*sheet.length,from:0,to:N*sheet.length,spb:N/4,sub:N===48?'32t':'32n',v,grid:i=>{const l=i%N;return l%sc?null:l/sc}};
@@ -219,7 +219,7 @@ function recreateSeq(){
   seq=new Tone.Sequence((time,step)=>{
     if(!practiceStep(step,time)) return; // count loops, step the tempo, stop after the last loop
     seqLast={time,step};
-    INSTS.forEach(inst=>{if(inst.id==='sticking')return;if(!S.showToms&&(inst.id==='tom1'||inst.id==='tom2'))return;trig(inst.id,PM.v[inst.id][step],time)});
+    INSTS.forEach(inst=>trig(inst.id,PM.v[inst.id][step],time)); // hidden rows are already out of PM.v
     trigMet(step,time);
     if(Tone.Draw&&Tone.Draw.schedule) Tone.Draw.schedule(()=>onStep(step),time);
     else requestAnimationFrame(()=>onStep(step));
@@ -242,10 +242,7 @@ function recreateSeq(){
   }
 }
 
-function soundsAt(j){
-  const p=PM.v;
-  return !!(p.hihat[j]||p.snare[j]||p.kick[j]||(S.showToms&&(p.tom1[j]||p.tom2[j])));
-}
+function soundsAt(j){return soundsIn(PM.v,j)}
 function onStep(step){
   currentStep=step;
   // grid playhead (permutation steps between grid cells keep the last cell lit)

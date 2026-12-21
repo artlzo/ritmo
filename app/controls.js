@@ -30,7 +30,6 @@ function wireControls(){
   document.querySelectorAll('#pop-tools [data-open]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();document.querySelector(`[data-pop="${b.dataset.open}"]`).click()}));
   // ‹ Back: from Stickings / Permutations to the ⋯ menu
   document.querySelectorAll('.pop-back').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();document.querySelector(`[data-pop="${b.dataset.back}"]`).click()}));
-  document.getElementById('tlToms').addEventListener('change',function(){S.showToms=this.checked;syncAll()});
   document.getElementById('tlClear').addEventListener('click',()=>{closePops(null);document.getElementById('clearBtn').click()});
   wireGrooveControls();
   // Permutations popover
@@ -38,8 +37,6 @@ function wireControls(){
   document.querySelectorAll('#segPermVoice .seg-b').forEach(b=>b.addEventListener('click',()=>{S.perm.voice=b.dataset.voice;syncAll()}));
   document.querySelectorAll('#segPermSnare .seg-b').forEach(b=>b.addEventListener('click',()=>{S.perm.snareStyle=b.dataset.style;syncAll()}));
   document.getElementById('permSimplify').addEventListener('change',function(){S.perm.simplify=this.checked;syncAll()});
-  // Toms: direct show/hide toggle button
-  document.getElementById('tomsBtn').addEventListener('click',()=>{S.showToms=!S.showToms;syncAll()});
   // Score details -> notation
   document.getElementById('titleIn').addEventListener('input',renderNotation);
   document.getElementById('authorIn').addEventListener('input',renderNotation);
@@ -119,7 +116,6 @@ function syncControls(){
   set('stickTog',el=>el.checked=S.showStick);
   document.body.classList.toggle('stick-on',S.showStick);
   set('stickBtn',el=>el.classList.toggle('lit',S.showStick));
-  set('tomsBtn',el=>el.classList.toggle('lit',S.showToms));
   // permutations
   const perm=permActive(),ok44=is44();
   document.body.classList.toggle('perm-on',perm);
@@ -134,7 +130,6 @@ function syncControls(){
   set('permSimplify',el=>el.checked=S.perm.simplify);
   // phone toolbar
   set('grooveDisp',el=>el.innerHTML=S.tsNum+'/'+S.tsDen+' · '+subdivLabel()+(on?' '+ico('metronome').replace('<i ','<i style="font-size:13px;vertical-align:-2px" '):''));
-  set('tlToms',el=>el.checked=S.showToms);
   set('tlStickOn',el=>el.style.display=S.showStick?'':'none');
   set('tlPermOn',el=>el.style.display=perm?'':'none');
   set('toolsBtn',el=>el.classList.toggle('lit',S.showStick||perm));

@@ -29,5 +29,6 @@ function loadLib(data){
     if(data.p&&data.p[inst.id]) S.pattern[inst.id]=data.p[inst.id].slice(0,ns).concat(A(Math.max(0,ns-data.p[inst.id].length)));
     else S.pattern[inst.id]=A(ns);
   });
+  ROWS.forEach(r=>{if(rowHasNotes(r)) S.show[r.id]=true}); // bring back a hidden row the example plays
   syncAll();
 }

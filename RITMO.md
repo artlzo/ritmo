@@ -24,6 +24,8 @@ Read this first in every session, in either app.
 
 Last updated 2026-12-21.
 
+- **Tambourine and clap (2026-12-21).** Web. Two new rows, plus one Instruments menu (the drum button above the grid, replacing the Toms toggle) that shows or hides any instrument. Hidden ones leave the sheet, sound, MIDI and mixer but keep their notes. Next: Arturo is finding real sounds; replace `samples/Tambourine.ogg` and `samples/Clap.ogg` (synthesized for now).
+
 - **Learn page (2026-12-21, PR 42).** Web. Settings › Learn (between the settings and About; the rows say Learn and About, no "Ritmo") opens a full page like a docs site: a top bar with the Ritmo logo, a Back button where the side navigation would be, then what Ritmo is for (Write · Hear · Export: export is the focus now, not copy), how each part works, and the keyboard shortcuts. Type hierarchy follows the design system's Rules page. `app/learn.js`.
 
 - **No sections, no sidebar (2026-12-20).** Web. Arturo found sections confusing and the layout disorganized. Sections are gone (cards under the grid, Groove · Sheet switch, Song in practice mode, Whole song in MIDI). No sidebar: a top bar with just Ritmo, Library (a popover), Share (Copy image is its first row) and the settings gear (the score's title and author live in Settings › Score); the transport (Play, tempo, Tap … metronome, mixer, practice mode) is a bar at the bottom on every screen, all bars on one alignment grid. Time signature (4/4) and grid (1/16) are two buttons in the toolbar above the grid. Phones: the same, with Library and practice mode under ⋯. The groove is saved between visits (`ritmo.groove`). The old layouts A–D and the layout picker were deleted (still at git tag `layouts-abcd`).
