@@ -35,13 +35,13 @@ function buildLearn(){
   // a top bar like the app's own (Arturo: the floating X looked off); the way back sits where a docs site's
   // side navigation would be (Arturo: no side navigation, a back button instead)
   const bar=mk('div','ln-bar'),bin=mk('div','ln-bar-in');
-  const crumb=mk('div','ln-crumb');crumb.append(mk('span','logo','Ritmo'),mk('span','ln-sep','/'),mk('span','ln-here','Learn'));
+  const crumb=mk('div','ln-crumb');crumb.append(mk('span','logo','Ritmo'));
   bin.append(crumb);bar.appendChild(bin);
   const wrap=mk('div','ln-wrap'),side=mk('div','ln-side'),main=mk('div','ln-main');
   const back=mk('button','ln-done',ico('arrow-left')+'Back');back.type='button';side.appendChild(back);
   const sec=(id,title)=>{const s=mk('section','ln-sec');s.id='ln-'+id;s.appendChild(mk('h2','ln-h',title));main.appendChild(s);
     return s};
-  const h1=mk('h1','ln-h1','Learn Ritmo');h1.id='lnT';main.appendChild(h1);
+  const h1=mk('h1','ln-h1','Learn');h1.id='lnT';main.appendChild(h1);
   // what it's for: a lede under the title, then the three steps (hierarchy after the design system's Rules page)
   const ov=mk('section','ln-sec ln-ov');ov.id='ln-overview';main.appendChild(ov);
   ov.appendChild(mk('p','ln-lede','Ritmo is for writing drum grooves fast. Build the groove on the grid, hear it, then export it as sheet music, MIDI or video.'));
