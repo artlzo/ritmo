@@ -17,8 +17,8 @@ const OB_STEPS=[
    text:'Press Play and keep editing while it loops. Set the tempo and time signature beside it.',
    rect:()=>obRectOf(['#playBtn','[data-pop="groove"]'])},
   {title:'Copy it',
-   text:'Use the image button to copy the notation, then paste it into any app, on your computer or your iPad.',
-   rect:()=>obRectOf(['#copyPngBtn'])},
+   text:'Open Share and pick Copy image, then paste the notation into any app, on your computer or your iPad.',
+   rect:()=>obRectOf(['#exportBtn'])},
 ];
 let obStep=-1,obEl=null; // -1 = the welcome card
 

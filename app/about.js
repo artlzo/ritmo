@@ -19,18 +19,19 @@ function buildAbout(){
   const art=mk('div','ab-art');art.setAttribute('role','img');art.setAttribute('aria-label','Ritmo');
   ABOUT_ART.forEach((rows,i)=>{const l=mk('span','ab-l');l.style.setProperty('--i',i);l.setAttribute('aria-hidden','true');l.textContent=rows.join('\n');art.appendChild(l)});
   const head=mk('div','ab-head');head.appendChild(art);
+  // back to Settings, where About opens from (Arturo, 2026-12-21)
+  const back=mk('button','st-back ab-back',ico('chevron-left')+'Settings');back.type='button';head.appendChild(back);
   const body=mk('div','ab-body');
   body.innerHTML=
     '<p class="ab-p">Made by Arturo Liranzo · <a href="https://liranzo.art" target="_blank" rel="noopener">liranzo.art</a></p>'+
     '<div class="ab-credit"><span class="ab-credit-h">Acknowledgements</span>'+
     '<p class="ab-p">Thank you, Lou Montulli and Mike Johnston. Without your work on <a href="https://github.com/montulli/GrooveScribe" target="_blank" rel="noopener">Groove Scribe</a>, Ritmo wouldn’t exist. I’m forever grateful.</p>'+
     '<p class="ab-libs">Also built with <a href="https://moinejf.free.fr" target="_blank" rel="noopener">abc2svg</a> by Jean-François Moine, <a href="https://github.com/dingram/jsmidgen" target="_blank" rel="noopener">jsmidgen</a> by David Ingram, <a href="https://tonejs.github.io" target="_blank" rel="noopener">Tone.js</a> by Yotam Mann, the <a href="https://github.com/steinbergmedia/bravura" target="_blank" rel="noopener">Bravura</a> music font by Daniel Spreadbury, icons from <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a>, and interface sounds by <a href="https://kenney.nl/assets/interface-sounds" target="_blank" rel="noopener">Kenney</a>.</p></div>';
-  const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
-  const foot=mk('div','ly-modal-f');foot.appendChild(done);
-  m.append(head,body,foot);ov.appendChild(m);document.body.appendChild(ov);
+  const done=mk('button','st-x ab-x',ico('x'));done.type='button';done.setAttribute('aria-label','Close');head.appendChild(done);
+  m.append(head,body);ov.appendChild(m);document.body.appendChild(ov);
   ABOUT={ov,art,timer:null};
-  const close=()=>{clearInterval(ABOUT.timer);ov.hidden=true;if(LY.settings){LY.settings.hidden=false;const b=LY.settings.querySelector('.ab-open');if(b) b.focus()}};
-  done.addEventListener('click',close);
+  const close=()=>{clearInterval(ABOUT.timer);ov.hidden=true;if(LY.settings){LY.settings.hidden=false;const b=LY.settings.querySelector('.st-about');if(b) b.focus()}};
+  done.addEventListener('click',()=>{close();if(LY.settings) LY.settings.hidden=true});back.addEventListener('click',close);
   ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
   ov.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}});
   art.addEventListener('click',decodeAbout);

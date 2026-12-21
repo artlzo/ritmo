@@ -9,13 +9,16 @@ const K_MAP={o:'o',f:'x'};                              // kick / hi-hat-foot ->
 const T_MAP={o:'o'};
 const STK_MAP={R:'R',L:'L'};
 function encVoice(arr,map){return '|'+arr.map(v=>(v&&map[v])?map[v]:'-').join('')+'|';}
+let NOTE_META=false; // true while export draws the title and author into the SVG
 function stateToGrooveUrl(){
   const p=shownPattern(S.pattern);
   let u='?TimeSig='+S.tsNum+'/'+S.tsDen+'&Div='+S.div+'&measures='+S.measures+'&tempo='+S.bpm+'&swing='+S.swing;
   u+='&H='+encVoice(p.hihat,H_MAP)+'&S='+encVoice(p.snare,S_MAP)+'&K='+encVoice(p.kick,K_MAP);
   if(S.showToms) u+='&T1='+encVoice(p.tom1,T_MAP)+'&T4='+encVoice(p.tom2,T_MAP);
   if(S.showStick) u+='&Stickings='+encVoice(p.sticking,STK_MAP);
-  // Score details -> engine renders Title (T:) and Author (C:) onto the sheet
+  // Score details -> engine renders Title (T:) and Author (C:), only for what leaves the app (NOTE_META):
+  // on screen the title and author are text fields on the paper (layouts.js: sheetMeta)
+  if(!NOTE_META) return u;
   const title=(document.getElementById('titleIn').value||'').trim();
   const author=(document.getElementById('authorIn').value||'').trim();
   if(title) u+='&Title='+encodeURIComponent(title);
@@ -138,6 +141,15 @@ function grooveABC(gd,width){
 // The engine sets the title close over the first staff (the beams almost touch
 // it). With a title, give the music more room below the header: a %%musicspace
 // just before K: (the end of the header) wins over any the engine set earlier.
+// The author goes centered under the title (Arturo, 2026-12-21), not right-aligned as the engine's C: line:
+// it becomes the tune's second T: line, which abc2svg draws as a centered subtitle.
+function centerAuthor(abc){
+  const m=abc.match(/^C:(.*)$/m);if(!m) return abc;
+  abc=abc.replace(/^C:.*\n?/m,'');
+  const hasT=/^T:/m.test(abc);
+  return hasT?abc.replace(/^(T:.*)$/m,'$1\nT:'+m[1]).replace(/^K:/m,'%%subtitlefont serif-Italic 14\nK:')
+             :abc.replace(/^K:/m,'T:'+m[1]+'\n%%titlefont serif-Italic 14\nK:');
+}
 function titleSpace(abc){
   if(!/^T: *\S/m.test(abc)) return abc;
   return abc.replace(/^K:/m,'%%musicspace 36px\nK:');
@@ -210,7 +222,7 @@ function renderNotation(){
       abc=grooveABC(GU.getGrooveDataFromUrlString(stateToGrooveUrl()),notationWidth());
       abc=joinMeasureLines(abc,measuresPerLine());
     }
-    abc=titleSpace(abc);
+    abc=titleSpace(centerAuthor(abc));
     document.getElementById('notArea').innerHTML=staffLines(GU.renderABCtoSVG(abc).svg);
     alignNotation();
   }catch(e){document.getElementById('notArea').innerHTML='<div style="color:#b00;padding:8px;font-size:12px">notation error: '+(e&&e.message||e)+'</div>';}

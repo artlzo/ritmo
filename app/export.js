@@ -12,7 +12,14 @@ function copyLink(){
 // so copy/download include every measure, not just the first system. Nesting
 // the originals keeps <use href="#pclef"> etc. resolvable via the first
 // system's <defs> within the combined document.
+// The title and author are fields on the paper on screen; what leaves the app gets the engine's own
+// title and author, so this draws the notation once with them (NOTE_META) and puts the screen back.
 function combinedNotationSVG(){
+  const meta=!permActive()&&(document.getElementById('titleIn').value.trim()||document.getElementById('authorIn').value.trim());
+  if(!meta) return combinedNotationSVG1();
+  NOTE_META=true;try{renderNotation();return combinedNotationSVG1()}finally{NOTE_META=false;renderNotation()}
+}
+function combinedNotationSVG1(){
   const svgs=[...document.querySelectorAll('#notArea svg')];if(!svgs.length)return null;
   const dims=svgs.map(s=>{const vb=s.getAttribute('viewBox').split(' ').map(Number);return{w:vb[2],h:vb[3]}});
   // +2: abc2svg draws a staff line's closing barline ON its right edge (x = width), so a tight box cuts it off
@@ -39,7 +46,6 @@ function downloadSVG(){
 
 function copyPNG(){
   const combo=combinedNotationSVG();if(!combo)return;
-  const btn=document.getElementById('copyPngBtn');
   const scale=3;
   const w=combo.W*scale,h=combo.H*scale;
   const data=combo.data;
@@ -53,9 +59,17 @@ function copyPNG(){
     c.toBlob(function(blob){
       if(!blob)return;
       navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(()=>{
-        btn.style.color='#2a2';setTimeout(()=>btn.style.color='',1200);
+        copiedToast();
       }).catch(()=>{});
     },'image/png');
   };
   img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(data)));
+}
+
+// A short note at the bottom of the screen: Copy image lives in the Share menu, which closes on click
+function copiedToast(){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.textContent='Image copied. Paste it anywhere.';
+  t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800);
 }

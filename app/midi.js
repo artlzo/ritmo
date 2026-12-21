@@ -1,8 +1,7 @@
-// Ritmo — MIDI: the Export MIDI dialog (this groove or the whole song, repeats,
-// click track, drum map). The notes come from the engine's own MIDI writer
+// Ritmo — MIDI: the Export MIDI dialog (repeats, click track, drum map). The notes come from the engine's own MIDI writer
 // (GU.MIDI_from_HH_Snare_Kick_Arrays, one measure at a time, exactly as
 // GU.create_MIDIURLFromGrooveData does); Ritmo only chooses what goes in, adds
-// tempo / time-signature / marker events between sections, and remaps the
+// tempo / time-signature events, and remaps the
 // note numbers on the way out. Settings are saved in localStorage 'ritmo.midi'.
 
 // Every note the engine writes in general_MIDI mode, and what it is.
@@ -25,8 +24,8 @@ const MIDI_VOICES=[
   {n:77,nm:'Click',gm:77}
 ];
 const MIDI_KEY='ritmo.midi';
-// what: 'groove' | 'song' · reps: 1|2|4|8 · click: bool · map: 'gm' | 'custom' · custom: {engineNote: outNote}
-let MIDI_SET={what:'groove',reps:1,click:false,map:'gm',custom:{}};
+// reps: 1|2|4|8 · click: bool · map: 'gm' | 'custom' · custom: {engineNote: outNote}
+let MIDI_SET={reps:1,click:false,map:'gm',custom:{}};
 try{Object.assign(MIDI_SET,JSON.parse(localStorage.getItem(MIDI_KEY)||'{}'))}catch(e){}
 function storeMidiSet(){try{localStorage.setItem(MIDI_KEY,JSON.stringify(MIDI_SET))}catch(e){}}
 
@@ -42,7 +41,7 @@ function midiNoteMap(){
 // Note name, C3 = 60 (Ableton, Logic, Cubase, most drum plugins)
 function midiNoteName(n){return ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-2)}
 
-// A saved groove (grooveNow() / a song section) -> a Groove Scribe URL, like stateToGrooveUrl()
+// A saved groove (grooveNow()) -> a Groove Scribe URL, like stateToGrooveUrl()
 function grooveObjToUrl(g){
   const [n,d]=g.ts.split('-');g=Object.assign({},g,{p:shownPattern(g.p)});
   let u='?TimeSig='+n+'/'+d+'&Div='+g.div+'&measures='+(g.measures||1)+'&tempo='+g.bpm+'&swing='+(g.swing||0);
@@ -50,12 +49,12 @@ function grooveObjToUrl(g){
   if(g.toms) u+='&T1='+encVoice(g.p.tom1||[],T_MAP)+'&T4='+encVoice(g.p.tom2||[],T_MAP);
   return u;
 }
-// The grid as it is now, in the same shape as a song section
+// The grid as it is now, in the same shape as a saved groove
 function grooveObjNow(){
   return {ts:S.tsNum+'-'+S.tsDen,div:S.div,bpm:S.bpm,swing:S.swing,measures:S.measures,toms:S.showToms,p:S.pattern};
 }
 
-// Meta events between sections: tempo, time signature, a marker with the name
+// Meta events: tempo, time signature, and a marker when there's a name
 function midiMeta(track,bpm,num,den,name){
   track.setTempo(bpm);
   track.addEvent(new Midi.MetaEvent({type:Midi.MetaEvent.TIME_SIG,data:[num,Math.round(Math.log2(den)),24,8]}));
@@ -88,22 +87,13 @@ function mappedTrack(){
   t.addNoteOff=t.noteOff=function(ch,p,time,vel){return off.call(t,ch,p in map?map[p]:p,time,vel)};
   return t;
 }
-function songSections(){return typeof SONG!=='undefined'&&SONG&&SONG.sections&&SONG.sections.length>1?SONG.sections:null}
-function midiFileName(){
-  const t=(document.getElementById('titleIn').value||'').trim()||'groove';
-  if(MIDI_SET.what==='song'&&songSections()) return t+'.mid';
-  const sec=typeof SONG!=='undefined'&&SONG&&SONG.sections&&SONG.sections.length>1?SONG.sections[SONG.active]:null;
-  return (sec?t+' - '+sec.nm:t)+'.mid';
-}
+function midiFileName(){return ((document.getElementById('titleIn').value||'').trim()||'groove')+'.mid'}
 // Build the file for the current settings; returns a data: URL
 function buildMIDI(){
   const file=new Midi.File(),track=mappedTrack();file.addTrack(track);
   track.setInstrument(0,0x13);
-  const reps=MIDI_SET.reps||1,click=!!MIDI_SET.click,secs=songSections();
-  if(MIDI_SET.what==='song'&&secs){
-    if(typeof songCommit==='function') songCommit(); // the grid's last edit lands in its section first
-    secs.forEach(s=>midiWriteGroove(track,s.g,reps,click,s.nm));
-  }else if(permActive()){
+  const reps=MIDI_SET.reps||1,click=!!MIDI_SET.click;
+  if(permActive()){
     midiMeta(track,S.bpm,4,4);
     for(let r=0;r<reps;r++) permutationMIDI(track,click);
   }else midiWriteGroove(track,grooveObjNow(),reps,click);
@@ -132,7 +122,6 @@ function buildMidiDialog(){
     s.dataset.key=key;return s;
   };
   MIDI_DLG={ov,m};
-  MIDI_DLG.what=fld('Export',seg('what',[['groove','This groove'],['song','Whole song']]));
   fld('Repeat',seg('reps',[['1','Once'],['2','2×'],['4','4×'],['8','8×']]));
   fld('Click track',seg('click',[['0','Off'],['1','On']]));
   fld('Drum map',seg('map',[['gm','General MIDI'],['custom','Custom']]));
@@ -159,9 +148,7 @@ function buildMidiDialog(){
   ov.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}});
 }
 function syncMidiDialog(){
-  const D=MIDI_DLG,secs=songSections();
-  D.what.hidden=!secs;
-  if(secs) D.what.querySelector('[data-v="groove"]').textContent='This section ('+SONG.sections[SONG.active].nm+')';
+  const D=MIDI_DLG;
   D.m.querySelectorAll('.seg[data-key]').forEach(s=>{
     const v=MIDI_SET[s.dataset.key],sv=typeof v==='boolean'?(v?'1':'0'):String(v);
     s.querySelectorAll('.seg-b').forEach(b=>b.classList.toggle('on',b.dataset.v===sv));
