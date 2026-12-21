@@ -1321,3 +1321,14 @@ body.pmo-on{overflow:hidden}
   .lay-e .ly-playbar,.lay-e .ly-bottom,.lay-e .gt{--bar-x:max(12px, calc((100% - var(--col)) / 2))}
   .lay-e .ly-playbar .ly-transport{--bar-x:0px}
 }
+/* Desktop (option C): Ritmo · transport (centered) · Library Share Settings, all in the top bar, inside the
+   sheet's column; no bottom bar. */
+@media(min-width:641px){
+  .lay-e .ly-playbar:not(.ly-bottom){grid-template-columns:1fr auto 1fr}
+  .lay-e .ly-playbar:not(.ly-bottom) .ly-out{justify-self:end}
+  .lay-e .ly-playbar:not(.ly-bottom) .ly-tempo .ly-cap-sep{visibility:visible;margin:0 8px}
+  .lay-e .ly-playbar:not(.ly-bottom) .ly-transport{flex:0 0 auto}
+  .lay-e .ly-playbar:not(.ly-bottom) .ly-tempo{flex:0 0 auto}
+  .lay-e .ly-bottom{display:none}
+  .lay-e .ly-playbar:not(.ly-bottom) .pop{top:calc(100% + 8px);bottom:auto}
+}

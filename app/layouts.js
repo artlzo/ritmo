@@ -156,8 +156,13 @@ function buildTopbar(){
   tray.append(LY.pmo); // practice mode sits with the transport: it's how you play along
   out.append(libC,ctrlOf('#exportBtn'),LY.gear);
   // the transport sits in a bar at the bottom, under the grid, on every screen (Arturo: mobile is great, make desktop match)
-  const bottom=mk('div','ly-playbar ly-bottom');bottom.appendChild(LY.transport);main.appendChild(bottom);
+  // phones: the transport is a bar at the bottom (thumb reach; Arturo: "mobile is great").
+  // desktop: it sits in the top bar, centered between Ritmo and the icons (Arturo picked option C, 2026-12-20)
+  const bottom=mk('div','ly-playbar ly-bottom');main.appendChild(bottom);
   bar.append(left,out);
+  const phoneQ=matchMedia('(max-width:640px)');
+  const placeTransport=()=>{closePops(null);if(phoneQ.matches)bottom.appendChild(LY.transport);else bar.insertBefore(LY.transport,out)};
+  placeTransport();phoneQ.addEventListener('change',placeTransport);
   ctrlOf('#toolsBtn').classList.add('ly-gone');
   // the old ⋯ menu's library: the Library popover replaces it
   const l2=lq('#sec-library'),cap=l2.previousElementSibling,div=cap&&cap.previousElementSibling;

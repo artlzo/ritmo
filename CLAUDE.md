@@ -70,9 +70,10 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
 - **Layout** (`app/layouts.js`, 2026-12-20; Arturo removed sections and the sidebar): one groove, no
   sections, no Groove · Sheet switch, no sidebar. Top bar: Ritmo (no title: Arturo; the score's title and author are
   in Settings › Score) … Library (popover, `#pop-lib`) · Share (Copy image first, then Print, SVG, MIDI, video;
-  a toast says "Image copied") · Settings gear. The transport is a bar at the bottom, under the grid, on every
-  screen (`.ly-bottom`; Arturo: "mobile is great", desktop matches it): Play · − BPM + · Tap … Metronome · Mixer ·
-  Practice mode; phones drop Tap and Library/Practice mode go under ⋯ (`phoneMore()`). On desktop every bar's content sits in the sheet's 728px column, centered (`--col`; Arturo: no buttons at the window edges). All three bars share one
+  a toast says "Image copied") · Settings gear. On desktop the transport sits in the top bar, centered between Ritmo and the icons (Arturo picked "option C"):
+  Play · − BPM + · Tap | Metronome · Mixer · Practice mode. On phones it is a bar at the bottom (`.ly-bottom`, thumb reach;
+  `placeTransport()` moves it on a matchMedia change); phones drop Tap and Library/Practice mode go under ⋯ (`phoneMore()`).
+  On desktop every bar's content sits in the sheet's 728px column, centered (`--col`; Arturo: no buttons at the window edges). All three bars share one
   grid (`--bar-x` inset, `--bar-b` button size, `--bar-gap`) so their first and last buttons line up. The grid has its own toolbar (`gridExtras()`): fold | undo · redo | "4/4"
   (`#pop-groove`: beats, note value) · "1/16" (`#pop-feel`: grid, feel, swing; Arturo: no dot between them) |
   Stickings · Toms ··· Clear. The groove on the grid is saved as you edit (`ritmo.groove`; on first load it
