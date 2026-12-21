@@ -1476,9 +1476,8 @@ body.pmo-on{overflow:hidden}
 .ln-crumb .logo{font-size:var(--fs-lg);font-weight:var(--fw-medium);color:var(--pri);letter-spacing:-.03em}
 .ln-sep{color:var(--mut)}
 .ln-here{font-size:var(--fs-base);color:var(--sec)}
-.ln-done{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;margin-right:-10px;border:0;border-radius:var(--r);background:none;font:inherit;font-size:var(--fs-sm);color:var(--sec);cursor:pointer}
-.ln-done [data-icon]{font-size:16px}
-.ln-done:hover{background:var(--hov-soft,rgba(0,0,0,.05));color:var(--pri)}
+.ln-home{margin:0 -8px;padding:6px 8px;border:0;border-radius:var(--r);background:none;font-family:inherit;cursor:pointer}
+.ln-home:hover{background:var(--hov-soft,rgba(0,0,0,.05))}
 .ln-page{--ln-w:880px}
 .ln-wrap{display:grid;grid-template-columns:180px minmax(0,1fr);gap:48px;max-width:var(--ln-w);margin:0 auto;padding:40px 16px 120px}
 .ln-nav{position:sticky;top:96px;align-self:start;display:flex;flex-direction:column;gap:2px}

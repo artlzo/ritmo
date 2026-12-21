@@ -32,11 +32,11 @@ let LEARN=null;
 // a full page over the app, like a docs site: a centered column, a list of sections on the left (Arturo, 2026-12-21)
 function buildLearn(){
   const pg=mk('div','ln-page');pg.hidden=true;pg.setAttribute('role','dialog');pg.setAttribute('aria-modal','true');pg.setAttribute('aria-labelledby','lnT');pg.tabIndex=-1;
-  // a top bar like the app's own: Ritmo / Learn on the left, the way back on the right (Arturo: the floating X looked off)
+  // a top bar like the app's own: Ritmo / Learn. No X and no back button (Arturo): "Ritmo" is the way back, and Esc
   const bar=mk('div','ln-bar'),bin=mk('div','ln-bar-in');
-  const crumb=mk('div','ln-crumb');crumb.append(mk('span','logo','Ritmo'),mk('span','ln-sep','/'),mk('span','ln-here','Learn'));
-  const back=mk('button','ln-done',ico('arrow-left')+'Back to Ritmo');back.type='button';
-  bin.append(crumb,back);bar.appendChild(bin);
+  const crumb=mk('div','ln-crumb');const back=mk('button','logo ln-home','Ritmo');back.type='button';back.setAttribute('aria-label','Ritmo, back to the editor');
+  crumb.append(back,mk('span','ln-sep','/'),mk('span','ln-here','Learn'));
+  bin.append(crumb);bar.appendChild(bin);
   const wrap=mk('div','ln-wrap'),nav=mk('nav','ln-nav'),main=mk('div','ln-main');nav.setAttribute('aria-label','On this page');
   const sec=(id,title)=>{const s=mk('section','ln-sec');s.id='ln-'+id;s.appendChild(mk('h2','ln-h',title));main.appendChild(s);
     const a=mk('a','ln-nl',title);a.href='#ln-'+id;a.dataset.to=id;nav.appendChild(a);return s};
