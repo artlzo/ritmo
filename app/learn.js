@@ -42,9 +42,9 @@ function buildLearn(){
   const sec=(id,title)=>{const s=mk('section','ln-sec');s.id='ln-'+id;s.appendChild(mk('h2','ln-h',title));main.appendChild(s);
     return s};
   const h1=mk('h1','ln-h1','Learn Ritmo');h1.id='lnT';main.appendChild(h1);
-  // Overview: what it's for
-  const ov=sec('overview','Overview');
-  ov.appendChild(mk('p','ln-p','Ritmo is for writing drum grooves fast. Build the groove on the grid, hear it, then export it as sheet music, MIDI or video.'));
+  // what it's for: a lede under the title, then the three steps (hierarchy after the design system's Rules page)
+  const ov=mk('section','ln-sec ln-ov');ov.id='ln-overview';main.appendChild(ov);
+  ov.appendChild(mk('p','ln-lede','Ritmo is for writing drum grooves fast. Build the groove on the grid, hear it, then export it as sheet music, MIDI or video.'));
   const steps=mk('ol','ln-steps');
   [['Write','Click the grid to add notes.'],['Hear','Press Play. It loops while you edit.'],['Export','Share › print it, or save it as SVG, MIDI or video.']]
     .forEach(([n,d])=>{const li=mk('li','ln-step');li.append(mk('span','ln-sn',n),mk('span','ln-sd',d));steps.appendChild(li)});
@@ -52,8 +52,9 @@ function buildLearn(){
   // How it works: what each part does
   const hw=sec('features','How it works');
   LEARN_FEATURES.forEach(([ic,name,line])=>{
-    const r=mk('div','ln-f');r.insertAdjacentHTML('beforeend',ico(ic,'ln-i'));
-    const t=mk('div','ln-ft');t.append(mk('span','ln-fn',name),mk('span','ln-fd',line));r.appendChild(t);hw.appendChild(r)});
+    // the icon sits in a box as tall as the name's line, so they center on each other at any size
+    const r=mk('div','ln-f'),hd=mk('div','ln-fh');hd.insertAdjacentHTML('beforeend',ico(ic,'ln-i'));hd.appendChild(mk('h3','ln-fn',name));
+    r.append(hd,mk('p','ln-fd',line));hw.appendChild(r)});
   // Shortcuts
   const ks=sec('shortcuts','Keyboard shortcuts');
   LEARN_KEYS.forEach(([grp,rows])=>{
