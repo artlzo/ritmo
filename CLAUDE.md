@@ -83,8 +83,9 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   (`#pop-groove`: beats, note value) · "1/16" (`#pop-feel`: grid, feel, swing; Arturo: no dot between them) |
   Stickings · Toms ··· Clear. The groove on the grid is saved as you edit (`ritmo.groove`; on first load it
   takes the open section of the old `ritmo.song`).
-  Settings (gear) is one small modal (`buildSettings()`), iPhone style (Arturo 2026-12-21): rows, a pick-one is a ghost
-  `aa-select`, on/off an `aa-switch`, Theme (palette + accent) opens its own screen with a back button. Appearance, Theme, Staff lines 5 / 3 / 1
+  Settings (gear) is one small modal (`buildSettings()`), iPhone style (Arturo 2026-12-21): rows with an icon each (one size, one color), a close X top right (no Done), no dividers;
+  a pick-one shows its value + up-down chevrons over an invisible native select, on/off is an `aa-switch`, a row that opens
+  a screen ends in a right chevron (Theme: palette + accent; About, which has ‹ Settings and X). Appearance, Theme, Staff lines 5 / 3 / 1
   (`ritmo.staff`; `staffLines()` in notation.js redraws the engine's 5-line staff in the SVG, notes don't move;
   1 line = one instrument: the grid shows only the snare row and `shownPattern()` drops the other voices from
   notation, playback and MIDI without deleting them) and interface sounds. Its footer has "About Ritmo"

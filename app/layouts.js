@@ -463,12 +463,15 @@ function buildSettings(){
   // Like the iPhone's Settings (Arturo, 2026-12-21): one short list; a value you pick from is a dropdown,
   // on/off is a switch, and the bigger pickers (theme and accent) open their own screen with a back button.
   const home=mk('div','st-screen st-home'),sub=mk('div','st-screen st-sub');sub.hidden=true;
-  const head=mk('div','st-head');const ttl=mk('div','ly-modal-h','Settings');ttl.id='lySetT';head.appendChild(ttl);home.appendChild(head);
+  const xBtn=()=>{const b=mk('button','st-x',ico('x'));b.type='button';b.setAttribute('aria-label','Close');b.addEventListener('click',()=>close());return b};
+  const head=mk('div','st-head');const ttl=mk('div','ly-modal-h','Settings');ttl.id='lySetT';head.append(ttl,xBtn());home.appendChild(head);
   const list=mk('div','st-list');home.appendChild(list);
   const row=(lbl,ctl,icon)=>{const r=mk('div','st-row');if(icon) r.insertAdjacentHTML('beforeend',ico(icon,'st-i'));r.append(mk('span','st-l',lbl));if(ctl) r.appendChild(ctl);list.appendChild(r);return r};
-  const select=(lbl,opts,cur,on)=>{const w=mk('div','aa-select st-sel');w.dataset.variant='ghost';const sel=document.createElement('select');sel.setAttribute('aria-label',lbl);
-    opts.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)});
-    sel.value=cur();sel.addEventListener('change',()=>on(sel.value));w.appendChild(sel);w._sync=()=>{sel.value=cur()};return w};
+  // a pick-one: the value and an up-down chevron (iPhone's menu row); the real select sits on top, invisible
+  const select=(lbl,opts,cur,on)=>{const w=mk('label','st-pick');const v=mk('span','st-v');const sel=document.createElement('select');sel.setAttribute('aria-label',lbl);
+    opts.forEach(([k,t])=>{const o=document.createElement('option');o.value=k;o.textContent=t;sel.appendChild(o)});
+    const ref=()=>{sel.value=cur();v.textContent=sel.options[sel.selectedIndex].textContent};
+    sel.addEventListener('change',()=>{on(sel.value);ref()});w.append(v);w.insertAdjacentHTML('beforeend',ico('chevrons-up-down','st-c'));w.appendChild(sel);ref();w._sync=ref;return w};
   // Appearance: drives the real System / Light / Dark buttons (wireTheme's listeners), kept out of sight
   const theme=lq('#segTheme'),cap=theme.previousElementSibling;
   if(cap&&cap.classList.contains('pop-cap')) cap.remove();
@@ -479,7 +482,7 @@ function buildSettings(){
   row('Appearance',appSel,'sun-moon');
   // Theme and accent: a row that opens its own screen
   const thVal=mk('span','st-v');
-  const thRow=mk('button','st-row st-go');thRow.type='button';thRow.insertAdjacentHTML('beforeend',ico('palette','st-i'));thRow.append(mk('span','st-l','Theme'),thVal);thRow.insertAdjacentHTML('beforeend',ico('chevron-right'));list.appendChild(thRow);
+  const thRow=mk('button','st-row st-go');thRow.type='button';thRow.insertAdjacentHTML('beforeend',ico('palette','st-i'));thRow.append(mk('span','st-l','Theme'),thVal);thRow.insertAdjacentHTML('beforeend',ico('chevron-right','st-c'));list.appendChild(thRow);
   const lblOf=(arr,v)=>(arr.find(x=>x[0]===v)||arr[0])[1];
   const refTh=()=>{thVal.textContent=lblOf(PALETTES,themePref('palette','neutral'))+', '+lblOf(ACCENTS,themePref('accent','mono'))};
   // Staff lines: 5 / 3 / 1 (notation.js: staffLines)
@@ -489,13 +492,11 @@ function buildSettings(){
   const swIn=sw.querySelector('input');swIn.checked=uiSoundOn();swIn.addEventListener('change',()=>setUiSound(swIn.checked));
   row('Interface sounds',sw,'volume-2');
   // About: who made it, and the Groove Scribe credit (app/about.js)
-  const about=mk('button','st-row st-go st-about');about.type='button';about.insertAdjacentHTML('beforeend',ico('info','st-i'));about.append(mk('span','st-l','About Ritmo'));about.insertAdjacentHTML('beforeend',ico('chevron-right'));
+  const about=mk('button','st-row st-go st-about');about.type='button';about.insertAdjacentHTML('beforeend',ico('info','st-i'));about.append(mk('span','st-l','About Ritmo'));about.insertAdjacentHTML('beforeend',ico('chevron-right','st-c'));
   about.addEventListener('click',()=>openAbout());list.appendChild(about);
-  const done=mk('button','ly-primary ly-modal-done','Done');done.type='button';
-  const foot=mk('div','ly-modal-f ly-set-f');foot.append(done);home.appendChild(foot);
   // the Theme screen: back to Settings, the four themes, the accents
   const back=mk('button','st-back',ico('chevron-left')+'Settings');back.type='button';
-  const sh=mk('div','st-head');sh.append(back,mk('div','ly-modal-h st-sub-t','Theme'));sub.appendChild(sh);
+  const sh=mk('div','st-head');sh.append(back,mk('div','ly-modal-h st-sub-t','Theme'),xBtn());sub.appendChild(sh);
   const cards=mk('div','th-cards');
   PALETTES.forEach(([v,lbl])=>{const b=mk('button','th-card','<span class="th-prev"><i></i></span>'+lbl);b.type='button';b.dataset.pref='palette';b.dataset.v=v;b.dataset.aaPalette=v;
     b.addEventListener('click',()=>{setThemePref('palette',v,'neutral');refTh()});cards.appendChild(b)});
@@ -510,8 +511,7 @@ function buildSettings(){
   LY.setSync=()=>{appSel._sync();swIn.checked=uiSoundOn();refTh();home.hidden=false;sub.hidden=true};
   // mark the saved theme and accent (now that the buttons are on the page)
   setThemePref('palette',themePref('palette','neutral'),'neutral');setThemePref('accent',themePref('accent','mono'),'mono');refTh();
-  const close=()=>{ov.hidden=true;if(LY.gear&&LY.gear.offsetParent) LY.gear.focus()};
-  done.addEventListener('click',close);
+  function close(){ov.hidden=true;if(LY.gear&&LY.gear.offsetParent) LY.gear.focus()}
   ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
   ov.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();if(!sub.hidden) go('home');else close()}});
   sheetMeta();
