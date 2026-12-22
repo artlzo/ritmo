@@ -1,62 +1,52 @@
-/* Ritmo website: one screen. Colors follow the aa-controls design system (Neutral) and Ritmo's accents. */
+/* Ritmo website: one screen, one ink. Colors follow the aa-controls design system (Neutral, Mono). */
 :root{color-scheme:light dark;
   --bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#1a1a1a,#ededed);--mut:light-dark(#6b6b6b,#a1a1a1);
-  --slot:light-dark(#f1f1f1,#1d1d1d);--inv:light-dark(#fff,#0b0b0b);
-  --acc:light-dark(#c2410c,#f06a1d)}
+  --soft:light-dark(#f1f1f1,#1d1d1d);--hair:light-dark(#dcdcdc,#333);
+  --out:cubic-bezier(.22,.8,.24,1);--r:6px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-[data-view=sheet]{--acc:light-dark(#2563eb,#3b82f6)}
-[data-view=mixer]{--acc:light-dark(#db2777,#ec4899)}
-[data-view=speed]{--acc:light-dark(#15803d,#22a04b)}
-[data-view=perm]{--acc:light-dark(#7c3aed,#8b5cf6)}
-[data-view=midi]{--acc:light-dark(#0e7490,#06b6d4)}
 *{box-sizing:border-box;margin:0;min-width:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
-.hero{height:100vh;height:100dvh;min-height:600px;max-width:1080px;margin:auto;padding:0 20px clamp(20px,4vh,44px);display:flex;flex-direction:column;align-items:center}
+.hero{height:100vh;height:100dvh;min-height:600px;max-width:1040px;margin:auto;padding:0 20px clamp(20px,4vh,40px);display:flex;flex-direction:column;align-items:center}
 .top{align-self:stretch;height:64px;flex:none;display:flex;align-items:center;justify-content:space-between}
 .logo{font-size:18px;font-weight:500;letter-spacing:-.03em}
-.opts{display:flex;gap:2px;font-size:14px;margin-right:-10px}
-.opts button{height:44px;padding:0 10px;color:var(--mut)}
-.opts button[aria-pressed=true]{color:var(--ink);font-weight:500}
+.opts{display:flex;font-size:14px;margin-right:-10px}
+.opts button{height:44px;padding:0 10px;color:var(--mut);transition:color .2s}
+.opts button[aria-pressed=true],.opts button:hover{color:var(--ink)}
 
-.say{flex:none;text-align:center;padding-top:clamp(4px,3vh,32px)}
-h1{font-size:clamp(34px,6.4vw,64px);font-weight:600;line-height:1.05;letter-spacing:-.045em;text-wrap:balance}
-.go{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:clamp(16px,3vh,28px)}
-.cta,.play{height:48px;display:inline-flex;align-items:center;border-radius:24px;font-weight:500}
-.cta{padding:0 24px;background:var(--ink);color:var(--inv);text-decoration:none;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
-.play{gap:8px;padding:0 8px 0 16px;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
-.cta:hover,.play:hover{transform:scale(1.04)}.cta:active,.play:active{transform:scale(.96)}
-.play svg{width:18px;fill:currentColor}
-.play span{min-width:2.9em;text-align:left}
+.say{flex:none;text-align:center;padding-top:clamp(8px,4vh,40px)}
+h1{font-size:clamp(30px,4.6vw,50px);font-weight:500;line-height:1.08;letter-spacing:-.04em;text-wrap:balance}
+.go{display:flex;justify-content:center;gap:4px;margin-top:clamp(16px,3vh,26px)}
+.cta,.play{height:44px;display:inline-flex;align-items:center;border-radius:var(--r);font-weight:500;font-size:15px;transition:background .2s,opacity .2s}
+.cta{padding:0 18px;background:var(--ink);color:var(--bg);text-decoration:none}
+.cta:hover{opacity:.86}
+.play{gap:8px;padding:0 14px 0 12px}.play:hover{background:var(--soft)}
+.play svg{width:16px;fill:currentColor}
 .i-stop,.play[aria-pressed=true] .i-play{display:none}.play[aria-pressed=true] .i-stop{display:block}
 
 .stage{position:relative;align-self:stretch;flex:1;min-height:210px;margin:clamp(12px,3vh,32px) 0 clamp(8px,2vh,20px)}
-.stage canvas,.hits,.sheet{position:absolute;inset:0}
+.stage canvas,.hits,.score{position:absolute;inset:0}
 .stage canvas{width:100%;height:100%;pointer-events:none}
-.hits button,.hits [role=slider]{position:absolute;border-radius:8px}
-.hits [role=slider]{border-radius:50%;cursor:ns-resize;touch-action:none}
-.sheet{display:grid;place-items:center;opacity:0;transition:opacity .16s;pointer-events:none}
-.sheet>div{color:#1a1a1a;background:#fff;border-radius:4px}
-.sheet svg{display:block;width:100%;height:auto;overflow:visible}
-.sheet.on{opacity:1;transition:opacity .3s}
-.sheet .abcr{transition:fill .25s}
-.sheet .abcr.highlighted{fill:color-mix(in srgb,var(--acc) 30%,transparent)!important;transition:fill .03s}
+.hits button,.hits [role=slider]{position:absolute;border-radius:4px}
+.hits [role=slider]{touch-action:none}
+.hits [data-axis=y]{cursor:ns-resize}.hits [data-axis=x]{cursor:ew-resize}
+/* the music: a faint print, and the same music in full ink that the playhead uncovers */
+.score{pointer-events:none;opacity:0;transition:opacity .25s,transform .8s var(--out)}
+.score.on{opacity:1;transition:opacity .5s .15s,transform .8s var(--out)}
+.score .take{position:absolute;transition:opacity .45s}
+.score .take.old{opacity:0}
+.score svg{position:absolute;left:0;top:0;display:block;width:100%;height:auto;overflow:visible;color:var(--ink)}
+.score use,.score text{transition:opacity .15s}
 
-.line{flex:none;min-height:24px;color:var(--mut);text-align:center;text-wrap:balance}
-.line.in{animation:up .45s cubic-bezier(.2,.9,.3,1)}
-@keyframes up{from{opacity:0;transform:translateY(8px)}}
-.chips{position:relative;flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:clamp(10px,2vh,20px);max-width:760px}
-.chips button{position:relative;height:44px;padding:0 16px;border-radius:22px;font-weight:500;font-size:15px;white-space:nowrap;transition:color .25s}
-.chips button[aria-pressed=true]{color:var(--inv)}
-.chips button:not([aria-pressed=true]):hover{color:var(--acc)}
-/* the colored pill slides from chip to chip */
-.pill{position:absolute;left:0;top:0;height:44px;border-radius:22px;background:var(--acc);transition:transform .55s cubic-bezier(.3,1.35,.45,1),width .55s cubic-bezier(.3,1.35,.45,1),background .4s}
-
-@media(max-width:560px){
-  .chips button{padding:0 13px}
-  .top{height:56px}
-}
+.line{flex:none;min-height:24px;color:var(--mut);font-size:15px;text-align:center;text-wrap:balance}
+.line.in{animation:in .6s var(--out)}
+@keyframes in{from{opacity:0}}
+.chips{position:relative;flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:clamp(10px,2vh,18px);max-width:720px}
+.chips button{position:relative;height:40px;padding:0 13px;border-radius:var(--r);font-weight:500;font-size:14px;color:var(--mut);white-space:nowrap;transition:color .25s}
+.chips button[aria-pressed=true],.chips button:hover{color:var(--ink)}
+.pill{position:absolute;left:0;top:0;height:40px;border-radius:var(--r);background:var(--soft);transition:transform .5s var(--out),width .5s var(--out)}
+@media(max-width:560px){.top{height:56px}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}

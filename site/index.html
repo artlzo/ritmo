@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <title>Ritmo, drum grooves fast</title>
-<meta name="claude:search" content="Landing page for Ritmo, a drum notation app. One screen: a headline, a button that opens the app, and an animated drum groove that rearranges itself as you pick a feature chip. The groove can be edited and played with sound.">
+<meta name="claude:search" content="Landing page for Ritmo, a drum notation app. One screen: a headline, a button that opens the app, and a drum groove in black and white that changes form as you pick a feature chip. The groove can be edited and played with sound.">
 <meta name="description" content="Write drum grooves fast. Tap in the notes, hear them loop, and get sheet music, MIDI or video.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
 <link rel="stylesheet" href="site.css">
 </head>
-<body data-view="grid">
+<body>
 <main class="hero">
   <header class="top">
     <span class="logo">Ritmo</span>
     <!-- Only while Arturo compares the animations; goes once he picks one -->
     <div class="opts" role="group" aria-label="Animation option">
-      <button type="button" data-opt="dots">Dots</button><button type="button" data-opt="wheel">Wheel</button><button type="button" data-opt="bounce">Bounce</button>
+      <button type="button" data-opt="score">Score</button><button type="button" data-opt="lines">Lines</button><button type="button" data-opt="tab">Tab</button>
     </div>
   </header>
 
@@ -29,7 +29,7 @@
   </div>
 
   <div class="stage" id="stage">
-    <div class="sheet" id="sheet" aria-hidden="true"></div>
+    <div class="score" id="score" aria-hidden="true"></div>
     <canvas id="cv" aria-hidden="true"></canvas>
     <div class="hits" id="hits" role="group" aria-label="Drum grid"></div>
     <div class="hits" id="faders" role="group" aria-label="Mixer"></div>
