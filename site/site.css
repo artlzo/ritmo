@@ -1,47 +1,31 @@
-/* Ritmo website: one screen, one ink. Colors follow the aa-controls design system (Neutral, Mono). */
-:root{color-scheme:light dark;
-  --bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#1a1a1a,#ededed);--mut:light-dark(#6b6b6b,#a1a1a1);
-  --soft:light-dark(#f1f1f1,#1d1d1d);
-  --out:cubic-bezier(.22,.8,.24,1);--r:6px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;margin:0;min-width:0}
-html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* Ritmo website: one screen. Colors, chips and the button come from aa-controls;
+   this file is only layout and the page's own type sizes. */
+*{box-sizing:border-box}
+a{text-decoration:none}
+body{margin:0;background:var(--aa-surface-raised);color:var(--aa-content-primary);font-family:var(--aa-font-family);-webkit-font-smoothing:antialiased}
 
-.hero{--edge:max(20px,calc((100vw - 1160px)/2));height:100vh;height:100dvh;min-height:580px;display:flex;flex-direction:column;overflow:hidden}
-.top,.say,.pick{margin:0 var(--edge)}
-.top{height:72px;flex:none;display:flex;align-items:center}
-.logo{font-size:18px;font-weight:500;letter-spacing:-.03em}
-.say{flex:none;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding-top:clamp(0px,2vh,20px)}
-h1{font-size:clamp(44px,8vw,104px);font-weight:500;line-height:.96;letter-spacing:-.055em;max-width:7.4em;margin-left:-.05em}
-.go{display:flex;gap:4px;flex:none;flex-direction:row-reverse;margin-bottom:.5vw}
-.cta,.play{height:48px;display:inline-flex;align-items:center;border-radius:var(--r);font-weight:500;font-size:16px;white-space:nowrap;transition:background .2s,opacity .2s}
-.cta{padding:0 22px;background:var(--ink);color:var(--bg);text-decoration:none}.cta:hover{opacity:.86}
-.play{gap:8px;padding:0 16px 0 12px}.play:hover{background:var(--soft)}
-.play svg{width:16px;fill:currentColor}
-.i-stop,.play[aria-pressed=true] .i-play{display:none}.play[aria-pressed=true] .i-stop{display:block}
-/* the staff runs the full width of the window */
-.stage{position:relative;flex:1;min-height:200px;margin:clamp(8px,2vh,24px) 0;touch-action:pan-y pinch-zoom}
-.stage canvas,.hits{position:absolute;inset:0}
-.stage canvas{width:100%;height:100%;pointer-events:none}
-.hits button,.hits [role=slider]{position:absolute;border-radius:4px}
-.hits [role=slider]{touch-action:none;cursor:ew-resize}
-.pick{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px 24px;padding-bottom:clamp(16px,4vh,36px)}
-.line{color:var(--mut);font-size:15px;text-align:right}
-.line.in{animation:in .6s var(--out)}
-@keyframes in{from{opacity:0}}
-.chips{position:relative;display:flex;flex-wrap:wrap;gap:2px;margin-left:-13px}
-.chips button{position:relative;height:40px;padding:0 13px;border-radius:var(--r);font-weight:500;font-size:15px;color:var(--mut);white-space:nowrap;transition:color .25s}
-.chips button[aria-pressed=true],.chips button:hover{color:var(--ink)}
-.pill{position:absolute;left:0;top:0;height:40px;border-radius:var(--r);background:var(--soft);transition:transform .5s var(--out),width .5s var(--out)}
-@media(max-width:900px){
-  .top{height:56px}
-  .say{flex-direction:column;align-items:flex-start;gap:18px}
-  .go{flex-direction:row}
-  .pick{flex-direction:column-reverse;align-items:flex-start}
-  .line{text-align:left;min-height:24px}
-  .chips{margin-left:-11px}.chips button{padding:0 11px}
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;
+  display:grid;grid-template-columns:1fr 1fr;--edge:clamp(24px,5vw,72px)}
+.logo{position:absolute;left:var(--edge);top:32px;font-size:20px;line-height:1;font-weight:500;letter-spacing:-.02em}
+
+.say{align-self:center;max-width:37vw;padding:0 24px 0 var(--edge);box-sizing:content-box}
+h1{margin:0;font-size:clamp(40px,3.05vw,60px);line-height:1.1;font-weight:500;letter-spacing:-.02em;text-wrap:balance}
+.say p{margin:24px 0 32px;font-size:clamp(18px,1.4vw,26px);line-height:1.4;letter-spacing:-.01em;color:var(--aa-content-secondary);text-wrap:pretty}
+
+/* the app: as tall as the space under the chips, running off the right and bottom edges */
+.show{display:flex;flex-direction:column;min-width:0;min-height:0;padding-top:28px;gap:20px}
+.app{position:relative;flex:1;min-height:0;margin-right:-1px;overflow:hidden;
+  border:1px solid var(--aa-border-primary);border-width:1px 0 0 1px;border-radius:var(--aa-radius-lg) 0 0 0;background:var(--aa-surface-primary)}
+.app video{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none;opacity:0;transition:opacity .28s var(--aa-motion-ease)}
+.app video.on{opacity:1}
+
+@media(max-width:760px){
+  .hero{grid-template-columns:1fr;grid-template-rows:auto 1fr;min-height:640px}
+  .logo{top:24px}
+  .say{align-self:start;max-width:none;padding:84px var(--edge) 0;box-sizing:border-box}
+  h1{font-size:36px;line-height:40px}
+  .say p{margin:16px 0 20px;font-size:17px;line-height:24px}
+  .show{padding:28px 0 0 var(--edge);gap:16px}
+  .app video{min-width:103%;object-fit:cover;object-position:0 0}
 }
-@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){.app video{transition:none}}
