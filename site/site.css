@@ -13,16 +13,13 @@ h1,h2{margin:0;font-size:clamp(36px,3.05vw,60px);line-height:1.1;font-weight:500
 .say p{margin:20px 0 32px;font-size:clamp(18px,1.4vw,26px);line-height:1.4;max-width:24em;letter-spacing:-.01em;color:var(--aa-content-secondary);text-wrap:pretty}
 
 /* the logo: an R on a 6 x 6 sequencer, and the button that plays its beat (logo.js) */
-.beat{display:flex;align-items:flex-end;gap:12px;margin:0 0 28px;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.beat{display:block;margin:0 0 28px;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .beat:focus-visible{outline:var(--aa-focus-width) solid var(--aa-content-primary);outline-offset:8px;border-radius:var(--aa-radius-sm)}
 .mark{--ink:var(--aa-content-primary);--off:color-mix(in srgb,var(--ink) 10%,transparent);--col:color-mix(in srgb,var(--ink) 30%,transparent);--hit:var(--aa-accent);
   display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:132px;height:132px;flex:none}
 .mark i{background:var(--off);border-radius:18%}
 .mark .on{background:var(--ink)}
-.cue{width:18px;height:18px;color:var(--aa-content-secondary);transition:color var(--aa-motion-fast)}
-.beat:hover .cue,.playing .cue{color:var(--aa-content-primary)}
-.i-stop,.playing .i-play{display:none}
-.playing .i-stop{display:block}
+.beat:active .mark{transform:scale(.97)}
 
 /* the chips' texts share one spot, and all wrap to the same height, so the button never moves */
 .lines{display:grid}
@@ -42,7 +39,7 @@ h1,h2{margin:0;font-size:clamp(36px,3.05vw,60px);line-height:1.1;font-weight:500
 @media(max-width:760px),(max-width:900px) and (orientation:portrait){
   .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;--edge:24px;--ratio:440/420}
   /* the logo and the name share the header */
-  .beat{height:52px;margin-bottom:14px;align-items:center;gap:76px}
+  .beat{margin-bottom:14px;padding-right:72px}
   .mark{gap:2px;width:52px;height:52px}
   .logo{left:calc(var(--edge) + 64px);top:36px;pointer-events:none}
   .say{align-self:start;max-width:none;padding:20px var(--edge) 0;box-sizing:border-box}
