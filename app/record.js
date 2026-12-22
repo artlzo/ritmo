@@ -9,8 +9,8 @@
 //   Start over (Backspace) throws this take away and counts in again.
 //   Undo      one step per loop, so it takes off the last layer, also while playing.
 //
-// Two layouts to compare: 'dock' (the pads take the grid's place) and 'side' (they slide in from the right and
-// the grid stays). ?pads=side or localStorage 'ritmo.padsView'. Phones always get 'dock'.
+// The pads take the grid's place in the dock and its toolbar becomes the record bar (Arturo picked this over a
+// panel from the side, 2026-12-22). A strip above the pads shows the take.
 // audio.js calls recStep() on every step, recSkips() before a note, recDraw() with the playhead;
 // practice.js calls recStopped() whenever playback stops.
 
@@ -21,7 +21,7 @@ const REC_PADS=[
   [['tom2','o','Lo tom','U'],['hihat','cr','Crash','I'],['hihat','rb','Bell','O'],
    ['hihat','x','Hi-hat','J'],['hihat','o','Open','K'],['hihat','rd','Ride','L']]
 ];
-const REC={open:false,view:'dock',on:false,busy:false,countIn:true,layer:false,hits:0,ring:[],skip:{},begun:false,fresh:true,rev:-1,base:null,metWas:false,vol:{},els:{}};
+const REC={open:false,on:false,busy:false,countIn:true,layer:false,hits:0,ring:[],skip:{},begun:false,fresh:true,rev:-1,base:null,metWas:false,vol:{},els:{}};
 try{Object.assign(REC,JSON.parse(localStorage.getItem('ritmo.rec')||'{}'))}catch(e){}
 function saveRec(){try{localStorage.setItem('ritmo.rec',JSON.stringify({countIn:REC.countIn,layer:REC.layer}))}catch(e){}}
 
@@ -139,7 +139,7 @@ function recBars(d){
    On desktop it lines up with the staff, like the grid does. */
 const REC_LANES=['hihat','tom1','snare','tom2','kick'];
 function recStrip(){
-  const s=REC.strip;if(!s||!REC.open||REC.view==='side') return;
+  const s=REC.strip;if(!s||!REC.open) return;
   const n=numSteps(),b=S.tsNum*S.measures,p=shownPattern(S.pattern);let h='';
   for(let i=0;i<b;i++) h+=`<i class="rs-b${i%S.tsNum?'':' rs-m'}" style="left:${i/b*100}%"><span>${S.measures>2?(i%S.tsNum?'':i/S.tsNum+1):i%S.tsNum+1}</span></i>`;
   REC_LANES.forEach((k,y)=>p[k].forEach((v,i)=>{if(v&&(S.showToms||!/^tom/.test(k))) h+=`<i class="rs-n" data-k="${k}" data-v="${v}" style="left:${i/n*100}%;width:${100/n}%;--y:${y}"></i>`}));
@@ -157,9 +157,6 @@ function recDraw(step){
 
 /* ─── the UI ─── */
 function buildRecord(){
-  let v=null;try{v=new URLSearchParams(location.search).get('pads')||localStorage.getItem('ritmo.padsView')}catch(e){}
-  if(v==='side'&&matchMedia('(min-width:901px)').matches) REC.view='side';
-  const gt=lq('#gridTools'),dock=lq('#dock');
   const btn=(cls,html,label,fn)=>{const b=mk('button',cls,html);b.type='button';b.setAttribute('aria-label',label);b.addEventListener('click',fn);return b};
   // Grid · Pads, right after the fold
   const sw=mk('div','rec-sw');sw.setAttribute('role','group');sw.setAttribute('aria-label','Write with');
@@ -173,12 +170,12 @@ function buildRecord(){
   REC.bAgain=btn('gt-b',ico('rotate-ccw'),'Start over',recRestart);
   REC.bCount=btn('gt-b gt-tog rec-1234','1234','Count-in',()=>{REC.countIn=!REC.countIn;saveRec();recSync()});
   REC.bLayer=btn('gt-b gt-tog',ico('layers'),'Layer',()=>{REC.layer=!REC.layer;saveRec();recSync()});
-  const stp=REC.stp=mk('div','rec-bars');
+  const stp=mk('div','rec-bars');
   REC.bLess=btn('gt-b',ico('minus'),'Fewer measures',()=>recBars(-1));REC.bMore=btn('gt-b',ico('plus'),'More measures',()=>recBars(1));
   REC.nBars=mk('span','rec-n');stp.append(REC.bLess,REC.nBars,REC.bMore);
   bar.append(REC.bRec,REC.bAgain,REC.bCount,REC.bLayer);
   // the pads
-  const pads=REC.pads=mk('div','rec-pads');
+  const pads=mk('div','rec-pads');
   REC_PADS.forEach((hand,i)=>{
     const g=mk('div','aa-pads');g.setAttribute('role','group');g.setAttribute('aria-label',i?'Right hand':'Left hand');
     hand.forEach(p=>{
@@ -188,16 +185,8 @@ function buildRecord(){
       g.appendChild(b)});
     pads.appendChild(g)});
   REC.strip=mk('div','rec-strip','<div class="rs-in"></div><i class="rs-head" hidden></i>');REC.strip.setAttribute('aria-hidden','true');
-  const side=REC.side=mk('aside','rec-side');side.setAttribute('aria-label','Drum pads');
-  const hd=mk('div','rec-side-h');hd.append(mk('span','','Pads'),btn('st-x',ico('x'),'Close',()=>setPads(false)));
-  side.append(hd);lq('.app').appendChild(side);
-  REC.wrap=mk('div','rec-wrap');REC.wrap.append(REC.strip);dock.appendChild(REC.wrap);
-  swSep.after(mk('span','gt-sep rec-sep'));lq('.gt-mid').after(stp);
-  REC.place=()=>{ // where the controls and pads go in each layout
-    const s=REC.view==='side';sw.classList.toggle('one',s);stp.hidden=s;
-    if(s) side.append(bar,pads);else{swSep.after(bar);REC.wrap.append(pads)}
-  };
-  REC.place();
+  const wrap=mk('div','rec-wrap');wrap.append(REC.strip,pads);lq('#dock').appendChild(wrap);
+  swSep.after(bar,mk('span','gt-sep rec-sep'));lq('.gt-mid').after(stp);
   // phones: the grid's toolbar is full, so the way in is a button in the bottom bar, in reach of a thumb
   REC.bPhone=btn('ly-ib ly-icon rec-phone',ico('circle-dot'),'Pads',()=>setPads(!REC.open));
   LY.tap.after(REC.bPhone);
@@ -221,12 +210,9 @@ function setPads(on){
   if(on){REC.metWas=metOn();if(!REC.metWas) setMetOn(true);initAudio()}
   else if(!REC.metWas) setMetOn(false);
   document.body.classList.toggle('pads-on',on);
-  document.body.classList.toggle('pads-side',on&&REC.view==='side');
   recSync();recStrip();
   if(!on) alignAddMeasure();
-  if(REC.view==='side'){buildGrid();renderNotation()} // the desk changed width
 }
-function setPadsView(v){const was=REC.open;setPads(false);REC.view=v;REC.place();recSync();if(was) setPads(true)}
 function recSync(){
   if(!REC.bar) return;
   const counting=REC.on&&REC.count,b=REC.bRec;
@@ -237,8 +223,8 @@ function recSync(){
   [[REC.bCount,REC.countIn],[REC.bLayer,REC.layer]].forEach(([x,on])=>{x.classList.toggle('lit',on);x.setAttribute('aria-pressed',String(on))});
   REC.nBars.textContent=S.measures+(S.measures>1?' bars':' bar');
   REC.bLess.disabled=REC.on||S.measures<2;REC.bMore.disabled=REC.on;
-  const side=REC.view==='side';REC.bPhone.classList.toggle('lit',REC.open);
-  [[REC.bGrid,side||!REC.open],[REC.bPads,REC.open]].forEach(([x,on])=>{x.classList.toggle('cur',on);x.setAttribute('aria-pressed',String(on))});
+  REC.bPhone.classList.toggle('lit',REC.open);
+  [[REC.bGrid,!REC.open],[REC.bPads,REC.open]].forEach(([x,on])=>{x.classList.toggle('cur',on);x.setAttribute('aria-pressed',String(on))});
   // a 1-line staff has one instrument
   REC_PADS.flat().forEach(p=>{REC.els[p[3]].disabled=oneLine()&&ONE_LINE_OFF.includes(p[0])});
 }

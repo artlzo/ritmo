@@ -1509,7 +1509,7 @@ body.pmo-on{overflow:hidden}
 @media(max-width:760px){.ln-wrap{grid-template-columns:1fr;gap:0;padding-top:28px}.ln-side{position:static;margin-bottom:16px}.ln-main{gap:32px}.ln-h1{margin-bottom:-24px;font-size:28px;line-height:34px}.ln-steps{grid-template-columns:1fr}}
 @media(hover:none) and (pointer:coarse){#ln-shortcuts{display:none}}
 /* ═══ RECORD ═══ drum pads (app/record.js). The pads are the design system's (music.css); Ritmo only sets their size.
-   Default: they take the grid's place in the dock, and its toolbar becomes the record bar. */
+   They take the grid's place in the dock, and its toolbar becomes the record bar. */
 .rec-sw{display:flex;align-items:center}
 .lay-e .rec-sw .gt-b{padding:0 8px;color:var(--mut)}
 .lay-e .rec-sw .gt-b.cur{color:var(--pri)}
@@ -1524,16 +1524,14 @@ body.pmo-on{overflow:hidden}
 .lay-e .rec-1234{width:auto;padding:0 8px;font-variant-numeric:tabular-nums}
 .rec-bars,.rec-sep{display:none}
 .pads-on .rec-bars{display:flex;align-items:center;margin-left:auto}
-.pads-on:not(.pads-side) .rec-sep{display:block}
-.pads-on:not(.pads-side) .gt-end{margin-left:0}
-.pads-on:not(.pads-side) .gt-fold,.pads-on:not(.pads-side) .gt-fold+.gt-sep{display:none} /* Grid is the way back */
-.rec-sw.one .gt-b:first-child{display:none}
-.rec-sw.one .gt-b.cur{color:var(--on-ink)}
+.pads-on .rec-sep{display:block}
+.pads-on .gt-end{margin-left:0}
+.pads-on .gt-fold,.pads-on .gt-fold+.gt-sep{display:none} /* Grid is the way back */
 .rec-n{min-width:44px;text-align:center;font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--pri);white-space:nowrap;font-variant-numeric:tabular-nums}
 .rec-wrap{display:none}
-.pads-on:not(.pads-side) .rec-wrap{display:flex;flex-direction:column;gap:14px;width:100%;max-width:var(--col,none);margin:0 auto;padding:14px 40px 4px}
-.pads-on:not(.pads-side) .gt-mid{display:none!important}
-.pads-on:not(.pads-side) .grid-outer{height:0;overflow:hidden} /* still laid out: the staff keeps measuring it */
+.pads-on .rec-wrap{display:flex;flex-direction:column;gap:14px;width:100%;max-width:var(--col,none);margin:0 auto;padding:14px 40px 4px}
+.pads-on .gt-mid{display:none!important}
+.pads-on .grid-outer{height:0;overflow:hidden} /* still laid out: the staff keeps measuring it */
 .grid-hidden .rec-wrap,.grid-hidden .rec-bar{display:none!important}
 .rec-pads{display:grid;grid-template-columns:1fr 1fr;gap:24px;user-select:none;-webkit-user-select:none}
 .rec-pads .aa-pads{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1553,15 +1551,6 @@ body.pmo-on{overflow:hidden}
 .rs-n[data-v="g"]{opacity:.5}
 .rs-head{position:absolute;top:14px;bottom:-2px;width:2px;margin-left:-1px;border-radius:2px;background:var(--on-ink)}
 .rec-on .rs-head{background:var(--aa-danger)}
-/* From the side: the pads slide in from the right, the grid and the sheet make room */
-.rec-side{position:fixed;top:60px;right:0;bottom:0;width:340px;z-index:24;display:flex;flex-direction:column;gap:16px;padding:12px 20px 20px;background:var(--bg);border-left:1px solid var(--brd);transform:translateX(100%);visibility:hidden;transition:transform .22s cubic-bezier(.2,.8,.2,1),visibility .22s}
-.pads-side .rec-side{transform:none;visibility:visible}
-.pads-side .desk,.pads-side .dock{margin-right:340px}
-.rec-side-h{display:flex;align-items:center;justify-content:space-between;font-size:var(--fs-base);font-weight:var(--fw-semi);color:var(--pri)}
-.rec-side .rec-bar{--bar-b:36px}
-.rec-side .rec-pads{grid-template-columns:1fr;gap:16px}
-.rec-side .rec-pads .aa-pads:last-child{order:-1}
-.rec-side .aa-pad{height:88px}
 .lay-e .ly-playbar .rec-phone{display:none}
 @media(max-width:640px){
   .lay-e .ly-playbar .rec-phone{display:inline-flex}
@@ -1575,16 +1564,15 @@ body.pmo-on{overflow:hidden}
   .rec-n{min-width:40px}
   .lay-e.pads-on .sheet:not(.has-meta) .sheet-meta,.pads-on .sheet .sp-add{display:none} /* room for the music */
   .pads-on .gt{height:auto;padding-top:8px;padding-bottom:8px}
-  .pads-on:not(.pads-side) .gt-left{display:contents}
-  .pads-on:not(.pads-side) .gt-end{margin-left:auto}
+  .pads-on .gt-left{display:contents}
+  .pads-on .gt-end{margin-left:auto}
   .pads-on .rec-bar{order:3;margin-top:4px}
   .pads-on .gt::after{content:'';order:2;flex:0 0 100%} /* second row: record */
   .pads-on .rec-bars{order:4;margin-top:4px}
-  .pads-on:not(.pads-side) .rec-sep{display:none}
-  .pads-on:not(.pads-side) .rec-wrap{gap:10px;padding:10px 14px 0}
+  .pads-on .rec-sep{display:none}
+  .pads-on .rec-wrap{gap:10px;padding:10px 14px 0}
   .rec-pads{grid-template-columns:1fr;gap:8px}
   .rec-pads .aa-pads:last-child{order:-1}
   .rec-pads .aa-pad{height:clamp(44px,6.6vh,64px)}
 }
-@media print{.rec-side{display:none}.desk{margin:0!important}}
-@media(prefers-reduced-motion:reduce){.rec-b.on [data-icon]{animation:none}.rec-side{transition:none}}
+@media(prefers-reduced-motion:reduce){.rec-b.on [data-icon]{animation:none}}

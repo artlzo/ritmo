@@ -127,11 +127,11 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   and click, Mixer, View. Saved in `PMO_P` (`ritmo.pmo`). The permutation options (`#permBody`) and the mixer are the
   editor's own DOM, moved in while open (`pmoAdopt()`). Permutations are built from measure 1 (`pmoPermBars()`) and
   never change the groove. A line cut by the bottom edge stays hidden until the page reaches it.
-- **Record** (`app/record.js`, prototype, 2026-12-22): Grid · Pads in the grid's toolbar (phones: a button in the bottom bar). Pads = the design
+- **Record** (`app/record.js`, 2026-12-22): Grid · Pads in the grid's toolbar (phones: a button in the bottom bar). Pads = the design
   system's `.aa-pads` (`music.css`), played by pointer or keys (W E R / S D F, U I O / J K L). Record (Enter): count-in, the measures loop, each hit goes to
   the nearest step (`recTarget()` compares it with the exact times the sequencer reports through `recStep()`, minus the output latency). Every loop is
-  one undo step; Layer off = a take starts empty; Start over = Backspace. Pads turn the metronome on while open. Two layouts being compared:
-  `REC.view` 'dock' (pads replace the grid, a strip shows the take) and 'side' (`?pads=side`, desktop only).
+  one undo step; Layer off = a take starts empty; Start over = Backspace. Pads turn the metronome on while open.
+  The pads take the grid's place in the dock and its toolbar becomes the record bar; a strip shows the take (Arturo picked this over a side panel).
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new
   sequence on the next step at the same spot in the bar — never restart from 0.
 - **Layout**: the grid is ALWAYS one line (all measures side by side) and
