@@ -105,7 +105,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   On top: Settings › Theme (Neutral / Warm / Slate / Contrast, `data-palette`, `ritmo.palette`)
   and Accent (Mono / Blue / Green / Orange / Violet / Pink, `data-accent`, `ritmo.accent`), both
   set by the same `<head>` script; the defaults are no attribute. CSS at the end of styles.css.
-- **Playback** (`app/practice.js`): in the editor Play just loops what's on the grid (no count-in, loop
+- **Playback** (`app/practice.js`): in the editor Play just loops what's on the grid, or the measures picked while the pads are open (no count-in, loop
   range, trainer or permutations there since 2026-12-20; `PR` is forced plain in `buildTopbar()`). All
   practice lives in practice mode (below).
 - **Practice mode** (`app/practicemode.js`, after Arturo's Ritmo Transport prototype, drawn with Ritmo's own parts):
@@ -130,8 +130,11 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
 - **Record** (`app/record.js`, 2026-12-22): Grid · Pads in the grid's toolbar (phones: a button in the bottom bar). Pads = the design
   system's `.aa-pads` (`music.css`), played by pointer or keys (W E R / S D F, U I O / J K L). Record (Enter): count-in, the measures loop, each hit goes to
   the nearest step (`recTarget()` compares it with the exact times the sequencer reports through `recStep()`, minus the output latency). Every loop is
-  one undo step; Layer off = a take starts empty; Start over = Backspace. Pads turn the metronome on while open.
-  The pads take the grid's place in the dock and its toolbar becomes the record bar; a strip shows the take (Arturo picked this over a side panel).
+  one undo step; Start over = Backspace. Pads turn the metronome on while open.
+  The pads take the grid's place in the dock and its toolbar becomes the record bar (Arturo picked this over a side panel).
+  Above them is the timeline (`recStrip()`, Arturo 2026-12-22): click a measure to pick it (drag / shift-click for several, again or All
+  = all); only the picked ones play and record (`REC.sel` drives `PR.from/to`). Drag over the notes to scrub (`REC.pos`; Play starts there,
+  a take starts on that measure's downbeat). + adds an empty measure and picks it; × deletes the picked one. On top (default) · Replace.
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new
   sequence on the next step at the same spot in the bar — never restart from 0.
 - **Layout**: the grid is ALWAYS one line (all measures side by side) and
