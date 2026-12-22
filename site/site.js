@@ -11,7 +11,7 @@
     export:'Ritmo: the Share menu, then the Export MIDI window'
   };
   const $=id=>document.getElementById(id),app=$('app'),chips=$('chips');
-  const dark=matchMedia('(prefers-color-scheme: dark)'),phone=matchMedia('(max-width: 760px)'),still=matchMedia('(prefers-reduced-motion: reduce)');
+  const dark=matchMedia('(prefers-color-scheme: dark)'),phone=matchMedia('(max-width: 760px), (max-width: 900px) and (orientation: portrait)'),still=matchMedia('(prefers-reduced-motion: reduce)');
   let set={},cur='';
   const picked=()=>chips.querySelector('input:checked').value;
   const add=(parent,tag,props)=>parent.appendChild(Object.assign(document.createElement(tag),props));
