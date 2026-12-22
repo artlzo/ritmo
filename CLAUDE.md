@@ -19,7 +19,7 @@ groove → copy the notation to clipboard → paste into Figma.
   (layouts.js), which maps Ritmo's few own names (groove, practice, toms…) to Lucide ones.
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
   `state` → `glyphs` → `notation` → `audio` → `uisound` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
-  `library` → `export` → `midi` → `video` → `onboarding` → `layouts` → `practicemode` → `about` → `learn` → `main` (`main` calls `init()`). Top-level code in a
+  `library` → `export` → `midi` → `video` → `onboarding` → `layouts` → `record` → `practicemode` → `about` → `learn` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
 - `engine/` — Groove Scribe's `groove_utils.js`, `abc2svg-1.js`, `jsmidgen.js`,
@@ -127,6 +127,11 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   and click, Mixer, View. Saved in `PMO_P` (`ritmo.pmo`). The permutation options (`#permBody`) and the mixer are the
   editor's own DOM, moved in while open (`pmoAdopt()`). Permutations are built from measure 1 (`pmoPermBars()`) and
   never change the groove. A line cut by the bottom edge stays hidden until the page reaches it.
+- **Record** (`app/record.js`, prototype, 2026-12-22): Grid · Pads in the grid's toolbar (phones: a button in the bottom bar). Pads = the design
+  system's `.aa-pads` (`music.css`), played by pointer or keys (W E R / S D F, U I O / J K L). Record (Enter): count-in, the measures loop, each hit goes to
+  the nearest step (`recTarget()` compares it with the exact times the sequencer reports through `recStep()`, minus the output latency). Every loop is
+  one undo step; Layer off = a take starts empty; Start over = Backspace. Pads turn the metronome on while open. Two layouts being compared:
+  `REC.view` 'dock' (pads replace the grid, a strip shows the take) and 'side' (`?pads=side`, desktop only).
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new
   sequence on the next step at the same spot in the bar — never restart from 0.
 - **Layout**: the grid is ALWAYS one line (all measures side by side) and

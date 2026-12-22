@@ -71,6 +71,7 @@ function trainerBump(time){
   const b=RUN.bpm;Tone.Draw.schedule(()=>showBpm(b),time);
 }
 function practiceStop(){
+  recStopped();
   if(!RUN) return;
   const T=Tone.getTransport();
   RUN.ids.forEach(id=>T.clear(id));

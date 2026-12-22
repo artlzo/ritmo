@@ -18,7 +18,7 @@ const lq=s=>document.querySelector(s);
 function mk(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
 // Icons: Lucide, drawn by aa-controls' icons.js (also ones added later). Ritmo's names are Lucide names,
 // except these few Ritmo-only ones; a -fill name is drawn filled (play, pause only).
-const ICO_AS={'play-fill':'play','pause-fill':'pause',groove:'music',practice:'monitor-play',toms:'drum'};
+const ICO_AS={'play-fill':'play','pause-fill':'pause','circle-fill':'circle',groove:'music',practice:'monitor-play',toms:'drum'};
 const ico=(n,cls)=>`<i data-icon="${ICO_AS[n]||n}"${/-fill$/.test(n)?' data-icon-fill':''}${cls?` class="${cls}"`:''} aria-hidden="true"></i>`;
 const CARET=ico('chevron-down','ly-car');
 const ctrlOf=sel=>lq(sel).closest('.tb-ctrl');
@@ -28,6 +28,7 @@ function wireLayouts(){
   restoreGroove();
   buildTopbar();
   gridExtras();
+  buildRecord();
   buildSettings();
   const _sync=syncControls; syncControls=function(){_sync();syncLayout()};
   syncLayout();
