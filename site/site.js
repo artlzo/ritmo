@@ -1,12 +1,14 @@
-// The chips switch the headline and what the app is doing. Each feature is a silent
-// loop recorded from the real Ritmo, in media/<feature>-<d|p>-<light|dark>:
-//   .jpg   a still, always underneath, so the app is never blank
-//   .mp4   the loop on wide screens
-//   .webp  the loop on phones: iOS can refuse to start a video, an image always plays
+// The chips switch the headline and what the app is doing. Each feature is a silent clip
+// recorded from the real Ritmo. It plays once and rests on its last frame; picking the
+// chip (also the one already picked) plays it again. In media/<feature>-<d|p>-<light|dark>:
+//   .jpg      the first frame, always underneath, so the app is never blank
+//   -end.jpg  the last frame, all there is with reduced motion
+//   .mp4      the clip on wide screens
+//   .webp     the clip on phones: iOS can refuse to start a video, an image always plays
 (()=>{
   const SAY={
     write:'Ritmo: notes are added on the grid and appear as sheet music',
-    hear:'Ritmo: the groove loops while the playing note lights up',
+    hear:'Ritmo: the groove plays while the playing note lights up',
     practice:'Ritmo: practice mode counts in and moves through the sheet music',
     export:'Ritmo: the Share menu, then the Export MIDI window'
   };
@@ -20,13 +22,13 @@
     if(set[name]) return set[name];
     const src=`media/${name}-${phone.matches?'p':'d'}-${dark.matches?'dark':'light'}`;
     const el=add(app,'div',{className:'clip'}),c=set[name]={el,src};
-    c.still=add(el,'img',{alt:'',src:src+'.jpg'});
+    c.still=add(el,'img',{alt:'',src:src+(still.matches?'-end':'')+'.jpg'});
     if(still.matches) return c;
     if(phone.matches){
-      // kept in memory, so picking the chip again starts the loop from the top
+      // kept in memory, so picking the chip again starts the clip from the top
       c.file=fetch(src+'.webp').then(r=>r.ok?r.blob():Promise.reject()).catch(()=>null);
     }else{
-      c.video=add(el,'video',{muted:true,playsInline:true,loop:true,preload:'auto',src:src+'.mp4'});
+      c.video=add(el,'video',{muted:true,playsInline:true,preload:'auto',src:src+'.mp4'});
       c.video.style.opacity=0;
       c.video.addEventListener('playing',()=>{c.video.style.opacity=1});
     }
@@ -37,16 +39,16 @@
     else if(c.file) c.file.then(b=>{
       if(cur!==name||set[name]!==c) return;
       rest(c);
-      const img=c.loop=new Image();c.url=b&&URL.createObjectURL(b);
+      const img=c.run=new Image();c.url=b&&URL.createObjectURL(b);
       img.alt='';
       img.onerror=()=>{img.onerror=null;img.src=c.src+'.webp'}; // some hosts block in-memory images
       img.src=c.url||c.src+'.webp';
-      img.onload=()=>{if(c.loop===img) c.el.append(img)};
+      img.onload=()=>{if(c.run===img) c.el.append(img)};
     });
   }
   function rest(c){
     if(c.video) c.video.pause();
-    if(c.loop){c.loop.remove();c.loop=null;if(c.url) URL.revokeObjectURL(c.url)}
+    if(c.run){c.run.remove();c.run=null;if(c.url) URL.revokeObjectURL(c.url)}
   }
   function show(name){
     cur=name;
@@ -62,7 +64,7 @@
     set={};show(picked());
     setTimeout(()=>Object.keys(SAY).forEach(clip),600); // the rest, once the first is on its way
   }
-  chips.addEventListener('change',()=>show(picked()));
+  chips.addEventListener('click',e=>{if(e.target.matches('input')) show(picked())}); // arrow keys click too
   [dark,phone,still].forEach(m=>m.addEventListener('change',start));
   start();
 })();

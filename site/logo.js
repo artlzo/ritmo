@@ -1,8 +1,8 @@
 // The logo: an R on a 6 x 6 sequencer. A playhead crosses it once when the page opens,
 // then it rests. Tap it and it plays Arturo's groove on Ritmo's own drum samples: the
-// playhead steps with the hats, the kick pushes the mark, the snare lights the letter.
+// playhead steps with the hats, the kick pushes the mark, the snare opens the letter.
 const Logo=(()=>{
-  const N=6,BPM=98,SIX=60/BPM/4;
+  const N=6,BPM=82,SIX=60/BPM/4,SWING=10;
   const R=['xxxxx.','xx..xx','xx..xx','xxxxx.','xx.xx.','xx..xx'].map(r=>[...r].map(c=>c==='x'));
 
   /* ─── the groove ─── one bar of sixteenths; each number is how hard the note is played, 1 to 9 */
@@ -11,7 +11,9 @@ const Logo=(()=>{
     snare:'.... 9... .... 9...',
     kick: '96.. .678 .69. ....'
   };
-  const LEVEL={hat:1.05,snare:1.7,kick:1.05},LATE={hat:0,snare:.008,kick:.004},SWING=.06;
+  const LEVEL={hat:1.05,snare:1.7,kick:1.05};
+  // the same swing as 10% in the app: the & moves late by 3.3% of a beat, the e and the a by 2.4%
+  const late=s=>Math.sin((s%4)/4*Math.PI)*SWING/100*4/3*SIX;
   const NAMES=Object.keys(GROOVE),BAR={};
   NAMES.forEach(n=>BAR[n]=[...GROOVE[n].replace(/ /g,'')].map(c=>c==='.'?0:c/9));
 
@@ -26,9 +28,9 @@ const Logo=(()=>{
   }
   // one sixteenth at time t; says which drums it started
   function sixteenth(d,buf,step,t){
-    const s=step%16,at=t+(s%2?SWING*SIX:0);
+    const s=step%16,when=t+late(s);
     return NAMES.filter(n=>BAR[n][s]&&buf[n]).map(n=>{
-      const src=d.ctx.createBufferSource(),g=d.ctx.createGain(),v=BAR[n][s],when=at+LATE[n];
+      const src=d.ctx.createBufferSource(),g=d.ctx.createGain(),v=BAR[n][s];
       src.buffer=buf[n];g.gain.value=LEVEL[n]*v;src.connect(g).connect(d.drums);if(n==='snare') g.connect(d.send);
       src.start(when);
       return[n,v,when];
@@ -42,14 +44,14 @@ const Logo=(()=>{
   function column(x){
     for(let y=0;y<N;y++){
       const c=cells[y][x];
-      if(R[y][x]) go(c,[{backgroundColor:'var(--hit)',transform:'scale(.7)'},{backgroundColor:'var(--hit)',transform:'scale(1)',offset:.35},{}],560,y*14);
-      else go(c,[{backgroundColor:'var(--col)'},{}],420,y*14);
+      if(R[y][x]) go(c,[{backgroundColor:'var(--hit)',transform:'scale(.7)'},{}],680,y*18);
+      else go(c,[{backgroundColor:'var(--col)'},{}],560,y*18);
     }
   }
   const MOVE={
     hat:(v,step)=>column(step%N),
     kick:v=>go(el,[{transform:`scale(${1+.06*v})`},{}],220),
-    snare:()=>cells.forEach((r,y)=>r.forEach((c,x)=>{if(R[y][x]) go(c,[{backgroundColor:'var(--hit)',transform:'scale(1.14)'},{}],420,Math.hypot(y-2.5,x-2.5)*16)}))
+    snare:()=>cells.forEach((r,y)=>r.forEach((c,x)=>{if(R[y][x]) go(c,[{transform:'scale(1.16)'},{}],480,Math.hypot(y-2.5,x-2.5)*16)}))
   };
 
   /* ─── playing ─── */

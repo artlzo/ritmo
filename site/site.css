@@ -15,7 +15,7 @@ h1,h2{margin:0;font-size:clamp(36px,3.05vw,60px);line-height:1.1;font-weight:500
 /* the logo: an R on a 6 x 6 sequencer, and the button that plays its beat (logo.js) */
 .beat{display:block;margin:0 0 28px;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .beat:focus-visible{outline:var(--aa-focus-width) solid var(--aa-content-primary);outline-offset:8px;border-radius:var(--aa-radius-sm)}
-.mark{--ink:var(--aa-content-primary);--off:color-mix(in srgb,var(--ink) 10%,transparent);--col:color-mix(in srgb,var(--ink) 30%,transparent);--hit:var(--aa-accent);
+.mark{--ink:var(--aa-content-primary);--off:color-mix(in srgb,var(--ink) 10%,transparent);--col:color-mix(in srgb,var(--ink) 30%,transparent);--hit:color-mix(in srgb,var(--ink) 55%,var(--aa-surface-raised));
   display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:132px;height:132px;flex:none}
 .mark i{background:var(--off);border-radius:18%}
 .mark .on{background:var(--ink)}
