@@ -7,7 +7,7 @@ Read this first in every session, in either app.
 |---|---|---|---|
 | **Ritmo Mac** | The product: song charts, sets, the groove panel, the groove library | `~/Glaze/Ritmo/sources` (open it in Glaze) | Yes, Glaze keeps its history |
 | **Ritmo Web** | The quick tool: build a groove, copy the notation, paste it into Figma. Also the engine reference (`engine/`) | `~/Desktop/Personal Projects/ritmo` (this repo, github.com/artlzo/ritmo) | Yes |
-| **Website** (to build) | A page showing how Ritmo works, with the animated demos | `ritmo/site/` (this repo) | Yes, once it exists |
+| **Website** | The landing page: one screen, opens the app | `ritmo/site/` (this repo) | Yes |
 | **Demos** (temporary spot) | Two animated demos: groove to Figma, and the settings | `ritmo/.claude/skills/stageshow/examples/ritmo-*` | **No.** Move them into `site/` |
 | **Tools** | Skills such as Stageshow and create-canvas | Should be `~/.claude/skills`, not inside a project | Not needed |
 
@@ -23,6 +23,8 @@ Read this first in every session, in either app.
 ## Now
 
 Last updated 2026-12-21.
+
+- **Landing page (2026-12-21, branch `claude/project-thread-gd9jqw`, not merged).** Website, `site/` (`/site/` on the local server). Arturo: ultra minimalist but fun, chips to select features, all inside the hero, main button opens the app, smooth animations, a few options. One groove rearranges itself per chip (Grid, Sheet music, Mixer, Speed trainer, Permutations, MIDI). Three animation options to pick from, switched at the top right: Dots, Wheel, Bounce (`#dots`, `#wheel`, `#bounce`). The sheet music is the app's own engine and `app/notation.js`. Next: Arturo picks one, then the switcher and the other two go.
 
 - **Learn page (2026-12-21, PR 42).** Web. Settings › Learn (between the settings and About; the rows say Learn and About, no "Ritmo") opens a full page like a docs site: a top bar with the Ritmo logo, a Back button where the side navigation would be, then what Ritmo is for (Write · Hear · Export: export is the focus now, not copy), how each part works, and the keyboard shortcuts. Type hierarchy follows the design system's Rules page. `app/learn.js`.
 
