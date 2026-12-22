@@ -211,9 +211,15 @@ function refreshPlayModel(){ if(PM) PM=buildPlayModel(); } // same length -> the
 // to the start: the new sequence takes over on the beat right after the last
 // step the old one already scheduled, at the same spot in the bar.
 let seqLast=null; // {time, step} of the last step the running sequence scheduled
+let seqWait=0;
 function recreateSeq(){
   if(!audioReady) return;
-  const T=Tone.getTransport(),old=seq,oldPM=PM,last=isPlaying?seqLast:null;
+  const T=Tone.getTransport();
+  // the first step is about to be handed over: wait for it, or the groove would start twice, a hair apart
+  clearTimeout(seqWait);
+  const early=RUN&&T.ticks<=RUN.ci-T.PPQ/8; // still counting in, with time to swap
+  if(isPlaying&&seq&&!seqLast&&T.state==='started'&&!early){seqWait=setTimeout(recreateSeq,30);return}
+  const old=seq,oldPM=PM,last=isPlaying?seqLast:null;
   PM=buildPlayModel();
   const steps=Array.from({length:PM.to-PM.from},(_,i)=>PM.from+i); // event index = step - PM.from
   seq=new Tone.Sequence((time,step)=>{
@@ -234,7 +240,7 @@ function recreateSeq(){
     at=T.getTicksAtTime(last.time)+oT+(idx*nT-pos);
     if(idx<PM.from||idx>=PM.to){idx=PM.from;at=T.getTicksAtTime(last.time)+oT;} // outside the loop (end, bar removed, range moved) → its top, on the next step
     seq.start(Math.round(at)+'i',idx-PM.from);
-  } else if(RUN&&T.ticks<=RUN.ci){
+  } else if(early){
     seq.start(RUN.ci+'i',recFrom()); // still counting in: the groove starts right after it
   } else {
     // nothing scheduled yet (just pressed Play): start over cleanly
@@ -250,7 +256,7 @@ function onStep(step){
   currentStep=step;recDraw(step);
   // grid playhead (permutation steps between grid cells keep the last cell lit)
   const g=PM.grid(step);
-  if(g!==null){
+  if(g!==null&&!REC.open){ // the pads cover the grid
     document.querySelectorAll('.cell.phead').forEach(c=>c.classList.remove('phead'));
     document.querySelectorAll(`.cell[data-step="${g}"]`).forEach(c=>c.classList.add('phead'));
   }
