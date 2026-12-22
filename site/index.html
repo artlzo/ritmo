@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Ritmo</title>
-<meta name="claude:search" content="Landing page for Ritmo, a drum notation app. One screen: what Ritmo is for and a button that opens it on the left, the real app large on the right, and chips (Write, Hear, Practice, Export) that switch what the app is doing.">
-<meta name="description" content="Ritmo is for writing drum grooves fast. Build the groove on the grid, hear it, then export it as sheet music, MIDI or video.">
+<title>Ritmo: drum notation on a grid</title>
+<meta name="claude:search" content="Landing page for Ritmo, a drum notation app. One screen: a headline and a button that opens Ritmo on the left, the real app large on the right, and chips (Write, Hear, Practice, Export) that switch the headline and what the app is doing.">
+<meta name="description" content="Drum notation on a grid. Click in a groove and Ritmo writes the sheet music as you go. Export it as sheet music, MIDI or video.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,11 +13,28 @@
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<main class="hero">
+<main class="hero" data-aa-density="roomy">
   <span class="logo">Ritmo</span>
   <div class="say">
-    <h1>Ritmo is for writing drum grooves fast.</h1>
-    <p>Build the groove on the grid, hear it, then export it as sheet music, MIDI or video.</p>
+    <!-- one per chip, stacked in the same spot; the first is the page's headline -->
+    <div class="lines" id="lines" aria-live="polite">
+      <div class="line on" data-f="write">
+        <h1>Drum notation on a grid.</h1>
+        <p>Click in a groove and Ritmo writes the sheet music as you go.</p>
+      </div>
+      <div class="line" data-f="hear">
+        <h2>Hear it as you write.</h2>
+        <p>Press Play and the groove loops with real drum samples while you keep editing.</p>
+      </div>
+      <div class="line" data-f="practice">
+        <h2>Practice it full screen.</h2>
+        <p>Count in, loop a few measures, or let the speed trainer raise the tempo.</p>
+      </div>
+      <div class="line" data-f="export">
+        <h2>Export it when it’s done.</h2>
+        <p>Print it, copy it as an image, or save it as MIDI or video.</p>
+      </div>
+    </div>
     <a class="aa-btn" data-variant="primary" data-size="lg" href="../">Open Ritmo</a>
   </div>
   <div class="show">

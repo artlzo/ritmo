@@ -9,23 +9,29 @@ body{margin:0;background:var(--aa-surface-raised);color:var(--aa-content-primary
 .logo{position:absolute;left:var(--edge);top:32px;font-size:20px;line-height:1;font-weight:500;letter-spacing:-.02em}
 
 .say{align-self:center;max-width:37vw;padding:0 24px 0 var(--edge);box-sizing:content-box}
-h1{margin:0;font-size:clamp(40px,3.05vw,60px);line-height:1.1;font-weight:500;letter-spacing:-.02em;text-wrap:balance}
-.say p{margin:24px 0 32px;font-size:clamp(18px,1.4vw,26px);line-height:1.4;letter-spacing:-.01em;color:var(--aa-content-secondary);text-wrap:pretty}
+h1,h2{margin:0;font-size:clamp(40px,3.05vw,60px);line-height:1.1;font-weight:500;letter-spacing:-.02em;text-wrap:balance}
+.say p{margin:20px 0 32px;font-size:clamp(18px,1.4vw,26px);line-height:1.4;max-width:24em;letter-spacing:-.01em;color:var(--aa-content-secondary);text-wrap:pretty}
+
+/* the chips' texts share one spot, and all wrap to the same height, so the button never moves */
+.lines{display:grid}
+.line{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .16s var(--aa-motion-ease),visibility 0s .16s}
+.line.on{opacity:1;visibility:visible;transition:opacity .28s var(--aa-motion-ease) .12s,visibility 0s .12s}
 
 /* the app: as tall as the space under the chips, running off the right and bottom edges */
 .show{display:flex;flex-direction:column;min-width:0;min-height:0;padding-top:28px;gap:20px}
 .app{position:relative;flex:1;min-height:0;margin-right:-1px;overflow:hidden;
   border:1px solid var(--aa-border-primary);border-width:1px 0 0 1px;border-radius:var(--aa-radius-lg) 0 0 0;background:var(--aa-surface-primary)}
-.app video{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none;opacity:0;transition:opacity .28s var(--aa-motion-ease)}
-.app video.on{opacity:1}
+.clip{position:absolute;inset:0;opacity:0;transition:opacity .28s var(--aa-motion-ease)}
+.clip.on{opacity:1}
+.clip>*{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none}
 
 @media(max-width:760px){
-  .hero{grid-template-columns:1fr;grid-template-rows:auto 1fr;min-height:640px}
+  .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-height:620px;--edge:24px}
   .logo{top:24px}
-  .say{align-self:start;max-width:none;padding:84px var(--edge) 0;box-sizing:border-box}
-  h1{font-size:36px;line-height:40px}
-  .say p{margin:16px 0 20px;font-size:17px;line-height:24px}
+  .say{align-self:start;max-width:none;padding:72px var(--edge) 0;box-sizing:border-box}
+  h1,h2{max-width:7.6em;font-size:36px;line-height:40px} /* two lines each, so nothing jumps between chips */
+  .say p{margin:12px 0 20px;font-size:17px;line-height:24px}
   .show{padding:28px 0 0 var(--edge);gap:16px}
-  .app video{min-width:103%;object-fit:cover;object-position:0 0}
+  .clip>*{min-width:104%;object-fit:cover;object-position:0 0}
 }
-@media(prefers-reduced-motion:reduce){.app video{transition:none}}
+@media(prefers-reduced-motion:reduce){.clip,.line,.line.on{transition:none}}
