@@ -172,7 +172,7 @@ function shownPattern(p){
   if(!oneLine()) return p;
   const q=Object.assign({},p);ONE_LINE_OFF.forEach(k=>{if(q[k]) q[k]=q[k].map(()=>0)});return q;
 }
-function staffLines(svg,n){return musicGlyphs(staffLines_(svg,n))}
+function staffLines(svg,n){return musicGlyphs(staffLines_(levelBeams(svg),n))}
 function staffLines_(svg,n){
   n=n||(staffPref()==='1'&&permActive()?'5':staffPref());if(n==='5') return svg;
   const bots={};
@@ -190,6 +190,73 @@ function staffLines_(svg,n){
   svg=svg.replace(/transform="translate\(([\d.]+),([\d.]+)\) scale\(1\.2,1\)"/g,(m,x,y)=>on(y)?'transform="translate('+x+','+(+y-3).toFixed(2)+') scale(1.2,1)"':m);
   // ledger lines belong to the 5-line staff
   return svg.replace(/<use x="[\d.]+" y="[\d.]+" xlink:href="#g?hl[12]?"\/>\n?/g,'');
+}
+// Level beams: the engine places each group's beam on its own, just high enough
+// for that group's stems, and a hi-hat alone gets a longer stem than a hi-hat
+// with a drum under it. So filling every 16th of a beat dropped that beat's beam
+// (Arturo, 2026-12-22). Here every beam on a staff line goes up to the highest
+// one, and a line with cymbals never sits lower than BEAM_CYM, so adding or
+// removing drums under the hi-hat doesn't move the beams. Beams only ever go up;
+// stems grow, and the accents, open-hat circles and tuplet numbers over them go along.
+// The noteheads don't move. If that needs room (stickings, the title, the top
+// edge), the line gets taller. All heights are in the engine's units, up from the bottom staff line.
+const BEAM_CYM=47.2;   // hi-hat alone in 16ths: the engine's own height
+const BEAM_CYM_MIN=42; // a beam this high has a cymbal under it (8ths, hi-hat with a drum: 42.2)
+function levelBeams(svg){return svg.replace(/<svg[\s\S]*?<\/svg>/g,levelBeamsLine)}
+function levelBeamsLine(svg){
+  const st=svg.match(/<path class="stroke" d="m[\d.]+ ([\d.]+)\s*h[\d.]+(?:m-[\d.]+ -6h[\d.]+){4}"/);
+  if(!st) return svg;
+  const n=v=>v.toFixed(2),near=(a,b)=>Math.abs(a-b)<.1;
+  const beamRe=/(<path class="fill"\s+d="m)([\d.]+) (-?[\d.]+)(\s*l([\d.]+) -?0\.00v3\.20l)/g;
+  const stemRe=/(<path class="stroke" d="m)([\d.]+) (-?[\d.]+)v-([\d.]+)"/g;
+  const stems=[...svg.matchAll(stemRe)].map(m=>({x:+m[2],top:m[3]-m[4]}));
+  // a group = its top beam, with a stem at its left end; its other beams and tremolo strokes sit inside it
+  const groups=[];
+  for(const m of svg.matchAll(beamRe)){
+    const x=+m[2],y=+m[3],w=+m[5];
+    if(stems.some(s=>near(s.x,x+.34)&&near(s.top,y+1))) groups.push({x1:x,x2:x+w,y});
+  }
+  if(!groups.length) return svg;
+  const was=Math.min(...groups.map(g=>g.y));
+  let top=was;
+  if(st[1]-top>=BEAM_CYM_MIN) top=Math.min(top,st[1]-BEAM_CYM);
+  if(groups.every(g=>near(g.y,top))) return svg;
+  const at=x=>groups.find(g=>x>=g.x1-5&&x<=g.x2+5);
+  let ceil=top-3; // top of everything that hangs on the beams
+  svg=svg.replace(beamRe,(m,a,x,y,b)=>{const g=at(+x);return g&&+y>=g.y-.1?a+x+' '+n(y-g.y+top)+b:m});
+  svg=svg.replace(stemRe,(m,a,x,y,h)=>{
+    const g=at(+x);return g&&near(y-h,g.y+1)?a+x+' '+y+'v-'+n(y-top-1)+'"':m});
+  svg=svg.replace(/(<use x="([\d.]+)" y=")(-?[\d.]+)(" xlink:href="#(?!hl|hd|Hd|HD|pclef)\w+")/g,(m,a,x,y,b)=>{
+    const g=at(+x+3.5);if(!g||y>g.y+3) return m;
+    y=y-g.y+top;ceil=Math.min(ceil,y-7);return a+n(y)+b});
+  // text over the staff: tuplet numbers follow their beam; stickings and labels stay clear of it all
+  let labels=Infinity,low=-Infinity;
+  const over=(f)=>svg=svg.replace(/<g transform="translate\(0,(-?[\d.]+)\)">[\s\S]*?<\/g>/g,(m,ty)=>
+    m.replace(/(<text ([^>]*?)x="([\d.]+)" y=")(-?[\d.]+)"/g,(t,a,k,x,y)=>a+n(f(+x,+y+ +ty,/italic 12px/.test(k))-ty)+'"'));
+  // a tuplet with rests has a bracket (line, white gap, number): the three move as one
+  const brackets=[];
+  svg=svg.replace(/(<path class="stroke" d="m)([\d.]+) (-?[\d.]+)(v-3\.00l([\d.]+) -?[\d.]+v3\.00"\s*(?:\/>|><\/path>)\s*<rect fill="white"[^>]*? y=")(-?[\d.]+)("[^>]*>(?:<\/rect>)?\s*<text [^>]*? y=")(-?[\d.]+)"/g,
+    (m,a,x,y,b,w,ry,c,ty)=>{
+      const x2=+x+ +w,on=groups.filter(g=>g.x1<x2&&g.x2>+x),d=on.length?Math.max(...on.map(g=>g.y))-top:0;
+      brackets.push([+x,x2]);
+      return a+x+' '+n(y-d)+b+n(ry-d)+c+n(ty-d)+'"'});
+  over((x,y,tup)=>{
+    if(tup&&brackets.some(b=>x>b[0]&&x<b[1])){ceil=Math.min(ceil,y-9);return y}
+    const g=tup&&at(x);
+    if(g&&y<g.y&&y>g.y-14){y=y-g.y+top;ceil=Math.min(ceil,y-9)}
+    else if(y<top){labels=Math.min(labels,y);low=Math.max(low,y)}
+    return y});
+  const up=Math.max(was-top,low-(ceil-3)); // at least as far as the highest beam went, so the page doesn't shift either
+  if(up) over((x,y)=>y<=low+.01&&y<top-9?y-up:y);
+  // room on top: under the title if there is one, else the edge of the picture
+  const head=svg.match(/<g transform="scale\(([\d.]+)\)">((?:\s*<text[^>]*>[^<]*<\/text>)*)/);
+  if(!head) return svg;
+  const roof=Math.max(1,...[...head[2].matchAll(/ y="(-?[\d.]+)"/g)].map(m=>+m[1]+6));
+  const more=Math.max(was-top,roof-Math.min(ceil,labels-up-12));
+  if(more<.01) return svg;
+  const i=head.index+head[0].length,j=svg.lastIndexOf('</g>'),k=more*head[1];
+  return (svg.slice(0,i)+'<g data-more="'+n(more)+'" transform="translate(0,'+n(more)+')">'+svg.slice(i,j)+'</g>'+svg.slice(j))
+    .replace(/height="([\d.]+)in" viewBox="0 0 ([\d.]+) ([\d.]+)"/,(m,h,w,v)=>'height="'+(+h+k/72).toFixed(3)+'in" viewBox="0 0 '+w+' '+n(+v+k)+'"');
 }
 // Music font: the engine draws its clef as a thin box and its time signatures in
 // the browser's bold serif. Swap them for Bravura's (app/glyphs.js), in the SVG

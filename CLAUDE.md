@@ -39,6 +39,8 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   ends in `musicGlyphs()`: the engine's box clef and bold-serif time signatures become Bravura
   outlines (`app/glyphs.js`, loaded before notation.js; paths, not a webfont, so copy/print/Figma match). Note-letter map mirrors the
   engine's `tablatureToABCNotationPerNote` (groove_utils.js:548).
+  `staffLines()` starts with `levelBeams()`: every beam on a staff line sits at one height (the engine sets each beat's
+  beam by its stems, so filling a beat dropped it); stems, accents and tuplet numbers follow, noteheads don't move.
 - **Audio** (`app/audio.js`): real Groove Scribe drum samples (`samples/`)
   loaded into `Tone.Players`, triggered by Ritmo's sequencer (`SAMPLE_FILES`). Drums run through
   `buildFx()` (EQ, saturation, reverb; Mixer › Sound presets, `SOUND_PRESETS`, Default = no effects); the click skips it.
