@@ -1519,7 +1519,7 @@ body.pmo-on{overflow:hidden}
 .rec-dot{display:grid;place-items:center;width:12px;height:12px;border-radius:50%;background:var(--aa-danger);color:#fff;font-size:var(--fs-base);font-weight:var(--fw-semi);line-height:1;font-variant-numeric:tabular-nums}
 .lay-e .ly-transport .rec-b.on,.lay-e .ly-transport .rec-b.on:hover{background:var(--aa-danger)}
 .rec-b.on .rec-dot{background:#fff;animation:rec-blink 1s ease-in-out infinite}
-.rec-b.counting .rec-dot{background:none;animation:none}
+.rec-b.counting .rec-dot{width:100%;height:100%;padding-bottom:1px;box-sizing:border-box;background:none;animation:none} /* the number gets the whole button, or it hangs off the dot's box */
 @keyframes rec-blink{50%{opacity:.35}}
 .rec-ci{margin:8px 0 0}
 .rec-on .gt-end>[hidden],.gt-end>[hidden]{display:none}
@@ -1567,12 +1567,15 @@ body.pmo-on{overflow:hidden}
 .rs-head{position:absolute;top:-2px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--on-ink);pointer-events:none}
 .rs-head::before{content:'';position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:inherit}
 .rec-on .rs-head{background:var(--aa-danger)}
-.rs-count{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:32px;font-weight:var(--fw-semi);line-height:1;color:var(--aa-danger);font-variant-numeric:tabular-nums;pointer-events:none}
+.rs-count{position:absolute;top:50%;transform:translate(-50%,calc(-50% + .75px));font-size:32px;font-weight:var(--fw-semi);line-height:1;color:var(--aa-danger);font-variant-numeric:tabular-nums;pointer-events:none}
 .rs-count[hidden]{display:none}
 .rec-counting .rs-n{opacity:.2}
 .lay-e .rec-strip .rs-add{position:absolute;top:0;right:-38px;width:32px;min-width:32px;height:28px;padding:0}
 @media(max-width:640px){
-  body:not(.pads-on) .rec-sw,body:not(.pads-on) .rec-sw+.gt-sep{display:none}
+  .lay-e .gt .gt-sep{margin-left:0;margin-right:0}
+  .lay-e .gt .gt-txt{padding-left:6px;padding-right:6px}
+  .ly-sw{display:none}
+  .lay-e .gt-mid,.lay-e .gt-left+.gt-mid{display:none} /* Stickings · Toms are in the bottom bar's ⋯ */
 }
 @media(max-width:760px){
   .lay-e.pads-on .sheet:not(.has-meta) .sheet-meta,.pads-on .sheet .sp-add{display:none} /* room for the music */
@@ -1580,7 +1583,6 @@ body.pmo-on{overflow:hidden}
   .rec-strip{padding-right:36px}
   .lay-e .rec-strip .rs-add{right:-2px}
   .rec-again span{display:none}
-  .pads-on .gt .gt-sep{margin-left:0;margin-right:0}
   .lay-e .rec-again{padding:0}
   .rec-pads{grid-template-columns:1fr;gap:8px}
   .rec-pads .aa-pads:last-child{order:-1}

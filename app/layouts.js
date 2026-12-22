@@ -230,7 +230,7 @@ function syncLayout(){
   LY.metTog.classList.toggle('lit',S.met!=='off');
   if(LY.refHist) LY.refHist();
   const g=lq('#grooveDisp');if(g) g.textContent=S.tsNum+'/'+S.tsDen;
-  if(LY.feelBtn) LY.feelBtn.textContent=subdivLabel()+(S.swing>0&&!/T/i.test(subdivLabel())?' swing':'');
+  if(LY.feelBtn) LY.feelBtn.innerHTML=subdivLabel()+(S.swing>0&&!/T/i.test(subdivLabel())?'<span class="ly-sw">&nbsp;swing</span>':''); // phones: no room for the word
   const mx=lq('#mixBtn');if(mx) mx.classList.toggle('lit',MIX_CH.some(c=>MUTE[c.id]||MIX[c.id]!==80));
   const sr=lq('#swingR');if(sr) paintRange(sr);
   if(LY.gpSync) LY.gpSync();
@@ -567,6 +567,9 @@ function phoneMore(){
   const rows=[
     ['practice','Practice mode',null,()=>{closePops(null);openPracticeMode()},true],
     ['library','Library',null,()=>openPop('lib')],
+    '-', // the grid's rows: on a phone its toolbar has no room for them next to Grid · Pads
+    ['hand','Stickings',()=>S.showStick?'On':'Off',()=>{S.showStick=!S.showStick;syncAll();refresh()},true],
+    ['toms','Toms',()=>S.showToms?'On':'Off',()=>{S.showToms=!S.showToms;syncAll();refresh()},true],
   ];
   const refresh=()=>list.querySelectorAll('.pb-st').forEach(el=>{el.textContent=el._st()});
   rows.forEach(r=>{
