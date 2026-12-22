@@ -1524,7 +1524,7 @@ body.pmo-on{overflow:hidden}
 .lay-e .rec-1234{width:auto;padding:0 8px;font-variant-numeric:tabular-nums}
 .rec-bars,.rec-sep{display:none}
 .pads-on .rec-bars{display:flex;align-items:center;margin-left:auto}
-.pads-on .rec-sep{display:block}
+.pads-on:not(.pads-side) .rec-sep{display:block}
 .pads-on:not(.pads-side) .gt-end{margin-left:0}
 .pads-on:not(.pads-side) .gt-fold,.pads-on:not(.pads-side) .gt-fold+.gt-sep{display:none} /* Grid is the way back */
 .rec-sw.one .gt-b:first-child{display:none}
@@ -1580,7 +1580,7 @@ body.pmo-on{overflow:hidden}
   .pads-on .rec-bar{order:3;margin-top:4px}
   .pads-on .gt::after{content:'';order:2;flex:0 0 100%} /* second row: record */
   .pads-on .rec-bars{order:4;margin-top:4px}
-  .pads-on .rec-sep{display:none}
+  .pads-on:not(.pads-side) .rec-sep{display:none}
   .pads-on:not(.pads-side) .rec-wrap{gap:10px;padding:10px 14px 0}
   .rec-pads{grid-template-columns:1fr;gap:8px}
   .rec-pads .aa-pads:last-child{order:-1}
