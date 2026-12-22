@@ -218,8 +218,8 @@ function recreateSeq(){
   const steps=Array.from({length:PM.to-PM.from},(_,i)=>PM.from+i); // event index = step - PM.from
   seq=new Tone.Sequence((time,step)=>{
     if(!practiceStep(step,time)) return; // count loops, step the tempo, stop after the last loop
-    seqLast={time,step};
-    INSTS.forEach(inst=>{if(inst.id==='sticking')return;if(!S.showToms&&(inst.id==='tom1'||inst.id==='tom2'))return;trig(inst.id,PM.v[inst.id][step],time)});
+    seqLast={time,step};recStep(step,time); // recording: when each step sounds (record.js)
+    INSTS.forEach(inst=>{if(inst.id==='sticking')return;if(!S.showToms&&(inst.id==='tom1'||inst.id==='tom2'))return;if(!recSkips(inst.id,step)) trig(inst.id,PM.v[inst.id][step],time)});
     trigMet(step,time);
     if(Tone.Draw&&Tone.Draw.schedule) Tone.Draw.schedule(()=>onStep(step),time);
     else requestAnimationFrame(()=>onStep(step));
@@ -235,10 +235,10 @@ function recreateSeq(){
     if(idx<PM.from||idx>=PM.to){idx=PM.from;at=T.getTicksAtTime(last.time)+oT;} // outside the loop (end, bar removed, range moved) → its top, on the next step
     seq.start(Math.round(at)+'i',idx-PM.from);
   } else if(RUN&&T.ticks<=RUN.ci){
-    seq.start(RUN.ci+'i'); // still counting in: the groove starts right after it
+    seq.start(RUN.ci+'i',recFrom()); // still counting in: the groove starts right after it
   } else {
     // nothing scheduled yet (just pressed Play): start over cleanly
-    T.stop();seq.start(0);T.start('+0.05');
+    T.stop();seq.start(0,recFrom());T.start('+0.05');
   }
 }
 
@@ -247,7 +247,7 @@ function soundsAt(j){
   return !!(p.hihat[j]||p.snare[j]||p.kick[j]||(S.showToms&&(p.tom1[j]||p.tom2[j])));
 }
 function onStep(step){
-  currentStep=step;
+  currentStep=step;recDraw(step);
   // grid playhead (permutation steps between grid cells keep the last cell lit)
   const g=PM.grid(step);
   if(g!==null){
@@ -282,7 +282,8 @@ function followNotation(){
 async function togglePlay(){
   initAudio();await Tone.start();
   if(isPlaying){
-    Tone.getTransport().stop();seq.stop();practiceStop();isPlaying=false;currentStep=-1;followLine=null;seqLast=null;
+    Tone.getTransport().stop();if(seq){seq.dispose();seq=null} // rebuilt on Play: a stopped one can keep notes from a mid-bar start
+    practiceStop();isPlaying=false;currentStep=-1;followLine=null;seqLast=null;
     document.querySelectorAll('.cell.phead').forEach(c=>c.classList.remove('phead'));
     renderNotation();
     document.getElementById('notWrap').scrollTop=0;
@@ -291,7 +292,7 @@ async function togglePlay(){
     if(!seq) recreateSeq();
     seqLast=null;
     const ci=practiceStart(); // count-in clicks + the trainer's start tempo; the groove starts after them
-    seq.start(ci+'i');Tone.getTransport().start('+0.05');isPlaying=true;
+    seq.start(ci+'i',recFrom());Tone.getTransport().start('+0.05');isPlaying=true;
   }
   renderPlayBtn();
 }

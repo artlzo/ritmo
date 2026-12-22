@@ -18,7 +18,7 @@ const lq=s=>document.querySelector(s);
 function mk(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
 // Icons: Lucide, drawn by aa-controls' icons.js (also ones added later). Ritmo's names are Lucide names,
 // except these few Ritmo-only ones; a -fill name is drawn filled (play, pause only).
-const ICO_AS={'play-fill':'play','pause-fill':'pause',groove:'music',practice:'monitor-play',toms:'drum'};
+const ICO_AS={'play-fill':'play','pause-fill':'pause','circle-fill':'circle',groove:'music',practice:'monitor-play',toms:'drum'};
 const ico=(n,cls)=>`<i data-icon="${ICO_AS[n]||n}"${/-fill$/.test(n)?' data-icon-fill':''}${cls?` class="${cls}"`:''} aria-hidden="true"></i>`;
 const CARET=ico('chevron-down','ly-car');
 const ctrlOf=sel=>lq(sel).closest('.tb-ctrl');
@@ -28,6 +28,7 @@ function wireLayouts(){
   restoreGroove();
   buildTopbar();
   gridExtras();
+  buildRecord();
   buildSettings();
   const _sync=syncControls; syncControls=function(){_sync();syncLayout()};
   syncLayout();
@@ -229,7 +230,7 @@ function syncLayout(){
   LY.metTog.classList.toggle('lit',S.met!=='off');
   if(LY.refHist) LY.refHist();
   const g=lq('#grooveDisp');if(g) g.textContent=S.tsNum+'/'+S.tsDen;
-  if(LY.feelBtn) LY.feelBtn.textContent=subdivLabel()+(S.swing>0&&!/T/i.test(subdivLabel())?' swing':'');
+  if(LY.feelBtn) LY.feelBtn.innerHTML=subdivLabel()+(S.swing>0&&!/T/i.test(subdivLabel())?'<span class="ly-sw">&nbsp;swing</span>':''); // phones: no room for the word
   const mx=lq('#mixBtn');if(mx) mx.classList.toggle('lit',MIX_CH.some(c=>MUTE[c.id]||MIX[c.id]!==80));
   const sr=lq('#swingR');if(sr) paintRange(sr);
   if(LY.gpSync) LY.gpSync();
@@ -566,6 +567,9 @@ function phoneMore(){
   const rows=[
     ['practice','Practice mode',null,()=>{closePops(null);openPracticeMode()},true],
     ['library','Library',null,()=>openPop('lib')],
+    '-', // the grid's rows: on a phone its toolbar has no room for them next to Grid · Pads
+    ['hand','Stickings',()=>S.showStick?'On':'Off',()=>{S.showStick=!S.showStick;syncAll();refresh()},true],
+    ['toms','Toms',()=>S.showToms?'On':'Off',()=>{S.showToms=!S.showToms;syncAll();refresh()},true],
   ];
   const refresh=()=>list.querySelectorAll('.pb-st').forEach(el=>{el.textContent=el._st()});
   rows.forEach(r=>{

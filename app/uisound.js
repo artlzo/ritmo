@@ -34,7 +34,7 @@ function uiSnd(){ // older callers still pass a name; there is only one sound
 }
 function uiSndFor(t){
   const el=t.closest('#playBtn,input[type=range],input[type=text],input[type=number],textarea,select,[contenteditable],.cell,[data-pop],.tog,label,button,a,[role=menuitem],[role=option],[role=tab]');
-  if(!el||el.matches('#playBtn,input[type=range],input[type=text],input[type=number],textarea,select,[contenteditable]')) return null;
+  if(!el||el.matches('.aa-pad,.rec-b,#playBtn,input[type=range],input[type=text],input[type=number],textarea,select,[contenteditable]')) return null;
   if(el.disabled||el.getAttribute('aria-disabled')==='true') return null;
   if(el.matches('label')&&!(el.control&&el.control.type==='checkbox')&&!el.querySelector('input[type=checkbox]')) return null;
   return uiSnd;

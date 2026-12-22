@@ -1508,3 +1508,88 @@ body.pmo-on{overflow:hidden}
 .ln-or{font-size:12px;color:var(--mut)}
 @media(max-width:760px){.ln-wrap{grid-template-columns:1fr;gap:0;padding-top:28px}.ln-side{position:static;margin-bottom:16px}.ln-main{gap:32px}.ln-h1{margin-bottom:-24px;font-size:28px;line-height:34px}.ln-steps{grid-template-columns:1fr}}
 @media(hover:none) and (pointer:coarse){#ln-shortcuts{display:none}}
+/* Phones: tapping fast or holding a finger down must never select text, zoom or open the copy menu (iOS did, over the pads and the bars) */
+.lay .ly-playbar,.lay #dock,.pads-on .main{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.lay .ly-playbar,.lay #dock{touch-action:manipulation}
+.lay input,.lay textarea{-webkit-user-select:text;user-select:text}
+/* ═══ RECORD ═══ drum pads (app/record.js). The pads are the design system's (music.css); Ritmo only sets their size.
+   They take the grid's place in the dock; the toolbar stays the same and Record sits beside Play. */
+.rec-sw{display:flex;align-items:center}
+.lay-e .rec-sw .gt-b{padding:0 8px;color:var(--mut)}
+.lay-e .rec-sw .gt-b.cur{color:var(--pri)}
+/* Record: round like Play, right beside it */
+.lay-e .ly-transport .rec-b{display:inline-flex;align-items:center;justify-content:center;width:var(--bar-b);min-width:var(--bar-b);height:var(--bar-b);padding:0;border:0;border-radius:50%;background:var(--bg-c);cursor:pointer;flex-shrink:0;transition:background .12s}
+.lay-e .ly-transport .rec-b:hover{background:var(--bg-ch)}
+.rec-dot{display:grid;place-items:center;width:12px;height:12px;border-radius:50%;background:var(--aa-danger);color:#fff;font-size:var(--fs-base);font-weight:var(--fw-semi);line-height:1;font-variant-numeric:tabular-nums}
+.lay-e .ly-transport .rec-b.on,.lay-e .ly-transport .rec-b.on:hover{background:var(--aa-danger)}
+.rec-b.on .rec-dot{background:#fff;animation:rec-blink 1s ease-in-out infinite}
+.rec-b.counting .rec-dot{width:100%;height:100%;background:none;animation:none} /* the number gets the whole button, or it hangs off the dot's box */
+@keyframes rec-blink{50%{opacity:.35}}
+.rec-ci{margin:8px 0 0}
+.rec-on .gt-end>[hidden],.gt-end>[hidden]{display:none}
+.lay-e .rec-again{padding:0 10px 0 8px;color:var(--pri)}
+.rec-wrap{display:none}
+.pads-on .rec-wrap{display:flex;flex-direction:column;gap:14px;width:100%;max-width:var(--col,none);margin:0 auto;padding:14px 40px 4px}
+.pads-on .gt-mid{display:none!important}
+.pads-on .grid-outer{height:0;overflow:hidden} /* still laid out: the staff keeps measuring it */
+.grid-hidden .rec-wrap{display:none!important}
+.rec-pads{display:grid;grid-template-columns:1fr 1fr;gap:24px;touch-action:none;user-select:none;-webkit-user-select:none}
+.rec-pads .aa-pads{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rec-pads .aa-pad{aspect-ratio:auto;height:72px;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.rec-pads .aa-pad:disabled{opacity:.35;cursor:default}
+@media(hover:none){.rec-pads kbd{display:none}.rec-pads .aa-pad:hover{background:var(--aa-surface-secondary);color:var(--aa-content-secondary)}}
+/* the timeline: the measures, then a lane per drum and the playhead, lined up with the staff */
+.rec-strip{position:relative;user-select:none;-webkit-user-select:none}
+.rs-ruler{display:flex;height:28px;margin-bottom:4px;touch-action:none}
+.rs-m{display:flex;align-items:center;gap:6px;min-width:0;height:28px;padding:0 8px;border:0;border-radius:var(--r);background:none;color:var(--pri);font-family:inherit;font-size:var(--fs-xs);font-weight:var(--fw-medium);text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .12s,color .12s}
+.rs-ruler .rs-m{flex:1 1 0}
+.rs-ruler .rs-m+.rs-m{margin-left:2px}
+.rs-m[tabindex]{cursor:default}
+.rs-m [data-icon]{font-size:14px;color:var(--mut);opacity:0;transition:opacity .12s}
+.rs-m.out{color:var(--mut)}
+.rs-m:not([tabindex]):hover{background:var(--hov-soft);color:var(--pri)}
+.rs-m:hover [data-icon]{opacity:1}
+.rs-m.on,.rs-m.on:hover{background:var(--bg-c);color:var(--pri)}
+.rs-m.on [data-icon]{opacity:1;color:var(--on-ink)}
+.rec-on .rs-m.on,.rec-on .rs-m[tabindex]{background:var(--aa-danger);color:#fff}
+.rec-on .rs-m:not(.out){background:var(--aa-danger);color:#fff}
+.rec-on .rs-m.on [data-icon]{color:#fff}
+.rec-on .rs-ruler,.rec-on .rs-in{pointer-events:none}
+.g-lbl-m .rs-m{position:absolute;left:0;top:-27px;height:22px} /* the same labels over the grid */
+.rs-in{position:relative;height:52px;cursor:ew-resize;touch-action:none}
+.rs-notes{position:absolute;inset:0;overflow:hidden;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--brd)}
+.rs-on{position:absolute;top:0;bottom:0;background:var(--bg-c)}
+.rec-on .rs-on{background:var(--aa-surface-danger-soft)}
+.rs-b{position:absolute;top:0;bottom:0;border-left:1px solid var(--brd)}
+.rs-b.rs-bar{border-left-color:var(--brd-h)}
+.rs-n{position:absolute;top:calc(8px + var(--y) * 7.5px);height:6px;border-right:2px solid transparent;border-radius:3px;background:var(--c-on) padding-box}
+.rs-n[data-k="snare"]{background-color:var(--c-sn)}.rs-n[data-k="kick"]{background-color:var(--c-kick)}.rs-n[data-k^="tom"]{background-color:var(--c-tom)}
+.rs-n[data-v="g"]{opacity:.5}
+.rs-n.off{opacity:.3}
+.tight .rs-n{min-width:3px;border-right-width:0;border-radius:1px;box-shadow:inset -1px 0 0 var(--bg-c)}
+.tight .rs-b:not(.rs-bar){display:none}
+.rs-head{position:absolute;top:-2px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--on-ink);pointer-events:none}
+.rs-head::before{content:'';position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:inherit}
+.rec-on .rs-head{background:var(--aa-danger)}
+.rs-count{position:absolute;top:50%;transform:translate(-50%,calc(-50% + .75px));font-size:32px;font-weight:var(--fw-semi);line-height:1;color:var(--aa-danger);font-variant-numeric:tabular-nums;pointer-events:none}
+.rs-count[hidden]{display:none}
+.rec-counting .rs-n{opacity:.2}
+.lay-e .rec-strip .rs-add{position:absolute;top:0;right:-38px;width:32px;min-width:32px;height:28px;padding:0}
+@media(max-width:640px){
+  .lay-e .gt .gt-sep{margin-left:0;margin-right:0}
+  .lay-e .gt .gt-txt{padding-left:6px;padding-right:6px}
+  .ly-sw{display:none}
+  .lay-e .gt-mid,.lay-e .gt-left+.gt-mid{display:none} /* Stickings · Toms are in the bottom bar's ⋯ */
+}
+@media(max-width:760px){
+  .lay-e.pads-on .sheet:not(.has-meta) .sheet-meta,.pads-on .sheet .sp-add{display:none} /* room for the music */
+  .pads-on .rec-wrap{gap:12px;padding:10px 14px 0}
+  .rec-strip{padding-right:36px}
+  .lay-e .rec-strip .rs-add{right:-2px}
+  .rec-again span{display:none}
+  .lay-e .rec-again{padding:0}
+  .rec-pads{grid-template-columns:1fr;gap:8px}
+  .rec-pads .aa-pads:last-child{order:-1}
+  .rec-pads .aa-pad{height:clamp(44px,6.6vh,64px)}
+}
+@media(prefers-reduced-motion:reduce){.rec-b.on .rec-dot{animation:none}}
