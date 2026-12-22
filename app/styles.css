@@ -1519,7 +1519,7 @@ body.pmo-on{overflow:hidden}
 .rec-dot{display:grid;place-items:center;width:12px;height:12px;border-radius:50%;background:var(--aa-danger);color:#fff;font-size:var(--fs-base);font-weight:var(--fw-semi);line-height:1;font-variant-numeric:tabular-nums}
 .lay-e .ly-transport .rec-b.on,.lay-e .ly-transport .rec-b.on:hover{background:var(--aa-danger)}
 .rec-b.on .rec-dot{background:#fff;animation:rec-blink 1s ease-in-out infinite}
-.rec-b.counting .rec-dot{width:100%;height:100%;padding-bottom:1px;box-sizing:border-box;background:none;animation:none} /* the number gets the whole button, or it hangs off the dot's box */
+.rec-b.counting .rec-dot{width:100%;height:100%;background:none;animation:none} /* the number gets the whole button, or it hangs off the dot's box */
 @keyframes rec-blink{50%{opacity:.35}}
 .rec-ci{margin:8px 0 0}
 .rec-on .gt-end>[hidden],.gt-end>[hidden]{display:none}
