@@ -16,6 +16,10 @@
 <main class="hero" data-aa-density="roomy">
   <span class="logo">Ritmo</span>
   <div class="say">
+    <button class="beat" id="beat" type="button" aria-pressed="false" aria-label="Play a beat">
+      <span class="mark" data-aa-accent="blue"></span>
+      <svg class="cue" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path class="i-play" d="M6 3.5v17l14-8.5z"/><path class="i-stop" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+    </button>
     <!-- one per chip, stacked in the same spot; the first is the page's headline -->
     <div class="lines" id="lines" aria-live="polite">
       <div class="line on" data-f="write">
@@ -48,5 +52,7 @@
   </div>
 </main>
 <script src="site.js"></script>
+<script src="logo.js"></script>
+<script>Logo.mount(document.getElementById('beat'))</script>
 </body>
 </html>

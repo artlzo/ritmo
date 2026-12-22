@@ -12,6 +12,18 @@ body{margin:0;background:var(--aa-surface-raised);color:var(--aa-content-primary
 h1,h2{margin:0;font-size:clamp(36px,3.05vw,60px);line-height:1.1;font-weight:500;letter-spacing:-.02em;text-wrap:balance}
 .say p{margin:20px 0 32px;font-size:clamp(18px,1.4vw,26px);line-height:1.4;max-width:24em;letter-spacing:-.01em;color:var(--aa-content-secondary);text-wrap:pretty}
 
+/* the logo: an R on a 6 x 6 sequencer, and the button that plays its beat (logo.js) */
+.beat{display:flex;align-items:flex-end;gap:12px;margin:0 0 28px;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.beat:focus-visible{outline:var(--aa-focus-width) solid var(--aa-content-primary);outline-offset:8px;border-radius:var(--aa-radius-sm)}
+.mark{--ink:var(--aa-content-primary);--off:color-mix(in srgb,var(--ink) 10%,transparent);--col:color-mix(in srgb,var(--ink) 30%,transparent);--hit:var(--aa-accent);
+  display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:132px;height:132px;flex:none}
+.mark i{background:var(--off);border-radius:18%}
+.mark .on{background:var(--ink)}
+.cue{width:18px;height:18px;color:var(--aa-content-secondary);transition:color var(--aa-motion-fast)}
+.beat:hover .cue,.playing .cue{color:var(--aa-content-primary)}
+.i-stop,.playing .i-play{display:none}
+.playing .i-stop{display:block}
+
 /* the chips' texts share one spot, and all wrap to the same height, so the button never moves */
 .lines{display:grid}
 .line{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .16s var(--aa-motion-ease),visibility 0s .16s}
@@ -29,10 +41,13 @@ h1,h2{margin:0;font-size:clamp(36px,3.05vw,60px);line-height:1.1;font-weight:500
 @media(max-width:1240px){h1,h2{max-width:7.6em}} /* two lines each, so nothing jumps between chips */
 @media(max-width:760px),(max-width:900px) and (orientation:portrait){
   .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;--edge:24px;--ratio:440/420}
-  .logo{top:20px}
-  .say{align-self:start;max-width:none;padding:64px var(--edge) 0;box-sizing:border-box}
+  /* the logo and the name share the header */
+  .beat{height:52px;margin-bottom:14px;align-items:center;gap:76px}
+  .mark{gap:2px;width:52px;height:52px}
+  .logo{left:calc(var(--edge) + 64px);top:36px;pointer-events:none}
+  .say{align-self:start;max-width:none;padding:20px var(--edge) 0;box-sizing:border-box}
   h1,h2{font-size:36px;line-height:40px}
-  .say p{margin:12px 0 20px;font-size:17px;line-height:24px}
-  .show{align-self:start;width:100%;padding:24px var(--edge);gap:16px}
+  .say p{margin:10px 0 16px;font-size:17px;line-height:24px}
+  .show{align-self:start;width:100%;padding:20px var(--edge) 24px;gap:12px}
 }
 @media(prefers-reduced-motion:reduce){.clip,.line,.line.on{transition:none}}
