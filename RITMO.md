@@ -22,7 +22,9 @@ Read this first in every session, in either app.
 
 ## Now
 
-Last updated 2026-12-21.
+Last updated 2026-12-22.
+
+- **Level beams (branch `claude/project-thread-5hlkvi`, 2026-12-22).** Web. Arturo noticed a beat's beam dropped when he filled its last 16ths. The engine gives a hi-hat alone a longer stem than a hi-hat with a drum under it, beat by beat. Now all beams on a staff line share one height, everywhere the notation shows (`levelBeams()` in `app/notation.js`; the engine is untouched).
 
 - **Learn page (2026-12-21, PR 42).** Web. Settings › Learn (between the settings and About; the rows say Learn and About, no "Ritmo") opens a full page like a docs site: a top bar with the Ritmo logo, a Back button where the side navigation would be, then what Ritmo is for (Write · Hear · Export: export is the focus now, not copy), how each part works, and the keyboard shortcuts. Type hierarchy follows the design system's Rules page. `app/learn.js`.
 

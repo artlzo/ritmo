@@ -98,12 +98,13 @@ function pmoBarSvg(b,clef,tsig,last,stick){
     L[j]=L[j].replace(/\|\|(\s*)$/,(m,s)=>(last?'|]':'|')+s);
   }
   abc=L.join('\n');
-  let svg=PMO_GU.renderABCtoSVG(abc).svg;
+  let svg=levelBeams(PMO_GU.renderABCtoSVG(abc).svg);
+  const more=+(svg.match(/data-more="([\d.]+)"/)||[0,0])[1]; // room levelBeams added on top
   const sc=+(svg.match(/<g transform="scale\(([\d.]+)\)">/)||[0,1])[1];
   const st=svg.match(/<path class="stroke" d="m[\d.]+ ([\d.]+)\nh[\d.]+(?:m-[\d.]+ -6h[\d.]+){4}"/);
   const vb=(svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)||[0,base*.75,72]).slice(1).map(Number);
   svg=staffLines(svg).replace(/id="abcNoteNum_\d+_(\d+)"/g,'data-n="$1"');
-  return {svg,w:vb[0],h:vb[1],staff:st?st[1]*sc:vb[1]*.8};
+  return {svg,w:vb[0],h:vb[1],staff:st?(+st[1]+more)*sc:vb[1]*.8};
 }
 
 /* ─── the screen ─── */
