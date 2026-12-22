@@ -1,7 +1,7 @@
 /* Ritmo website: one screen, one ink. Colors follow the aa-controls design system (Neutral, Mono). */
 :root{color-scheme:light dark;
   --bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#1a1a1a,#ededed);--mut:light-dark(#6b6b6b,#a1a1a1);
-  --soft:light-dark(#f1f1f1,#1d1d1d);--hair:light-dark(#dcdcdc,#333);
+  --soft:light-dark(#f1f1f1,#1d1d1d);
   --out:cubic-bezier(.22,.8,.24,1);--r:6px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;margin:0;min-width:0}
@@ -10,43 +10,38 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,Bli
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
-.hero{height:100vh;height:100dvh;min-height:600px;max-width:1040px;margin:auto;padding:0 20px clamp(20px,4vh,40px);display:flex;flex-direction:column;align-items:center}
-.top{align-self:stretch;height:64px;flex:none;display:flex;align-items:center;justify-content:space-between}
+.hero{--edge:max(20px,calc((100vw - 1160px)/2));height:100vh;height:100dvh;min-height:580px;display:flex;flex-direction:column;overflow:hidden}
+.top,.say,.pick{margin:0 var(--edge)}
+.top{height:72px;flex:none;display:flex;align-items:center}
 .logo{font-size:18px;font-weight:500;letter-spacing:-.03em}
-.opts{display:flex;font-size:14px;margin-right:-10px}
-.opts button{height:44px;padding:0 10px;color:var(--mut);transition:color .2s}
-.opts button[aria-pressed=true],.opts button:hover{color:var(--ink)}
-
-.say{flex:none;text-align:center;padding-top:clamp(8px,4vh,40px)}
-h1{font-size:clamp(30px,4.6vw,50px);font-weight:500;line-height:1.08;letter-spacing:-.04em;text-wrap:balance}
-.go{display:flex;justify-content:center;gap:4px;margin-top:clamp(16px,3vh,26px)}
-.cta,.play{height:44px;display:inline-flex;align-items:center;border-radius:var(--r);font-weight:500;font-size:15px;transition:background .2s,opacity .2s}
-.cta{padding:0 18px;background:var(--ink);color:var(--bg);text-decoration:none}
-.cta:hover{opacity:.86}
-.play{gap:8px;padding:0 14px 0 12px}.play:hover{background:var(--soft)}
+.say{flex:none;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding-top:clamp(0px,2vh,20px)}
+h1{font-size:clamp(44px,8vw,104px);font-weight:500;line-height:.96;letter-spacing:-.055em;max-width:7.4em;margin-left:-.05em}
+.go{display:flex;gap:4px;flex:none;flex-direction:row-reverse;margin-bottom:.5vw}
+.cta,.play{height:48px;display:inline-flex;align-items:center;border-radius:var(--r);font-weight:500;font-size:16px;white-space:nowrap;transition:background .2s,opacity .2s}
+.cta{padding:0 22px;background:var(--ink);color:var(--bg);text-decoration:none}.cta:hover{opacity:.86}
+.play{gap:8px;padding:0 16px 0 12px}.play:hover{background:var(--soft)}
 .play svg{width:16px;fill:currentColor}
 .i-stop,.play[aria-pressed=true] .i-play{display:none}.play[aria-pressed=true] .i-stop{display:block}
-
-.stage{position:relative;align-self:stretch;flex:1;min-height:210px;margin:clamp(12px,3vh,32px) 0 clamp(8px,2vh,20px)}
-.stage canvas,.hits,.score{position:absolute;inset:0}
+/* the staff runs the full width of the window */
+.stage{position:relative;flex:1;min-height:200px;margin:clamp(8px,2vh,24px) 0;touch-action:pan-y pinch-zoom}
+.stage canvas,.hits{position:absolute;inset:0}
 .stage canvas{width:100%;height:100%;pointer-events:none}
 .hits button,.hits [role=slider]{position:absolute;border-radius:4px}
-.hits [role=slider]{touch-action:none}
-.hits [data-axis=y]{cursor:ns-resize}.hits [data-axis=x]{cursor:ew-resize}
-/* the music: a faint print, and the same music in full ink that the playhead uncovers */
-.score{pointer-events:none;opacity:0;transition:opacity .25s,transform .8s var(--out)}
-.score.on{opacity:1;transition:opacity .5s .15s,transform .8s var(--out)}
-.score .take{position:absolute;transition:opacity .45s}
-.score .take.old{opacity:0}
-.score svg{position:absolute;left:0;top:0;display:block;width:100%;height:auto;overflow:visible;color:var(--ink)}
-.score use,.score text{transition:opacity .15s}
-
-.line{flex:none;min-height:24px;color:var(--mut);font-size:15px;text-align:center;text-wrap:balance}
+.hits [role=slider]{touch-action:none;cursor:ew-resize}
+.pick{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px 24px;padding-bottom:clamp(16px,4vh,36px)}
+.line{color:var(--mut);font-size:15px;text-align:right}
 .line.in{animation:in .6s var(--out)}
 @keyframes in{from{opacity:0}}
-.chips{position:relative;flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:clamp(10px,2vh,18px);max-width:720px}
-.chips button{position:relative;height:40px;padding:0 13px;border-radius:var(--r);font-weight:500;font-size:14px;color:var(--mut);white-space:nowrap;transition:color .25s}
+.chips{position:relative;display:flex;flex-wrap:wrap;gap:2px;margin-left:-13px}
+.chips button{position:relative;height:40px;padding:0 13px;border-radius:var(--r);font-weight:500;font-size:15px;color:var(--mut);white-space:nowrap;transition:color .25s}
 .chips button[aria-pressed=true],.chips button:hover{color:var(--ink)}
 .pill{position:absolute;left:0;top:0;height:40px;border-radius:var(--r);background:var(--soft);transition:transform .5s var(--out),width .5s var(--out)}
-@media(max-width:560px){.top{height:56px}}
+@media(max-width:900px){
+  .top{height:56px}
+  .say{flex-direction:column;align-items:flex-start;gap:18px}
+  .go{flex-direction:row}
+  .pick{flex-direction:column-reverse;align-items:flex-start}
+  .line{text-align:left;min-height:24px}
+  .chips{margin-left:-11px}.chips button{padding:0 11px}
+}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
