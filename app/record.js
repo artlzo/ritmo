@@ -297,6 +297,9 @@ function buildRecord(){
       b.addEventListener('contextmenu',e=>e.preventDefault());
       g.appendChild(b)});
     pads.appendChild(g)});
+  // iOS: a held or doubled tap must stay a drum hit, also in the gaps between pads (pointer events still fire)
+  pads.addEventListener('touchstart',e=>{if(e.cancelable) e.preventDefault()},{passive:false});
+  pads.addEventListener('touchend',()=>{if(audioReady&&Tone.getContext().state!=='running') Tone.start()}); // iOS only starts sound when a finger lifts
   REC.strip=mk('div','rec-strip','<div class="rs-ruler" role="group" aria-label="Measures"></div><div class="rs-in"><div class="rs-notes"></div><i class="rs-head"></i><b class="rs-count" hidden></b></div>');
   REC.bMore=btn('gt-b rs-add',ico('plus'),'Add a measure',recAdd);
   REC.strip.append(REC.bMore);wireStrip();
@@ -316,7 +319,7 @@ function setPads(on){
   if(!on&&REC.on) recToggle(); // stop writing; the groove keeps playing
   REC.open=on;
   if(on&&gridHidden) setGridHidden(false);
-  if(on) initAudio();
+  if(on){initAudio();Tone.start()} // the first hit must sound
   document.body.classList.toggle('pads-on',on);
   if(!isPlaying) REC.pos=(REC.sel?REC.sel[0]:0)*spm();
   recFit();
