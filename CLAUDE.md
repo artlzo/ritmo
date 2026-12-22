@@ -78,10 +78,10 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   top of the paper (`sheetMeta()`, placeholders show on hover); the engine draws them only into exports (`NOTE_META`,
   `combinedNotationSVG()` re-renders with them). Top bar: Ritmo (no title in the bar) … Library (popover, `#pop-lib`) · Share (Copy image first, then Print, SVG, MIDI, video;
   a toast says "Image copied") · Settings gear. On desktop the transport sits in the top bar, centered between Ritmo and the icons (Arturo picked "option C"):
-  Play · − BPM + · Tap | Metronome · Mixer · Practice mode. On phones it is a bar at the bottom (`.ly-bottom`, thumb reach;
+  Play · Record · − BPM + · Tap | Metronome · Mixer · Practice mode. On phones it is a bar at the bottom (`.ly-bottom`, thumb reach;
   `placeTransport()` moves it on a matchMedia change); phones drop Tap and Library/Practice mode go under ⋯ (`phoneMore()`).
   On desktop every bar's content sits in the sheet's 728px column, centered (`--col`; Arturo: no buttons at the window edges). All three bars share one
-  grid (`--bar-x` inset, `--bar-b` button size, `--bar-gap`) so their first and last buttons line up. The grid has its own toolbar (`gridExtras()`): fold | undo · redo | "4/4"
+  grid (`--bar-x` inset, `--bar-b` button size, `--bar-gap`) so their first and last buttons line up. The grid has its own toolbar (`gridExtras()`): fold | Grid · Pads | undo · redo | "4/4"
   (`#pop-groove`: beats, note value) · "1/16" (`#pop-feel`: grid, feel, swing; Arturo: no dot between them) |
   Stickings · Toms ··· Clear. The groove on the grid is saved as you edit (`ritmo.groove`; on first load it
   takes the open section of the old `ritmo.song`).
@@ -105,7 +105,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   On top: Settings › Theme (Neutral / Warm / Slate / Contrast, `data-palette`, `ritmo.palette`)
   and Accent (Mono / Blue / Green / Orange / Violet / Pink, `data-accent`, `ritmo.accent`), both
   set by the same `<head>` script; the defaults are no attribute. CSS at the end of styles.css.
-- **Playback** (`app/practice.js`): in the editor Play just loops what's on the grid, or the measures picked while the pads are open (no count-in, loop
+- **Playback** (`app/practice.js`): in the editor Play just loops what's on the grid, or the measures you loop by clicking their names (no count-in, loop
   range, trainer or permutations there since 2026-12-20; `PR` is forced plain in `buildTopbar()`). All
   practice lives in practice mode (below).
 - **Practice mode** (`app/practicemode.js`, after Arturo's Ritmo Transport prototype, drawn with Ritmo's own parts):
@@ -127,14 +127,16 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   and click, Mixer, View. Saved in `PMO_P` (`ritmo.pmo`). The permutation options (`#permBody`) and the mixer are the
   editor's own DOM, moved in while open (`pmoAdopt()`). Permutations are built from measure 1 (`pmoPermBars()`) and
   never change the groove. A line cut by the bottom edge stays hidden until the page reaches it.
-- **Record** (`app/record.js`, 2026-12-22): Grid · Pads in the grid's toolbar (phones: a button in the bottom bar). Pads = the design
-  system's `.aa-pads` (`music.css`), played by pointer or keys (W E R / S D F, U I O / J K L). Record (Enter): count-in, the measures loop, each hit goes to
-  the nearest step (`recTarget()` compares it with the exact times the sequencer reports through `recStep()`, minus the output latency). Every loop is
-  one undo step; Start over = Backspace. Pads turn the metronome on while open.
-  The pads take the grid's place in the dock and its toolbar becomes the record bar (Arturo picked this over a side panel).
-  Above them is the timeline (`recStrip()`, Arturo 2026-12-22): click a measure to pick it (drag / shift-click for several, again or All
-  = all); only the picked ones play and record (`REC.sel` drives `PR.from/to`). Drag over the notes to scrub (`REC.pos`; Play starts there,
-  a take starts on that measure's downbeat). + adds an empty measure and picks it; × deletes the picked one. On top (default) · Replace.
+- **Record** (`app/record.js`, 2026-12-22): a round Record button right beside Play, on every screen (`#playBtn` + `.rec-b`); from the grid it opens
+  the pads. Pads = the design system's `.aa-pads` (`music.css`), played by pointer or keys (W E R / S D F, U I O / J K L). Record (Enter): count-in, the
+  measures loop, each hit goes to the nearest step (`recTarget()` compares it with the exact times the sequencer reports through `recStep()`, minus
+  the output latency) on top of what's there. Every loop is one undo step. The click is on only while recording (`recMet()`); count-in is a switch in the
+  metronome popover (`ritmo.rec`); the count shows in the Record button and big over the timeline.
+  Grid · Pads share ONE toolbar and only what's under it changes (Arturo: "so many buttons", switching was confusing; he picked pads in the grid's
+  place over a side panel). While recording, Start over (Backspace) takes Clear's place. Above the pads is the timeline (`recStrip()`).
+  **One loop for both views**: click a measure's name (over the timeline or over the grid, `recPill()`) to loop it, again for all; drag / shift-click for
+  several. What loops is what plays, records and gets cleared (`REC.sel` drives `PR.from/to`). Drag over the timeline to scrub (`REC.pos`; Play starts
+  there, a take on that measure's downbeat). + adds an empty measure and loops it.
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new
   sequence on the next step at the same spot in the bar — never restart from 0.
 - **Layout**: the grid is ALWAYS one line (all measures side by side) and

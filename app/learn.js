@@ -6,7 +6,7 @@ const LEARN_MOD=LEARN_MAC?'⌘':'Ctrl';
 // what each part does: [icon, name, one line]
 const LEARN_FEATURES=[
   ['grid-3x3','The grid','Click a cell to add a note. Right-click it (long-press on a phone) for accents, ghost notes and more. Click a row’s name to change the whole row, like hi-hat to ride.'],
-  ['circle-dot','Pads','Play the groove on drum pads, or with your keyboard, and record it. Hits land on the nearest grid step, and each loop adds to the last. Pick a measure on the timeline to record only that one.'],
+  ['circle-dot','Pads','Press Record, beside Play, and play the groove on the pads or your keyboard. Hits land on the nearest grid step, and each loop adds to the last. Click a measure’s name to loop and record only that one.'],
   ['play','Play','Loops the groove. Keep editing while it plays.'],
   ['share','Share','Print the sheet, download it as SVG, export MIDI for your DAW, or record a video of it playing. Copy image is there too.'],
   ['practice','Practice mode','The groove full screen, with count-in, loop, speed trainer and permutations.'],
@@ -25,7 +25,7 @@ const LEARN_KEYS=[
     [['W','E','R','/','U','I','O'],'Rim, accent, toms, crash, bell'],
     [['Enter'],'Record, or stop recording'],
     [['Backspace'],'Start the take over'],
-    [['←','→'],'Pick the measure to record'],
+    [['←','→'],'Loop the measure before or after'],
   ]],
   ['Practice mode',[
     [['Space'],'Play or pause'],

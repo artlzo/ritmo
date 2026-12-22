@@ -24,7 +24,7 @@ Read this first in every session, in either app.
 
 Last updated 2026-12-22.
 
-- **Record with drum pads (branch `claude/project-thread-t28oq7`, 2026-12-22).** Web. Arturo wants to play grooves in, like GarageBand and Logic, on his design system's drum pads. Works: count-in, loop, hits snapped to the grid, start over, undo per loop, keys and touch, and a timeline to scrub and pick the measures to record (on top or replace). The pads take the grid's place and its toolbar becomes the record bar (he picked this over a panel from the side). Open: real MIDI pads or an e-kit. `app/record.js`.
+- **Record with drum pads (branch `claude/project-thread-t28oq7`, 2026-12-22).** Web. Arturo wants to play grooves in, like GarageBand and Logic, on his design system's drum pads. Works: count-in, loop, hits snapped to the grid, start over, undo per loop, keys and touch, a timeline to scrub, and looping a measure by its name. Record sits beside Play; Grid and Pads share one toolbar and the same loop. Open: real MIDI pads or an e-kit. `app/record.js`.
 
 - **Level beams (branch `claude/project-thread-5hlkvi`, 2026-12-22).** Web. Arturo noticed a beat's beam dropped when he filled its last 16ths. The engine gives a hi-hat alone a longer stem than a hi-hat with a drum under it, beat by beat. Now all beams on a staff line share one height, everywhere the notation shows (`levelBeams()` in `app/notation.js`; the engine is untouched).
 

@@ -1509,29 +1509,26 @@ body.pmo-on{overflow:hidden}
 @media(max-width:760px){.ln-wrap{grid-template-columns:1fr;gap:0;padding-top:28px}.ln-side{position:static;margin-bottom:16px}.ln-main{gap:32px}.ln-h1{margin-bottom:-24px;font-size:28px;line-height:34px}.ln-steps{grid-template-columns:1fr}}
 @media(hover:none) and (pointer:coarse){#ln-shortcuts{display:none}}
 /* ═══ RECORD ═══ drum pads (app/record.js). The pads are the design system's (music.css); Ritmo only sets their size.
-   They take the grid's place in the dock, and its toolbar becomes the record bar. */
+   They take the grid's place in the dock; the toolbar stays the same and Record sits beside Play. */
 .rec-sw{display:flex;align-items:center}
 .lay-e .rec-sw .gt-b{padding:0 8px;color:var(--mut)}
 .lay-e .rec-sw .gt-b.cur{color:var(--pri)}
-.rec-bar{display:none;align-items:center;gap:var(--bar-gap)}
-.pads-on .rec-bar{display:flex}
-.rec-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--bar-b);padding:0 16px 0 14px;margin-right:4px;border:0;border-radius:999px;background:var(--bg-c);color:var(--pri);font-family:inherit;font-size:var(--fs-sm);line-height:1;font-weight:var(--fw-medium);cursor:pointer;flex-shrink:0;transition:background .12s,color .12s}
-.rec-dot{display:grid;place-items:center;width:12px;height:12px;border-radius:50%;background:var(--aa-danger);font-variant-numeric:tabular-nums}
-.rec-b:hover{background:var(--bg-ch)}
-.rec-b.on{background:var(--aa-danger);color:#fff}
-.rec-b.on .rec-dot{background:currentColor;animation:rec-blink 1s ease-in-out infinite}
+/* Record: round like Play, right beside it */
+.lay-e .ly-transport .rec-b{display:inline-flex;align-items:center;justify-content:center;width:var(--bar-b);min-width:var(--bar-b);height:var(--bar-b);padding:0;border:0;border-radius:50%;background:var(--bg-c);cursor:pointer;flex-shrink:0;transition:background .12s}
+.lay-e .ly-transport .rec-b:hover{background:var(--bg-ch)}
+.rec-dot{display:grid;place-items:center;width:12px;height:12px;border-radius:50%;background:var(--aa-danger);color:#fff;font-size:var(--fs-base);font-weight:var(--fw-semi);line-height:1;font-variant-numeric:tabular-nums}
+.lay-e .ly-transport .rec-b.on,.lay-e .ly-transport .rec-b.on:hover{background:var(--aa-danger)}
+.rec-b.on .rec-dot{background:#fff;animation:rec-blink 1s ease-in-out infinite}
 .rec-b.counting .rec-dot{background:none;animation:none}
 @keyframes rec-blink{50%{opacity:.35}}
-.lay-e .rec-1234{width:auto;padding:0 8px;font-variant-numeric:tabular-nums}
-.rec-sep{display:none}
-.pads-on .rec-sep{display:block}
-.pads-on .gt-end{margin-left:auto}
-.pads-on .gt-fold,.pads-on .gt-fold+.gt-sep{display:none} /* Grid is the way back */
+.rec-ci{margin:8px 0 0}
+.rec-on .gt-end>[hidden],.gt-end>[hidden]{display:none}
+.lay-e .rec-again{padding:0 10px 0 8px;color:var(--pri)}
 .rec-wrap{display:none}
 .pads-on .rec-wrap{display:flex;flex-direction:column;gap:14px;width:100%;max-width:var(--col,none);margin:0 auto;padding:14px 40px 4px}
 .pads-on .gt-mid{display:none!important}
 .pads-on .grid-outer{height:0;overflow:hidden} /* still laid out: the staff keeps measuring it */
-.grid-hidden .rec-wrap,.grid-hidden .rec-bar{display:none!important}
+.grid-hidden .rec-wrap{display:none!important}
 .rec-pads{display:grid;grid-template-columns:1fr 1fr;gap:24px;user-select:none;-webkit-user-select:none}
 .rec-pads .aa-pads{grid-template-columns:repeat(3,minmax(0,1fr))}
 .rec-pads .aa-pad{aspect-ratio:auto;height:72px;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
@@ -1540,17 +1537,21 @@ body.pmo-on{overflow:hidden}
 /* the timeline: the measures, then a lane per drum and the playhead, lined up with the staff */
 .rec-strip{position:relative;user-select:none;-webkit-user-select:none}
 .rs-ruler{display:flex;height:28px;margin-bottom:4px;touch-action:none}
-.rs-m{flex:1 1 0;min-width:0;display:flex;align-items:center;border-radius:var(--r);color:var(--mut);transition:background .12s,color .12s}
-.rs-m+.rs-m{margin-left:2px}
-.rs-m.on{background:var(--bg-c);color:var(--pri)}
-.rs-mb{flex:1;min-width:0;height:100%;padding:0 8px;border:0;border-radius:var(--r);background:none;color:inherit;font-family:inherit;font-size:var(--fs-xs);font-weight:var(--fw-medium);text-align:left;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;cursor:pointer}
-.rs-m:hover{color:var(--pri)}
-.rs-m:not(.on):hover{background:var(--hov-soft)}
-.rs-x{display:grid;place-items:center;width:28px;height:100%;padding:0;border:0;background:none;color:var(--mut);font-size:14px;cursor:pointer}
-.rs-x:hover{color:var(--pri)}
-.rec-on .rs-m.on{background:var(--aa-danger);color:#fff}
+.rs-m{display:flex;align-items:center;gap:6px;min-width:0;height:28px;padding:0 8px;border:0;border-radius:var(--r);background:none;color:var(--pri);font-family:inherit;font-size:var(--fs-xs);font-weight:var(--fw-medium);text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .12s,color .12s}
+.rs-ruler .rs-m{flex:1 1 0}
+.rs-ruler .rs-m+.rs-m{margin-left:2px}
+.rs-m[tabindex]{cursor:default}
+.rs-m [data-icon]{font-size:14px;color:var(--mut);opacity:0;transition:opacity .12s}
+.rs-m.out{color:var(--mut)}
+.rs-m:not([tabindex]):hover{background:var(--hov-soft);color:var(--pri)}
+.rs-m:hover [data-icon]{opacity:1}
+.rs-m.on,.rs-m.on:hover{background:var(--bg-c);color:var(--pri)}
+.rs-m.on [data-icon]{opacity:1;color:var(--on-ink)}
+.rec-on .rs-m.on,.rec-on .rs-m[tabindex]{background:var(--aa-danger);color:#fff}
+.rec-on .rs-m:not(.out){background:var(--aa-danger);color:#fff}
+.rec-on .rs-m.on [data-icon]{color:#fff}
 .rec-on .rs-ruler,.rec-on .rs-in{pointer-events:none}
-.rec-on .rs-x{visibility:hidden}
+.g-lbl-m .rs-m{position:absolute;left:0;top:-27px;height:22px} /* the same labels over the grid */
 .rs-in{position:relative;height:52px;cursor:ew-resize;touch-action:none}
 .rs-notes{position:absolute;inset:0;overflow:hidden;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--brd)}
 .rs-on{position:absolute;top:0;bottom:0;background:var(--bg-c)}
@@ -1566,27 +1567,21 @@ body.pmo-on{overflow:hidden}
 .rs-head{position:absolute;top:-2px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--on-ink);pointer-events:none}
 .rs-head::before{content:'';position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:inherit}
 .rec-on .rs-head{background:var(--aa-danger)}
-.lay-e .rec-strip .rs-add,.lay-e .rec-strip .rs-all{position:absolute;right:-38px;width:32px;min-width:32px;height:28px;padding:0}
-.rs-add{top:0}.rs-all{top:44px}
-.rs-all[hidden]{display:none}
-.lay-e .ly-playbar .rec-phone{display:none}
+.rs-count{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:32px;font-weight:var(--fw-semi);line-height:1;color:var(--aa-danger);font-variant-numeric:tabular-nums;pointer-events:none}
+.rs-count[hidden]{display:none}
+.rec-counting .rs-n{opacity:.2}
+.lay-e .rec-strip .rs-add{position:absolute;top:0;right:-38px;width:32px;min-width:32px;height:28px;padding:0}
 @media(max-width:640px){
-  .lay-e .ly-playbar .rec-phone{display:inline-flex}
-  .lay-e .rec-phone.lit{color:var(--on-ink)}
   body:not(.pads-on) .rec-sw,body:not(.pads-on) .rec-sw+.gt-sep{display:none}
 }
 @media(max-width:760px){
-  .pads-on .gt{flex-wrap:wrap}
   .lay-e.pads-on .sheet:not(.has-meta) .sheet-meta,.pads-on .sheet .sp-add{display:none} /* room for the music */
-  .pads-on .gt{height:auto;padding-top:8px;padding-bottom:8px}
-  .pads-on .gt-left{display:contents}
-  .pads-on .gt-end{margin-left:auto}
-  .pads-on .rec-bar{order:3;margin-top:4px}
-  .pads-on .gt::after{content:'';order:2;flex:0 0 100%} /* second row: record */
-  .pads-on .rec-sep{display:none}
   .pads-on .rec-wrap{gap:12px;padding:10px 14px 0}
   .rec-strip{padding-right:36px}
-  .lay-e .rec-strip .rs-add,.lay-e .rec-strip .rs-all{right:-2px}
+  .lay-e .rec-strip .rs-add{right:-2px}
+  .rec-again span{display:none}
+  .pads-on .gt .gt-sep{margin-left:0;margin-right:0}
+  .lay-e .rec-again{padding:0}
   .rec-pads{grid-template-columns:1fr;gap:8px}
   .rec-pads .aa-pads:last-child{order:-1}
   .rec-pads .aa-pad{height:clamp(44px,6.6vh,64px)}

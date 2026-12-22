@@ -3,17 +3,20 @@
 //
 //   Pads      the design system's drum pads (.aa-pads, music.css). Mouse, touch (several fingers) or keys:
 //             left hand W E R / S D F, right hand U I O / J K L. They always sound; they only write while recording.
+//   Record    sits beside Play (Enter). Count-in, then the measures loop and every hit is moved to the nearest grid
+//             step. Each loop adds to the last one. Record again = stop writing, keep playing. Play / Space = stop.
+//             From the grid it opens the pads. The click is on while recording; the count-in is a switch in the
+//             metronome's popover.
 //   Timeline  the strip above the pads: the measures along the top, the notes and the playhead under them.
-//             Click a measure to pick it (drag or shift-click for several, click again for all): only the picked
-//             ones play and record. Drag over the notes to scrub; Play starts there. + adds a measure and picks it.
-//   Record    (Enter) count-in, then the picked measures loop and every hit is moved to the nearest grid step.
-//             Each loop adds to the last one. Record again = stop writing, keep playing. Play / Space = stop.
-//   On top · Replace   add to what's in those measures (default), or clear them first.
-//   Start over (Backspace) throws this take away and counts in again.
+//             Click a measure to loop it (drag or shift-click for several, click again for all): only what loops
+//             plays and records. The grid shows the same labels over its measures, and the loop stays when you switch.
+//             Drag over the notes to scrub; Play starts there. + adds a measure and loops it.
+//   Start over (Backspace) throws this take away and counts in again. It takes Clear's place while recording.
 //   Undo      one step per loop, so it takes off the last layer, also while playing.
 //
-// The pads take the grid's place in the dock and its toolbar becomes the record bar (Arturo picked this over a
-// panel from the side, 2026-12-22).
+// Grid and Pads share the toolbar: only what's under it changes (Arturo 2026-12-22: play, tracking, counting,
+// selecting and switching to the grid were confusing, "so many buttons"). He picked pads in the grid's place over
+// a panel from the side.
 // audio.js calls recStep() on every step, recSkips() before a note, recDraw() with the playhead;
 // practice.js calls recStopped() whenever playback stops.
 
@@ -24,10 +27,10 @@ const REC_PADS=[
   [['tom2','o','Lo tom','U'],['hihat','cr','Crash','I'],['hihat','rb','Bell','O'],
    ['hihat','x','Hi-hat','J'],['hihat','o','Open','K'],['hihat','rd','Ride','L']]
 ];
-// sel: the picked measures [first, last], null = all · pos: the step the playhead rests on while stopped
-const REC={open:false,on:false,busy:false,countIn:true,replace:false,sel:null,pos:0,scrub:false,hits:0,ring:[],skip:{},begun:false,fresh:true,rev:-1,base:null,metWas:false,vol:{},els:{}};
+// sel: the measures that loop [first, last], null = all · pos: the step the playhead rests on while stopped
+const REC={open:false,on:false,busy:false,countIn:true,sel:null,pos:0,scrub:false,ring:[],skip:{},begun:false,fresh:true,rev:-1,base:null,metAuto:false,vol:{},els:{}};
 try{Object.assign(REC,JSON.parse(localStorage.getItem('ritmo.rec')||'{}'))}catch(e){}
-function saveRec(){try{localStorage.setItem('ritmo.rec',JSON.stringify({countIn:REC.countIn,replace:REC.replace}))}catch(e){}}
+function saveRec(){try{localStorage.setItem('ritmo.rec',JSON.stringify({countIn:REC.countIn}))}catch(e){}}
 
 /* ─── the clock ─── which step a hit belongs to. The sequencer reports every step it schedules with its exact
    time (swing and tempo changes included), so a hit just takes the nearest one. */
@@ -47,7 +50,8 @@ function recSwing(s,dur){
 function recNow(e){
   const raw=Tone.getContext().rawContext,n=raw._nativeAudioContext||raw._nativeContext||raw;
   const lat=Math.min(.35,n.outputLatency||n.baseLatency||0);
-  const late=e&&e.timeStamp?Math.max(0,Math.min(.1,(performance.now()-e.timeStamp)/1000)):0; // the page was busy
+  let late=e&&e.timeStamp?(performance.now()-e.timeStamp)/1000:0; // the page was busy
+  if(!(late>0&&late<.1)) late=0;                                  // more than that is the two clocks disagreeing, not a delay
   return raw.currentTime-lat-late;
 }
 function recTarget(t){
@@ -86,7 +90,7 @@ function recHit(pad,e){
   if(!REC.on||!isPlaying||!PM) return;
   const at=recTarget(t);if(!at||at.step>=numSteps()) return;
   if(REC.fresh||REC.rev!==editRev){pushUndo();REC.fresh=false;REC.rev=editRev}
-  S.pattern[inst][at.step]=type;REC.hits++;
+  S.pattern[inst][at.step]=type;
   if(at.next) REC.skip[inst]=at.step;
   if(/^tom/.test(inst)&&!S.showToms){S.showToms=true;syncAll();return}
   const cell=document.querySelector(`#gridWrap .cell[data-inst="${inst}"][data-step="${at.step}"]`);
@@ -98,15 +102,16 @@ function recHit(pad,e){
 /* ─── takes ─── */
 async function recToggle(){
   if(REC.busy) return;
-  if(REC.on){REC.on=false;recSync();return} // keep playing what was recorded
+  if(REC.on){REC.on=false;recMet(false);recSync();return} // keep playing what was recorded
   REC.busy=true;
   try{
-    if(isPlaying&&!REC.replace){REC.mark=undoStack.length;REC.on=true;REC.hits=0;REC.fresh=true;REC.base=clonePat();recSync();return} // drop in without stopping
-    if(isPlaying) await togglePlay();
-    REC.pos-=REC.pos%spm(); // a take starts on a downbeat
-    if(REC.replace){pushUndo();const [a,b]=recRange();INSTS.forEach(i=>S.pattern[i.id].fill(0,a,b));syncAll()}
+    const drop=REC.open&&isPlaying; // already playing with the pads up: write from here on, no count-in
+    if(!drop&&isPlaying) await togglePlay();
+    setPads(true);
+    if(!drop) REC.pos-=REC.pos%spm(); // a take starts on a downbeat
     REC.mark=undoStack.length;REC.base=clonePat();
-    await recRun(REC.replace);
+    if(drop){Object.assign(REC,{on:true,fresh:true});recMet(true);recSync()}
+    else await recRun();
   }finally{REC.busy=false}
 }
 async function recRestart(){
@@ -117,22 +122,25 @@ async function recRestart(){
     INSTS.forEach(i=>{S.pattern[i.id]=REC.base[i.id].slice()});resizePattern();
     undoStack.length=Math.min(undoStack.length,REC.mark); // the dropped take leaves no undo steps
     syncAll();REC.pos-=REC.pos%spm();
-    await recRun(REC.replace);
+    await recRun();
   }finally{REC.busy=false}
 }
-async function recRun(undoReady){ // undoReady: the state before the take is already on the undo stack
-  Object.assign(REC,{on:true,hits:0,ring:[],skip:{},begun:false,fresh:!undoReady,rev:editRev});
+async function recRun(){
+  await Promise.race([Tone.loaded(),new Promise(r=>setTimeout(r,2000))]); // the first count-in must be heard
+  Object.assign(REC,{on:true,ring:[],skip:{},begun:false,fresh:true,rev:editRev});
+  recMet(true);
   PR.countIn=REC.countIn?1:0;
   try{await togglePlay()}finally{PR.countIn=0}
   recSync();
 }
+// You need the click to play in time: it's on while recording, then goes back to how you had it
+function recMet(on){
+  if(on){if(!metOn()){REC.metAuto=true;setMetOn(true)}}
+  else if(REC.metAuto){REC.metAuto=false;setMetOn(false)}
+}
 function recStopped(){
   REC.ring=[];REC.skip={};REC.begun=false;
-  if(REC.on){
-    REC.on=false;
-    // nothing was played: put back what was there
-    if(!REC.hits&&REC.replace&&undoStack.length) setTimeout(()=>{restoreHist(undoStack.pop())},0);
-  }
+  REC.on=false;recMet(false);
   setTimeout(()=>{recSync();recDraw(null)},0);
 }
 
@@ -142,22 +150,21 @@ const REC_LANES=['hihat','tom1','snare','tom2','kick'];
 function recRange(){const s=spm(),[f,t]=REC.sel||[0,S.measures-1];return [f*s,(t+1)*s]} // the picked steps [from, to)
 // Where in the loop Play starts, in steps (audio.js)
 function recFrom(){return REC.open&&PM&&REC.pos>=PM.from&&REC.pos<PM.to?REC.pos-PM.from:0}
-// Pick measures f–t (none = all). They're what plays and what gets recorded.
+// Loop measures f–t (none = all): what plays, and what gets recorded
 function recPick(f,t){
   if(REC.on) return;
   REC.sel=f==null||(f===0&&t===S.measures-1)?null:[f,t];
   REC.pos=(f||0)*spm();
   recLoop();recSync();recStrip();recDraw(isPlaying?currentStep:null);
 }
-// The loop follows the picked measures while the pads are open
 function recLoop(){
-  const [f,t]=REC.open&&REC.sel||[0,-1];
+  const [f,t]=REC.sel||[0,-1];
   if(PR.from===f&&PR.to===t) return;
-  PR.from=f;PR.to=t;recreateSeq();
+  PR.from=f;PR.to=t;recreateSeq();markLoopRange();
 }
-// After any change to the groove: the picked measures may be gone
+// After any change to the groove: the looped measures may be gone
 function recFit(){
-  if(REC.sel&&REC.sel[1]>=S.measures) REC.sel=null;
+  if(REC.M!==S.measures){REC.M=S.measures;REC.sel=null}
   if(REC.pos>=numSteps()||REC.spm!==spm()) REC.pos=(REC.sel?REC.sel[0]:0)*spm();
   REC.spm=spm();recLoop();
 }
@@ -165,21 +172,39 @@ function recStepMeasure(d){ // ← →: the measure before or after
   const m=Math.max(0,Math.min(S.measures-1,(REC.sel?REC.sel[d<0?0:1]:Math.floor(REC.pos/spm()))+(REC.sel?d:0)));
   if(!REC.on) recPick(m,m);
 }
-function recAdd(){ // an empty measure, picked and ready to record
+function recAdd(){ // an empty measure, looped and ready to record
   if(REC.on) return;
   pushUndo();INSTS.forEach(i=>{S.pattern[i.id]=S.pattern[i.id].concat(A(spm()))});S.measures++;syncAll();
   recPick(S.measures-1,S.measures-1);
 }
-function recDelete(m){if(REC.on) return;REC.sel=null;REC.pos=0;removeMeasure(m)}
+// Clear: only what loops
+function recClear(){pushUndo();const [a,b]=recRange();INSTS.forEach(i=>S.pattern[i.id].fill(0,a,b));syncAll()}
+const recName=()=>{const [f,t]=REC.sel||[0,S.measures-1];return S.measures<2?'':f===t?'measure '+(f+1):'measures '+(f+1)+'–'+(t+1)};
+// A measure's label: click = loop just this one, again = all. Over the timeline and over the grid.
+function recPill(m,long){
+  const [f,t]=REC.sel||[0,S.measures-1],on=!!REC.sel&&m>=f&&m<=t,many=S.measures>1;
+  return `<button type="button" class="rs-m${on?' on':REC.sel?' out':''}" data-m="${m}"${many?` aria-pressed="${on}" data-tip="${on?'Looping':'Loop measure '+(m+1)}" data-tip-hint="${on?'Click to play them all':'Plays and records only this one'}"`:' tabindex="-1"'}><span>${long?'Measure ':''}${m+1}</span>${many?ico('repeat'):''}</button>`;
+}
+function recToggleM(m,shift){
+  const c=REC.sel;
+  if(shift&&c) recPick(Math.min(c[0],m),Math.max(c[1],m));
+  else if(c&&c[0]===m&&c[1]===m) recPick();else if(S.measures>1) recPick(m,m);
+}
+function recGridPills(){ // the same labels over the grid's measures
+  document.querySelectorAll('#gridWrap .g-lbl-m').forEach((g,m)=>{
+    const o=g.querySelector('.rs-m');if(o) o.remove();
+    if(S.measures<2) return;
+    g.insertAdjacentHTML('beforeend',recPill(m,true));
+    g.lastElementChild.addEventListener('click',e=>recToggleM(m,e.shiftKey));
+  });
+}
 function recStrip(){
-  const s=REC.strip;if(!s||!REC.open) return;
+  const s=REC.strip;if(!s) return;
+  if(!REC.open){recGridPills();return}
   const n=numSteps(),M=S.measures,b=S.tsNum*M,p=shownPattern(S.pattern),[f,t]=REC.sel||[0,M-1];
   const w=s.querySelector('.rs-in').clientWidth,long=w/M>88;let h='';
   s.classList.toggle('tight',w/n<8); // many measures: dots, no beat lines
-  for(let m=0;m<M;m++){
-    const on=m>=f&&m<=t,one=REC.sel&&f===t&&on;
-    h+=`<div class="rs-m${on?' on':''}" data-m="${m}"><button type="button" class="rs-mb" aria-label="Measure ${m+1}" aria-pressed="${on}">${long?'Measure ':''}${m+1}</button>${one?`<button type="button" class="rs-x" aria-label="Delete measure ${m+1}">${ico('x')}</button>`:''}</div>`;
-  }
+  for(let m=0;m<M;m++) h+=recPill(m,long);
   const ruler=s.querySelector('.rs-ruler');if(REC.ruler!==h) ruler.innerHTML=REC.ruler=h;
   h='';
   for(let m=0;m<M;m++) if(m>=f&&m<=t) h+=`<i class="rs-on" style="left:${m/M*100}%;width:${100/M}%"></i>`;
@@ -210,11 +235,11 @@ function recJump(){ // move a running loop to the playhead
 function wireStrip(){
   const s=REC.strip,ruler=s.querySelector('.rs-ruler'),lanes=s.querySelector('.rs-in');
   const at=(e,n)=>{const r=lanes.getBoundingClientRect();return Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left)/r.width*n)))};
-  let a=null,was=null,moved=false;
+  let a=null,moved=false;
   ruler.addEventListener('pointerdown',e=>{
-    if(e.button||REC.on||e.target.closest('.rs-x')) return;
-    a=at(e,S.measures);was=REC.sel;moved=false;
-    if(e.shiftKey){const [f,t]=was||[a,a];recPick(Math.min(f,a),Math.max(t,a));a=null;return}
+    if(e.button||REC.on||S.measures<2) return;
+    a=at(e,S.measures);moved=false;
+    if(e.shiftKey){recToggleM(a,true);a=null;return}
     ruler.setPointerCapture(e.pointerId);
   });
   ruler.addEventListener('pointermove',e=>{
@@ -225,14 +250,12 @@ function wireStrip(){
   });
   ruler.addEventListener('pointerup',()=>{
     if(a==null) return;
-    if(!moved){if(was&&was[0]===a&&was[1]===a) recPick();else recPick(a,a)}
+    if(!moved) recToggleM(a);
     a=null;
   });
   ruler.addEventListener('pointercancel',()=>{a=null});
   ruler.addEventListener('click',e=>{
-    const m=e.target.closest('.rs-m');if(!m) return;
-    if(e.target.closest('.rs-x')) recDelete(+m.dataset.m);
-    else if(!e.detail){const i=+m.dataset.m,c=REC.sel;c&&c[0]===i&&c[1]===i?recPick():recPick(i,i)} // from the keyboard
+    const m=e.target.closest('.rs-m');if(m&&!e.detail) recToggleM(+m.dataset.m); // from the keyboard
   });
   lanes.addEventListener('pointerdown',e=>{
     if(e.button||REC.on) return;
@@ -253,17 +276,17 @@ function buildRecord(){
   REC.bPads=btn('gt-b gt-txt','Pads','Pads',()=>setPads(true));
   sw.append(REC.bGrid,REC.bPads);
   lq('.gt-left').insertBefore(sw,LY.undo);const swSep=mk('span','gt-sep');lq('.gt-left').insertBefore(swSep,LY.undo);
-  // the record controls
-  const bar=REC.bar=mk('div','rec-bar');
-  REC.bRec=btn('rec-b','<span class="rec-dot"></span><span>Record</span>','Record',recToggle);
-  REC.bAgain=btn('gt-b',ico('rotate-ccw'),'Start over',recRestart);
-  REC.bCount=btn('gt-b gt-tog rec-1234','1234','Count-in',()=>{REC.countIn=!REC.countIn;saveRec();recSync()});
-  const how=mk('div','rec-sw rec-how');how.setAttribute('role','group');how.setAttribute('aria-label','Recording over notes');
-  const setHow=v=>{REC.replace=v;saveRec();recSync()};
-  REC.bTop=btn('gt-b gt-txt','On top','On top',()=>setHow(false));
-  REC.bRepl=btn('gt-b gt-txt','Replace','Replace',()=>setHow(true));
-  how.append(REC.bTop,REC.bRepl);
-  bar.append(REC.bRec,REC.bAgain,REC.bCount,mk('span','gt-sep'),how);
+  // Record sits beside Play, wherever the transport is (top bar, or the bottom bar on phones)
+  REC.bRec=btn('ly-ib rec-b','<span class="rec-dot"></span>','Record',recToggle);
+  lq('#playBtn').after(REC.bRec);
+  // while recording, Start over takes Clear's place
+  const end=lq('.gt-end');REC.bClear=end.querySelector('button');
+  REC.bClear.addEventListener('click',e=>{if(REC.sel){e.stopImmediatePropagation();recClear()}},true);
+  REC.bAgain=btn('gt-b gt-txt rec-again',ico('rotate-ccw')+'<span>Start over</span>','Start over',recRestart);end.append(REC.bAgain);
+  // count-in: with the metronome, it's the same click
+  const ci=mk('label','pop-lbl met-acc rec-ci','<span>Count-in before recording</span><span class="tog"><input type="checkbox"><span class="tog-s"></span></span>');
+  REC.ci=ci.querySelector('input');REC.ci.addEventListener('change',()=>{REC.countIn=REC.ci.checked;saveRec()});
+  lq('#pop-met').append(ci);
   // the pads
   const pads=mk('div','rec-pads');
   REC_PADS.forEach((hand,i)=>{
@@ -274,52 +297,44 @@ function buildRecord(){
       b.addEventListener('contextmenu',e=>e.preventDefault());
       g.appendChild(b)});
     pads.appendChild(g)});
-  REC.strip=mk('div','rec-strip','<div class="rs-ruler" role="group" aria-label="Measures to record"></div><div class="rs-in"><div class="rs-notes"></div><i class="rs-head"></i></div>');
+  REC.strip=mk('div','rec-strip','<div class="rs-ruler" role="group" aria-label="Measures"></div><div class="rs-in"><div class="rs-notes"></div><i class="rs-head"></i><b class="rs-count" hidden></b></div>');
   REC.bMore=btn('gt-b rs-add',ico('plus'),'Add a measure',recAdd);
-  REC.bAll=btn('gt-b gt-txt rs-all','All','All measures',()=>recPick());
-  REC.strip.append(REC.bMore,REC.bAll);wireStrip();
+  REC.strip.append(REC.bMore);wireStrip();
   const wrap=mk('div','rec-wrap');wrap.append(REC.strip,pads);lq('#dock').appendChild(wrap);
-  swSep.after(bar,mk('span','gt-sep rec-sep'));
-  // phones: the grid's toolbar is full, so the way in is a button in the bottom bar, in reach of a thumb
-  REC.bPhone=btn('ly-ib ly-icon rec-phone',ico('circle-dot'),'Pads',()=>setPads(!REC.open));
-  LY.tap.after(REC.bPhone);
   tip(REC.bGrid,'Grid','Click the notes in');tip(REC.bPads,'Pads','Play the groove and record it');
-  REC.bRec._tip=()=>REC.on?['Stop recording','Keeps playing what you recorded','⏎']:['Record',(REC.sel?(REC.sel[0]===REC.sel[1]?'Measure '+(REC.sel[0]+1):'Measures '+(REC.sel[0]+1)+'–'+(REC.sel[1]+1)):'All measures')+(REC.replace?', replaces the notes':', on top of the notes'),'⏎'];REC.bRec.dataset.tip='';
+  REC.bRec._tip=()=>REC.on?['Stop recording','Keeps playing what you recorded',REC.open?'⏎':'']:['Record',(S.measures>1?'Into '+recName()+', on top of what’s there':'On top of what’s there'),REC.open?'⏎':''];REC.bRec.dataset.tip='';
+  REC.bClear._tip=()=>[REC.sel?'Clear '+recName():'Clear all notes'];REC.bClear.dataset.tip='';
   tip(REC.bAgain,'Start over','Drops this take and counts in again','⌫');
-  tip(REC.bCount,'Count-in','One bar of clicks before recording');
-  tip(REC.bTop,'On top','Keeps the notes that are there and adds yours');
-  tip(REC.bRepl,'Replace','Clears the picked measures first');
-  tip(REC.bMore,'Add a measure','Empty, and ready to record');tip(REC.bAll,'All measures','Play and record all of them');
+  tip(REC.bMore,'Add a measure','Empty, looped and ready to record');
   const _s=syncLayout;syncLayout=function(){_s();recFit();recSync();recStrip();recDraw(isPlaying?currentStep:null)};
-  const _c=showCount;showCount=function(c){_c(c);REC.count=c;recSync()};
+  const _c=showCount;showCount=function(c){REC.count=c;_c(REC.on?null:c);recSync()};
   window.addEventListener('keydown',recKey,true);
   recSync();
 }
 function setPads(on){
   if(on===REC.open) return;
-  if(!on&&isPlaying&&REC.on) togglePlay();
+  if(!on&&REC.on) recToggle(); // stop writing; the groove keeps playing
   REC.open=on;
   if(on&&gridHidden) setGridHidden(false);
-  // you need the click to play in time; it goes back off with the pads
-  if(on){REC.metWas=metOn();if(!REC.metWas) setMetOn(true);initAudio()}
-  else if(!REC.metWas) setMetOn(false);
+  if(on) initAudio();
   document.body.classList.toggle('pads-on',on);
-  REC.sel=null;REC.pos=0;recFit();
+  if(!isPlaying) REC.pos=(REC.sel?REC.sel[0]:0)*spm();
+  recFit();
   recSync();recStrip();recDraw(isPlaying?currentStep:null);
   if(!on) alignAddMeasure();
 }
 function recSync(){
-  if(!REC.bar) return;
+  if(!REC.bRec) return;
   const counting=REC.on&&REC.count,b=REC.bRec;
   b.classList.toggle('on',REC.on);b.setAttribute('aria-pressed',String(REC.on));
   b.classList.toggle('counting',!!counting);b.firstElementChild.textContent=counting?REC.count:'';
+  const big=REC.strip.querySelector('.rs-count');big.hidden=!counting;big.textContent=REC.count||'';
+  if(counting){const [f,t]=REC.sel||[0,S.measures-1];big.style.left=(f+t+1)/2/S.measures*100+'%'}
+  document.body.classList.toggle('rec-counting',!!counting);
   b.setAttribute('aria-label',REC.on?'Stop recording':'Record');
   document.body.classList.toggle('rec-on',REC.on);
-  REC.bAgain.disabled=!REC.on;
-  REC.bCount.classList.toggle('lit',REC.countIn);REC.bCount.setAttribute('aria-pressed',String(REC.countIn));
-  REC.bMore.disabled=REC.on;REC.bAll.hidden=!REC.sel;REC.bAll.disabled=REC.on;
-  REC.bPhone.classList.toggle('lit',REC.open);
-  [[REC.bGrid,!REC.open],[REC.bPads,REC.open],[REC.bTop,!REC.replace],[REC.bRepl,REC.replace]].forEach(([x,on])=>{x.classList.toggle('cur',on);x.setAttribute('aria-pressed',String(on))});
+  REC.bAgain.hidden=!REC.on;REC.bClear.hidden=REC.on;REC.ci.checked=REC.countIn;REC.bMore.disabled=REC.on;
+  [[REC.bGrid,!REC.open],[REC.bPads,REC.open]].forEach(([x,on])=>{x.classList.toggle('cur',on);x.setAttribute('aria-pressed',String(on))});
   // a 1-line staff has one instrument
   REC_PADS.flat().forEach(p=>{REC.els[p[3]].disabled=oneLine()&&ONE_LINE_OFF.includes(p[0])});
 }
