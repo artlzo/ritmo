@@ -66,10 +66,12 @@ function copyPNG(){
   img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(data)));
 }
 
-// A short note at the bottom of the screen: Copy image lives in the Share menu, which closes on click
-function copiedToast(){
+// Copy image lives in the Share menu, which closes on click
+function copiedToast(){toast('Image copied. Paste it anywhere.')}
+// A short note at the bottom of the screen
+function toast(text){
   let t=document.getElementById('toast');
   if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}
-  t.textContent='Image copied. Paste it anywhere.';
+  t.textContent=text;
   t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800);
 }

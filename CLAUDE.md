@@ -130,7 +130,9 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
 - **Record** (`app/record.js`, 2026-12-22): a round Record button right beside Play, on every screen (`#playBtn` + `.rec-b`); from the grid it opens
   the pads. Pads = the design system's `.aa-pads` (`music.css`), played by pointer or keys (W E R / S D F, U I O / J K L). Record (Enter): count-in, the
   measures loop, each hit goes to the nearest step (`recTarget()` compares it with the exact times the sequencer reports through `recStep()`, minus
-  the output latency) on top of what's there. Every loop is one undo step. The click is on only while recording (`recMet()`); count-in is a switch in the
+  the output latency) on top of what's there. A hit is timed by its touch's own timestamp (`recNow()`), never by when the handler ran: a busy phone
+  handles touches up to 300 ms late. `recBias()` takes off how early or late the player always is. The grid follows the playing (`recFeel()`): 16ths on an
+  1/8 grid or triplets switch it and the take is placed again, unless notes already there wouldn't fit. Every loop is one undo step. The click is on only while recording (`recMet()`); count-in is a switch in the
   metronome popover (`ritmo.rec`); the count shows in the Record button and big over the timeline.
   Grid · Pads share ONE toolbar and only what's under it changes (Arturo: "so many buttons", switching was confusing; he picked pads in the grid's
   place over a side panel). While recording, Start over (Backspace) takes Clear's place. Above the pads is the timeline (`recStrip()`).

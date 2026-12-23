@@ -1230,7 +1230,7 @@ body.pmo-on{overflow:hidden}
 #pop-export .pop-ico [data-icon]{font-size:var(--ico);color:var(--ico-c);flex:none}
 #pop-export .pop-hint{margin-left:auto;padding-left:var(--sp-3);font-size:var(--fs-xs);color:var(--mut)}
 #pop-export #copyPngBtn{color:var(--pri);font-weight:var(--fw-medium)}
-/* "Image copied" */
+/* "Image copied", "Grid changed to 16ths" */
 .toast{position:fixed;left:50%;bottom:24px;z-index:900;transform:translate(-50%,8px);padding:8px 14px;border-radius:var(--r);background:var(--pri);color:var(--bg);font-size:var(--fs-sm);line-height:var(--lh-sm);box-shadow:var(--sh-md);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:1100px){.lay-e .ly-pb-left .ly-meta-a{display:none}}
@@ -1334,7 +1334,7 @@ body.pmo-on{overflow:hidden}
 }
 /* Settings, iPhone style (Arturo, 2026-12-21): one short list of rows, label left, value right;
    a pick-one is a ghost dropdown, on/off a switch, Theme opens its own screen. */
-.ly-settings{width:340px;gap:0;padding:12px 8px 12px}
+.ly-settings{outline:0;width:340px;gap:0;padding:12px 8px 12px}
 .ly-settings .st-screen{display:flex;flex-direction:column}
 .ly-settings .st-screen[hidden]{display:none}
 .ly-settings .st-head{display:flex;align-items:center;gap:var(--sp-2);min-height:36px;padding:0 12px 8px}
@@ -1530,6 +1530,7 @@ body.pmo-on{overflow:hidden}
 .lay-e .rec-again{padding:0 10px 0 8px;color:var(--pri)}
 .rec-wrap{display:none}
 .pads-on .rec-wrap{display:flex;flex-direction:column;gap:14px;width:100%;max-width:var(--col,none);margin:0 auto;padding:14px 40px 4px}
+.pads-on .toast{top:calc(64px + env(safe-area-inset-top));bottom:auto} /* not over the pads */
 .pads-on .gt-mid{display:none!important}
 .pads-on .grid-outer{height:0;overflow:hidden} /* still laid out: the staff keeps measuring it */
 .grid-hidden .rec-wrap{display:none!important}

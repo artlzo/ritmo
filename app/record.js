@@ -28,16 +28,24 @@ const REC_PADS=[
    ['hihat','x','Hi-hat','J'],['hihat','o','Open','K'],['hihat','rd','Ride','L']]
 ];
 // sel: the measures that loop [first, last], null = all · pos: the step the playhead rests on while stopped
-const REC={open:false,on:false,busy:false,countIn:true,sel:null,pos:0,scrub:false,ring:[],skip:{},begun:false,fresh:true,rev:-1,base:null,metAuto:false,vol:{},els:{}};
+const REC={open:false,on:false,busy:false,countIn:true,sel:null,pos:0,scrub:false,clk:[],off:[],raw:[],from:null,ring:[],skip:{},begun:false,fresh:true,rev:-1,base:null,metAuto:false,vol:{},els:{}};
 try{Object.assign(REC,JSON.parse(localStorage.getItem('ritmo.rec')||'{}'))}catch(e){}
 function saveRec(){try{localStorage.setItem('ritmo.rec',JSON.stringify({countIn:REC.countIn}))}catch(e){}}
 
 /* ─── the clock ─── which step a hit belongs to. The sequencer reports every step it schedules with its exact
-   time (swing and tempo changes included), so a hit just takes the nearest one. */
+   time (swing and tempo changes included); a hit takes the nearest one.
+   A phone is slow: while it draws, touches wait in line and the audio clock reads stale. So a hit is timed by its
+   own touch timestamp, moved onto the audio clock with the freshest offset between the two clocks of the last 3 s
+   (a stale reading is always too low, so the highest one is right). */
 function recStep(step,time){
-  REC.ring.push({step,time});if(REC.ring.length>12) REC.ring.shift();
+  REC.ring.push({beat:step/PM.spb,time});if(REC.ring.length>12) REC.ring.shift(); // in beats: survives a grid change
   if(step===PM.from&&REC.begun) REC.fresh=true; // a new loop: its own undo step
-  REC.begun=true;
+  REC.begun=true;recTick();
+}
+function recRaw(){const c=Tone.getContext().rawContext;return c._nativeAudioContext||c._nativeContext||c}
+function recTick(){
+  const p=performance.now()/1000,C=REC.clk;
+  C.push({p,o:recRaw().currentTime-p});while(C[0].p<p-3) C.shift();
 }
 // How far step s is pushed back by swing (the same curve Tone's transport uses)
 function recSwing(s,dur){
@@ -46,29 +54,33 @@ function recSwing(s,dur){
   if(tk%T.PPQ===0||tk%(sw*2)===0) return 0;
   return Math.sin(tk%(sw*2)/(sw*2)*Math.PI)*amt*(sw*2/3)*(60/T.bpm.value/T.PPQ);
 }
-// Now, as the player hears it: minus the time sound takes to reach the speakers (long on Bluetooth)
+// When a hit (or now) was, as the player hears it: minus the time sound takes to reach the speakers (long on Bluetooth)
 function recNow(e){
-  const raw=Tone.getContext().rawContext,n=raw._nativeAudioContext||raw._nativeContext||raw;
-  const lat=Math.min(.35,n.outputLatency||n.baseLatency||0);
-  let late=e&&e.timeStamp?(performance.now()-e.timeStamp)/1000:0; // the page was busy
-  if(!(late>0&&late<.1)) late=0;                                  // more than that is the two clocks disagreeing, not a delay
-  return raw.currentTime-lat-late;
+  recTick();
+  const n=recRaw(),lat=Math.min(.35,n.outputLatency||n.baseLatency||0),now=performance.now(),ts=e&&e.timeStamp;
+  return (ts&&ts<=now&&now-ts<2000?ts:now)/1000+Math.max(...REC.clk.map(x=>x.o))-lat;
+}
+// Everybody (and every phone) is a bit early or late all the time: the middle of the last hits' offsets, taken off the next ones
+function recBias(dur){
+  const o=REC.off.slice().sort((a,b)=>a-b);if(o.length<4) return 0;
+  const m=o[o.length>>1],lim=Math.min(.09,dur*.4);return Math.max(-lim,Math.min(lim,m));
 }
 function recTarget(t){
-  const dur=Tone.Time(PM.sub).toSeconds(),R=REC.ring,c=R.slice();
-  if(R.length){
-    const l=R[R.length-1],n=l.step+1>=PM.to?PM.from:l.step+1;
-    c.push({step:n,time:l.time-recSwing(l.step,dur)+dur+recSwing(n,dur),next:true});
-  }else if(RUN){ // still counting in: only the first step can be meant
-    const T=Tone.getTransport();
-    c.push({step:PM.from+recFrom(),time:t+(RUN.ci-T.getTicksAtTime(t))*60/T.bpm.value/T.PPQ,next:true});
-  }
+  const dur=Tone.Time(PM.sub).toSeconds(),R=REC.ring,c=[];let last=null,first=null;
+  R.forEach(x=>{const st=Math.round(x.beat*PM.spb);if(Math.abs(st-x.beat*PM.spb)<1e-6) c.push(last={step:st,time:x.time})});
+  if(!last&&RUN){ // still counting in: the groove's first steps
+    const T=Tone.getTransport(),now=recRaw().currentTime;
+    last=first={step:PM.from+recFrom(),time:now+(RUN.ci-T.getTicksAtTime(now))*60/T.bpm.value/T.PPQ,next:true};c.push(first);
+  }else if(R.length<2) first=last;
+  if(!last) return null;
+  // the steps after it, worked out: the sequencer may be behind when the phone is busy
+  for(let k=1,time=last.time-recSwing(last.step,dur),st=last.step;k<=8;k++){st=st+1>=PM.to?PM.from:st+1;c.push({step:st,time:time+k*dur+recSwing(st,dur),next:true})}
   let b=null;c.forEach(x=>{if(!b||Math.abs(x.time-t)<Math.abs(b.time-t)) b=x});
-  if(!b||Math.abs(b.time-t)>dur||(R.length<2&&b.time-t>dur/2)) return null; // playing along with the count-in
+  if(Math.abs(b.time-t)>dur||(first&&first.time-t>Math.max(.12,dur/2))) return null; // playing along with the count-in
   return b;
 }
 // A hit played a little early was already heard: the sequencer leaves that note out once
-function recSkips(inst,step){if(REC.skip[inst]!==step) return false;delete REC.skip[inst];return true}
+function recSkips(inst,step){const k=inst+step;if(!REC.skip[k]) return false;delete REC.skip[k];return true}
 
 /* ─── a hit ─── */
 function recSound(inst,type){
@@ -88,17 +100,61 @@ function recHit(pad,e){
   recSound(inst,type);
   el.classList.remove('is-hit');void el.offsetWidth;el.classList.add('is-hit');
   if(!REC.on||!isPlaying||!PM) return;
-  const at=recTarget(t);if(!at||at.step>=numSteps()) return;
+  const dur=Tone.Time(PM.sub).toSeconds(),bias=recBias(dur),at=recTarget(t-bias);if(!at||at.step>=numSteps()) return;
+  const off=t-at.time,q=S.div===8?dur/2:dur; // on an 1/8 grid a 16th isn't a late 8th
+  REC.off.push(off-Math.round(off/q)*q);if(REC.off.length>12) REC.off.shift();
+  if(REC.rev!==editRev){REC.raw=[];REC.from=snap()} // edited or undone meanwhile
   if(REC.fresh||REC.rev!==editRev){pushUndo();REC.fresh=false;REC.rev=editRev}
+  if(!REC.from) REC.from=snap();
+  REC.raw.push({pos:(at.step+off/dur)/PM.spb,inst,type});
   S.pattern[inst][at.step]=type;
-  if(at.next) REC.skip[inst]=at.step;
-  if(/^tom/.test(inst)&&!S.showToms){S.showToms=true;syncAll();return}
+  if(at.next) REC.skip[inst+at.step]=1;
+  const toms=/^tom/.test(inst)&&!S.showToms;if(toms) S.showToms=true;
+  if(recFeel(at.next&&inst)) return;
+  if(toms){syncAll();return}
   const cell=document.querySelector(`#gridWrap .cell[data-inst="${inst}"][data-step="${at.step}"]`);
   if(cell) updateCell(cell,inst,type);
-  refreshPlayModel();recStrip();
-  if(!REC.drawT) REC.drawT=setTimeout(()=>{REC.drawT=0;renderNotation();if(LY.refHist)LY.refHist()},0); // a chord redraws once
+  refreshPlayModel();recNote(inst,at.step,type);recSoon();
+}
+// The sheet redraws right away when it can, and less often when the phone is slow: touches come first
+function recSoon(){
+  if(REC.drawT) return;
+  const wait=Math.max(0,Math.min(500,(REC.cost||0)*6)-(performance.now()-(REC.drew||0)));
+  REC.drawT=setTimeout(()=>{REC.drawT=0;const a=performance.now();renderNotation();if(LY.refHist)LY.refHist();REC.drew=performance.now();REC.cost=REC.drew-a},wait);
 }
 
+/* ─── finer than the grid ─── the grid follows what you play: 16ths on an 1/8 grid, or triplets on a straight one, change
+   the grid and every hit of the take is placed again from where it was really played. Only when nothing already
+   there would be lost. Undo brings the old grid back. */
+function recFeel(nextInst){
+  if(!REC.begun||S.tsDen!==4||S.swing>0||![8,12,16].includes(S.div)) return false;
+  const H=REC.raw.slice(-12),beat=60/Tone.getTransport().bpm.value,off=(x,n)=>x-Math.round(x*n)/n;
+  // how well the hits fit n steps a beat, leaving out how early or late they all are
+  const fit=n=>{
+    let b=null;
+    for(let i=0;i<=16;i++){
+      const lean=(i%2?1:-1)*Math.ceil(i/2)*.01/beat,err=H.reduce((v,x)=>v+Math.abs(off(x.pos-lean,n)),0)/H.length;
+      if(!b||err<b.err-1e-9) b={n,lean,err};
+    }
+    return b;
+  };
+  const f4=fit(4),f3=fit(3),between=H.filter(x=>Math.abs(off(x.pos,1))>.12).length>=4;
+  let to=0,lean=f4.lean;
+  if(S.div!==12&&between&&f3.err<.05&&f3.err<f4.err*.5){to=12;lean=f3.lean}
+  else if(S.div===12&&between&&f4.err<.05&&f4.err<f3.err*.5) to=16;
+  else if(S.div===8){lean=recBias(beat/2)/beat;if(H.some(x=>Math.abs(off(x.pos-lean,2))>.15)) to=16}
+  if(!to) return false;
+  const src=REC.from,oB=GU.calc_notes_per_measure(src.div,src.tsNum,src.tsDen)/src.tsNum,nB=to===12?3:4;
+  if(to===12||oB===3) for(const i of INSTS) if(src.p[i.id].some((v,k)=>v&&(k*nB/oB)%1)) return false; // notes that wouldn't fit
+  S.div=to;S.pattern=remapFrom(src);
+  const [a,b]=recRange(),n=b-a;let k=0;
+  REC.raw.forEach(x=>{k=((Math.round((x.pos-lean)*nB)-a)%n+n)%n+a;S.pattern[x.inst][k]=x.type});
+  REC.off=H.map(x=>off(x.pos,nB)*beat);
+  REC.skip={};if(nextInst) REC.skip[nextInst+k]=1;
+  gridSrc=null;syncAll();applySwing();
+  toast('Grid changed to '+(to===12?'triplets':'16ths'));
+  return true;
+}
 /* ─── takes ─── */
 async function recToggle(){
   if(REC.busy) return;
@@ -109,8 +165,8 @@ async function recToggle(){
     if(!drop&&isPlaying) await togglePlay();
     setPads(true);
     if(!drop) REC.pos-=REC.pos%spm(); // a take starts on a downbeat
-    REC.mark=undoStack.length;REC.base=clonePat();
-    if(drop){Object.assign(REC,{on:true,fresh:true});recMet(true);recSync()}
+    REC.mark=undoStack.length;REC.base=snap();
+    if(drop){Object.assign(REC,{on:true,fresh:true,raw:[],from:null,rev:editRev});recMet(true);recSync()}
     else await recRun();
   }finally{REC.busy=false}
 }
@@ -119,7 +175,7 @@ async function recRestart(){
   REC.busy=true;
   try{
     REC.on=false;if(isPlaying) await togglePlay();
-    INSTS.forEach(i=>{S.pattern[i.id]=REC.base[i.id].slice()});resizePattern();
+    const b=REC.base;S.div=b.div;S.tsNum=b.tsNum;S.tsDen=b.tsDen;S.measures=b.measures;S.pattern=JSON.parse(JSON.stringify(b.p));
     undoStack.length=Math.min(undoStack.length,REC.mark); // the dropped take leaves no undo steps
     syncAll();REC.pos-=REC.pos%spm();
     await recRun();
@@ -127,7 +183,7 @@ async function recRestart(){
 }
 async function recRun(){
   await Promise.race([Tone.loaded(),new Promise(r=>setTimeout(r,2000))]); // the first count-in must be heard
-  Object.assign(REC,{on:true,ring:[],skip:{},begun:false,fresh:true,rev:editRev});
+  Object.assign(REC,{on:true,ring:[],skip:{},clk:[],raw:[],from:null,begun:false,fresh:true,rev:editRev});
   recMet(true);
   PR.countIn=REC.countIn?1:0;
   try{await togglePlay()}finally{PR.countIn=0}
@@ -165,7 +221,8 @@ function recLoop(){
 // After any change to the groove: the looped measures may be gone
 function recFit(){
   if(REC.M!==S.measures){REC.M=S.measures;REC.sel=null}
-  if(REC.pos>=numSteps()||REC.spm!==spm()) REC.pos=(REC.sel?REC.sel[0]:0)*spm();
+  if(REC.spm&&REC.spm!==spm()) REC.pos=Math.round(REC.pos/REC.spm*spm()); // same spot on the new grid
+  if(REC.pos>=numSteps()) REC.pos=(REC.sel?REC.sel[0]:0)*spm();
   REC.spm=spm();recLoop();
 }
 function recStepMeasure(d){ // ← →: the measure before or after
@@ -209,8 +266,15 @@ function recStrip(){
   h='';
   for(let m=0;m<M;m++) if(m>=f&&m<=t) h+=`<i class="rs-on" style="left:${m/M*100}%;width:${100/M}%"></i>`;
   for(let i=1;i<b;i++) h+=`<i class="rs-b${i%S.tsNum?'':' rs-bar'}" style="left:${i/b*100}%"></i>`;
-  REC_LANES.forEach((k,y)=>p[k].forEach((v,i)=>{if(v&&(S.showToms||!/^tom/.test(k))) h+=`<i class="rs-n${i>=f*spm()&&i<(t+1)*spm()?'':' off'}" data-k="${k}" data-v="${v}" style="left:${i/n*100}%;width:${100/n}%;--y:${y}"></i>`}));
+  REC_LANES.forEach((k,y)=>p[k].forEach((v,i)=>{if(v&&(S.showToms||!/^tom/.test(k))) h+=`<i class="rs-n${i>=f*spm()&&i<(t+1)*spm()?'':' off'}" data-k="${k}" data-s="${i}" data-v="${v}" style="left:${i/n*100}%;width:${100/n}%;--y:${y}"></i>`}));
   s.querySelector('.rs-notes').innerHTML=h;
+}
+// One new note, without redrawing the rest
+function recNote(inst,step,v){
+  const box=REC.strip.querySelector('.rs-notes'),n=numSteps(),y=REC_LANES.indexOf(inst);
+  let e=[...box.querySelectorAll(`.rs-n[data-k="${inst}"]`)].find(x=>+x.dataset.s===step);
+  if(!e){e=mk('i','rs-n');e.dataset.k=inst;e.dataset.s=step;e.style.cssText=`left:${step/n*100}%;width:${100/n}%;--y:${y}`;box.appendChild(e)}
+  e.dataset.v=v;
 }
 function recDraw(step){
   const s=REC.strip;if(!s||REC.scrub) return;
