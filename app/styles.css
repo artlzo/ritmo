@@ -1334,7 +1334,7 @@ body.pmo-on{overflow:hidden}
 }
 /* Settings, iPhone style (Arturo, 2026-12-21): one short list of rows, label left, value right;
    a pick-one is a ghost dropdown, on/off a switch, Theme opens its own screen. */
-.ly-settings{width:340px;gap:0;padding:12px 8px 12px}
+.ly-settings{outline:0;width:340px;gap:0;padding:12px 8px 12px}
 .ly-settings .st-screen{display:flex;flex-direction:column}
 .ly-settings .st-screen[hidden]{display:none}
 .ly-settings .st-head{display:flex;align-items:center;gap:var(--sp-2);min-height:36px;padding:0 12px 8px}

@@ -438,7 +438,7 @@ function renderLibList(){
 /* ─── settings: one small modal ─── appearance, staff lines, interface sounds; About in its footer */
 function buildSettings(){
   const ov=mk('div','ly-modal-ov ly-set-ov');ov.hidden=true;
-  const m=mk('div','ly-modal ly-settings');m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','lySetT');
+  const m=mk('div','ly-modal ly-settings');m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','lySetT');m.tabIndex=-1;
   // Like the iPhone's Settings (Arturo, 2026-12-21): one short list; a value you pick from is a dropdown,
   // on/off is a switch, and the bigger pickers (theme and accent) open their own screen with a back button.
   const home=mk('div','st-screen st-home'),sub=mk('div','st-screen st-sub');sub.hidden=true;
@@ -502,7 +502,7 @@ function buildSettings(){
 function openSettings(){
   closePops(null);
   LY.setSync();LY.settings.hidden=false;
-  LY.settings.querySelector('.st-home select').focus({focusVisible:false});
+  LY.settings.querySelector('.ly-settings').focus({focusVisible:false}); // the dialog, not its first dropdown: an iPhone opens a select that gets focus
 }
 // Title and author live on the paper (Arturo, 2026-12-21: "when I'm hovering over the page, add the title
 // and author", not in Settings). On screen they are text fields at the top of the sheet; the engine
