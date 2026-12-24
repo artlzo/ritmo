@@ -230,7 +230,7 @@ function buildAudioExport(){
     try{await saveWav(cutBuffer(R.buf,D.T.a,D.T.b-D.T.a),(document.getElementById('titleIn').value||'').trim()||'groove')}
     finally{go.disabled=false}});
   function sync(){
-    D.rows.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('.seg-b').forEach(b=>{const on=b._v===AEX[s.dataset.key];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}));
+    D.rows.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('.seg-b').forEach(b=>{const on=s.dataset.key==='ring'&&R?(b._v?D.T.b>R.end+1e-6:Math.abs(D.T.b-R.end)<1e-6):b._v===AEX[s.dataset.key];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}));
     clk._in.checked=AEX.click;
     if(R) D.len.textContent=(D.T.b-D.T.a).toFixed(1)+' s · '+S.bpm+' BPM';
   }
