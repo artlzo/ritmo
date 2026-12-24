@@ -59,6 +59,9 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
 - **Export audio** (`app/trim.js`, 2026-12-23): Share › Export audio… saves a WAV. `renderGroove()` plays the groove through the real players, mixer,
   Sound preset and swing in `Tone.Offline`; `makeTrimmer()` is the waveform with two handles that land on beats. Importing audio and MIDI was
   built and left out (Arturo: "let's just export"). MIDI export carries tick remainders over (`mappedTrack()`): the engine's triplet bars came out 6% short.
+- **Record video** (`app/video.js`): frames are drawn on a canvas (`vidScene()`), sound rendered offline, WebCodecs → MP4. Background (`VID.bg`):
+  the app's light / dark, a color, or a picture (`VID_IMG`, kept only while the page is open); text picks black or white by contrast (`vidTone()`) and
+  the grid gets a white panel. Show chips (`VID_SHOW`): title, author, tempo, time signature (also off the staff, `M:none`), subdivision, grid, beat numbers, Ritmo.
 - **Divisions**: `spm/spb` derive from `GU.calc_notes_per_measure` (triplets +
   time sigs accurate); toolbar Subdivision popover = note value × Straight/Triplets.
 - **Controls**: tempo/time-sig/subdivision/metronome live in **toolbar popovers**
