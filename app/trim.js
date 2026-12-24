@@ -1,7 +1,5 @@
-// Ritmo — Audio in and out, both on the same simple cutter: a waveform with a start and an end handle.
-//   Share › Export audio…   the groove as a WAV. The handles land on beats.
-//   Library › Import, audio a loop or a song. Cut it, then play along with it (app/track.js) or save the clip.
-//                           Its tempo is worked out from the sound; the lines on the waveform are the bars.
+// Ritmo — Export audio: Share › Export audio… saves the groove as a WAV, on a simple cutter: a waveform with a start
+// and an end handle that land on beats.
 
 /* ─── the cutter ─── */
 const TR_PAD=12; // room for the handles at both ends
@@ -117,6 +115,18 @@ const TR_TOP=18; // the strip with the bar numbers
 function trTime(t){t=Math.max(0,t);const m=Math.floor(t/60+1e-9),s=t-m*60;return m+':'+(s<9.995?'0':'')+s.toFixed(2)}
 
 /* ─── saving ─── */
+// A piece of a sound as its own buffer, with 3 ms fades so the cuts don't click.
+// `sec` longer than what's there is filled with silence.
+function cutBuffer(buf,a,sec){
+  const r=buf.sampleRate,n=Math.max(1,Math.round(sec*r)),from=Math.round(a*r),have=Math.max(0,Math.min(n,buf.length-from));
+  const out=Tone.getContext().createBuffer(buf.numberOfChannels,n,r),f=Math.min(Math.round(.003*r),have>>1);
+  for(let c=0;c<buf.numberOfChannels;c++){
+    const d=out.getChannelData(c);d.set(buf.getChannelData(c).subarray(from,from+have));
+    if(from>0) for(let i=0;i<f;i++) d[i]*=i/f;
+    if(from+have<buf.length) for(let i=0;i<f;i++) d[have-1-i]*=i/f;
+  }
+  return out;
+}
 // 16-bit WAV: opens everywhere, and a loop keeps its exact length (MP3 and AAC add silence at the ends)
 function wavBlob(buf){
   const ch=buf.numberOfChannels,n=buf.length,r=buf.sampleRate,v=new DataView(new ArrayBuffer(44+n*ch*2));
@@ -131,7 +141,7 @@ function wavBlob(buf){
 }
 function saveWav(buf,name){return saveFile(new File([wavBlob(buf)],name.replace(/[\\/:*?"<>|]+/g,'').slice(0,60)+'.wav',{type:'audio/wav'}))}
 
-/* ─── the dialog both share ─── */
+/* ─── the dialog ─── */
 function trimDialog(title,o){
   const ov=mk('div','ly-modal-ov tr-ov');ov.hidden=true;
   const m=mk('div','ly-modal tr-dlg');m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label',title);m.tabIndex=-1;
@@ -159,7 +169,7 @@ function trimSwitch(label,on){
 /* ═══ EXPORT AUDIO ═══ */
 // The groove through the very same players, mixer, Sound preset, swing and click as Play, rendered offline.
 // Returns {buf, beat: seconds, end: where the last bar ends}
-async function renderGroove({reps,click,track}){
+async function renderGroove({reps,click}){
   initAudio();await Tone.loaded();
   const pm=vidModel(),bpm=S.bpm,dur=reps*pm.len*pm.stepSec,TAIL=4;
   const bufs={};Object.keys(SAMPLE_FILES).forEach(k=>{bufs[k]=players.player(k).buffer});
@@ -178,7 +188,6 @@ async function renderGroove({reps,click,track}){
         trigMet(j,t);
       }
     }finally{[players,metOut,metSyn,PM,S.met]=was}
-    if(track&&TRK) trkSource(new Tone.Volume(mixDb('trk')).toDestination(),0,0,bpm).stop(dur);
     await f.ready();
   },dur+TAIL,2,44100);
   const buf=out.get();
@@ -192,7 +201,7 @@ function trSwing(j,pm){
   const amt=isTriplet()?0:S.swing/100,q=j*VID_SUB_Q[pm.sub]%1;
   return amt&&q>1e-9?Math.sin(q*Math.PI)*amt*(60/S.bpm)/3:0;
 }
-const AEX={reps:2,ring:true,click:false,track:true};
+const AEX={reps:2,ring:true,click:false};
 try{Object.assign(AEX,JSON.parse(localStorage.getItem('ritmo.audio')||'{}'))}catch(e){}
 let AEX_D=null,aexGen=0;
 function buildAudioExport(){
@@ -214,15 +223,15 @@ function buildAudioExport(){
     opts.forEach(([v,lb])=>{const b=mk('button','seg-b',lb);b.type='button';b.dataset.v=v;b.addEventListener('click',()=>{AEX[key]=v;save();fn()});b._v=v;s.appendChild(b)});return s};
   D.row('Repeat',seg('reps',[[1,'Once'],[2,'2×'],[4,'4×'],[8,'8×']],()=>D.render()));
   D.row('Ending',seg('ring',[[true,'Ring out'],[false,'Cut on the bar']],()=>{D.T.sel(Math.min(D.T.a,R.end-R.beat),AEX.ring?R.buf.duration:R.end);sync()}));
-  const clk=trimSwitch('Click',v=>{AEX.click=v;save();D.render()}),trk=trimSwitch('Track',v=>{AEX.track=v;save();D.render()});
-  D.row('Click',clk);const trkRow=D.row('Track',trk);
+  const clk=trimSwitch('Click',v=>{AEX.click=v;save();D.render()});
+  D.row('Click',clk);
   const go=D.btn('ly-primary','Export WAV',async()=>{
     go.disabled=true;
     try{await saveWav(cutBuffer(R.buf,D.T.a,D.T.b-D.T.a),(document.getElementById('titleIn').value||'').trim()||'groove')}
     finally{go.disabled=false}});
   function sync(){
     D.rows.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('.seg-b').forEach(b=>{const on=b._v===AEX[s.dataset.key];b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}));
-    clk._in.checked=AEX.click;trk._in.checked=AEX.track;trkRow.hidden=!TRK;
+    clk._in.checked=AEX.click;
     if(R) D.len.textContent=(D.T.b-D.T.a).toFixed(1)+' s · '+S.bpm+' BPM';
   }
   D.render=async()=>{
@@ -235,89 +244,3 @@ function buildAudioExport(){
   };
 }
 function openAudioExport(){if(!AEX_D) buildAudioExport();AEX_D.open();AEX_D.render()}
-
-/* ═══ IMPORT AUDIO ═══ */
-// Tempo of a recording: how loud each moment jumps up (the hits), then which beat length those jumps repeat at.
-// A short file that starts right away is most likely a loop, already cut to whole bars: then only tempos that
-// make it whole bars count. Returns {bpm, first: the first hit in seconds, loop}. It can land on half or double: the tempo field fixes that.
-function findTempo(buf,barQ){
-  const HOP=512,r=buf.sampleRate,fps=r/HOP,ch=[...Array(buf.numberOfChannels)].map((_,c)=>buf.getChannelData(c));
-  let i0=0;while(i0<buf.length&&ch.every(d=>Math.abs(d[i0])<=.005)) i0++; // silence before the music
-  if(i0===buf.length) return {bpm:0,first:0};
-  const first=i0/r,N=Math.min(Math.floor((buf.length-i0)/HOP),Math.floor(90*fps)),env=new Float32Array(N);
-  let prev=null,prevHi=null;
-  for(let i=0;i<N;i++){
-    let e=0,h=0;for(let j=i0+i*HOP,z=j+HOP,p=ch[0][Math.max(0,j-1)];j<z;j++){const v=ch[0][j];e+=v*v;h+=(v-p)*(v-p);p=v} // all of it, and its highs
-    e=Math.log10(1e-6+e/HOP);h=Math.log10(1e-6+h/HOP);
-    if(prev!=null) env[i]=Math.max(0,e-prev)+Math.max(0,h-prevHi);
-    prev=e;prevHi=h;
-  }
-  if(N<fps||!env.some(v=>v>0)) return {bpm:0,first};
-  const mean=env.reduce((a,v)=>a+v,0)/N,x=env.map(v=>v-mean);
-  const ac=lag=>{const L=Math.floor(lag),f=lag-L,n=N-L-1;if(n<N*.25) return null;let s=0;for(let i=0;i<n;i++) s+=x[i]*(x[i+L]*(1-f)+x[i+L+1]*f);return s/n};
-  // a beat repeats after 1, 2, 4 and 8 beats; tempos near 110 are likelier than 60 or 200
-  const score=(bpm,ms)=>{const lag=60/bpm*fps;let s=0,w=0;ms.forEach(m=>{const v=ac(lag*m);if(v!=null){s+=v;w++}});return w?s/w*Math.exp(-.5*(Math.log2(bpm/110)/.9)**2):-1e9};
-  const best=(lo,hi,st,ms)=>{let b=lo,v=-1e9;for(let t=lo;t<=hi;t+=st){const s=score(t,ms);if(s>v){v=s;b=t}}return b};
-  let bpm=best(60,190,.5,[1,2,4]);
-  if(buf.duration<20&&first<.06){
-    let b=0,v=-1e9;
-    for(let n=1;n<=16;n++){const t=n*barQ*60/buf.duration;if(t<60||t>190) continue;
-      const s=score(t,[1,2,4])*(n&n-1?.6:1);if(s>v){v=s;b=t}} // 1, 2, 4, 8 bars are likelier than 3 or 5
-    if(b&&v>.55*score(bpm,[1,2,4])) return {bpm:b,first:0,loop:true};
-  }
-  bpm=best(bpm-1,bpm+1,.1,[4,8,16]);bpm=best(bpm-.2,bpm+.2,.02,[16,32,64]);
-  return {bpm,first};
-}
-let AIM_D=null;
-function buildAudioImport(){
-  let F=null; // {nm, blob, buf, bpm, snap}
-  const barQ=()=>S.tsNum*4/S.tsDen,barS=()=>barQ()*60/F.bpm;
-  const bars=()=>Math.max(1,Math.round((D.T.b-D.T.a)/barS()));
-  // whole bars from the start handle; a clip shorter than a bar takes what there is
-  const fit=(a,n)=>{const max=Math.max(1,Math.floor((F.buf.duration-a)/barS()+.03));return Math.min(F.buf.duration,a+Math.max(1,Math.min(n,max))*barS())};
-  const D=AIM_D=trimDialog('Import audio',{
-    ends:(a,b,k)=>{
-      if(!F.snap) return k==='a'?[Math.min(a,b-.05),b]:[a,Math.max(b,a+.05)];
-      if(k==='b') return [a,fit(a,Math.round((b-a)/barS()))];
-      a=Math.min(a,Math.max(0,F.buf.duration-barS()*.97));return [a,fit(a,bars())]}, // the end keeps its number of bars
-    step:k=>k==='b'&&F.snap?barS():.01,
-    lines:()=>{const out=[],q=60/F.bpm*4/S.tsDen,n=Math.floor((F.buf.duration-D.T.a)/q+.03);for(let i=0;i<=n;i++) out.push({t:D.T.a+i*q,bar:i%S.tsNum===0,n:i/S.tsNum+1});return out},
-    loop:()=>true,on:()=>sync()
-  });
-  const stp=mk('div','gp-stp'),dn=mk('button','',ico('minus')),up=mk('button','',ico('plus')),val=mk('input','gp-stp-v');
-  dn.type=up.type='button';dn.setAttribute('aria-label','Slower');up.setAttribute('aria-label','Faster');
-  val.type='number';val.min=40;val.max=240;val.step='any';val.inputMode='decimal';val.setAttribute('aria-label','Tempo of the audio');
-  const setT=v=>{v=+v;if(!(v>=40&&v<=240)) return sync();const n=bars();F.bpm=Math.round(v*100)/100;if(F.snap) D.T.sel(D.T.a,fit(D.T.a,n));D.T.draw();sync()};
-  dn.addEventListener('click',()=>setT(Math.ceil(F.bpm)-1));up.addEventListener('click',()=>setT(Math.floor(F.bpm)+1));
-  val.addEventListener('change',()=>setT(val.value));
-  stp.append(dn,val,up);
-  const half=mk('button','tr-x','½×'),dbl=mk('button','tr-x','2×');half.type=dbl.type='button';half.setAttribute('aria-label','Half the tempo');dbl.setAttribute('aria-label','Double the tempo');
-  half.addEventListener('click',()=>setT(F.bpm/2));dbl.addEventListener('click',()=>setT(F.bpm*2));
-  D.row('Tempo',stp,half,dbl);
-  const snap=trimSwitch('Snap to bars',v=>{F.snap=v;if(v) D.T.sel(D.T.a,fit(D.T.a,bars()));sync()});
-  D.row('Snap to bars',snap);
-  D.btn('midi-cancel','Save clip',()=>saveWav(cutBuffer(F.buf,D.T.a,D.T.b-D.T.a),F.nm+' clip'));
-  D.btn('ly-primary','Play along',async()=>{
-    const n=bars(),t={nm:F.nm,blob:F.blob,a:D.T.a,bpm:F.bpm,q:n*barQ()};D.close();
-    setBpm(Math.round(F.bpm));syncControls();
-    await setTrack(t,F.buf);toast('Track added. Press Play to play along.')});
-  function sync(){
-    if(document.activeElement!==val) val.value=+F.bpm.toFixed(1);
-    half.disabled=F.bpm/2<40;dbl.disabled=F.bpm*2>240;snap._in.checked=F.snap;
-    const n=bars();D.len.textContent=(F.snap?n+(n>1?' bars':' bar')+' · ':'')+(D.T.b-D.T.a).toFixed(1)+' s';
-  }
-  D.load=(f,a,b)=>{F=f;D.ttl.textContent=f.nm;D.open();D.T.set(f.buf,a,b!=null?b:fit(a,1e6));sync()};
-}
-async function openAudioImport(file){
-  const nm=file.name.replace(/\.[^.]+$/,'');let buf;
-  try{buf=await decodeAudio(file)}catch(e){toast('This browser can’t open that audio file.');return}
-  if(buf.duration<.1){toast('That file has no sound in it.');return}
-  const t=findTempo(buf,S.tsNum*4/S.tsDen),bpm=t.bpm||S.bpm,a=t.first>.03?t.first:0;
-  if(!AIM_D) buildAudioImport();
-  AIM_D.load({nm,blob:file,buf,bpm:Math.round(bpm*100)/100,snap:true},a);
-}
-async function editTrack(){
-  const t=TRK;if(!t) return;
-  const buf=await decodeAudio(t.blob);if(!AIM_D) buildAudioImport();
-  AIM_D.load({nm:t.nm,blob:t.blob,buf,bpm:t.bpm,snap:true},t.a,Math.min(buf.duration,t.a+t.q*60/t.bpm));
-}

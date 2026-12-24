@@ -2,7 +2,7 @@
 // level, a vertical fader, mute (for the Click: the metronome's on/off). The
 // levels and routing live in app/audio.js (MIX, MUTE, applyMix). Also paints every slider's filled track (paintRange).
 
-const MIX_SHORT={hh:'Hi-hat',sn:'Snare',kk:'Kick',tom:'Toms',met:'Click',trk:'Track'};
+const MIX_SHORT={hh:'Hi-hat',sn:'Snare',kk:'Kick',tom:'Toms',met:'Click'};
 // The Click channel's on/off IS the metronome's on/off (S.met), the same switch
 // as the playbar's metronome button: two separate switches meant the mixer could
 // say "on" while the metronome was off, and it took several clicks to hear a change.
@@ -64,7 +64,6 @@ function buildMixer(){
     });
     sync();
   });
-  syncTrack();
 }
 
 // Sliders show how far along they are: --pct feeds the track's fill

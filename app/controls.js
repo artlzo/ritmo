@@ -76,7 +76,6 @@ function setBpm(v){
   const bv=document.getElementById('bpmV'); if(bv)bv.value=S.bpm;
   const bd=document.getElementById('bpmDisp'); if(bd)bd.textContent=S.bpm;
   if(audioReady)Tone.getTransport().bpm.value=S.bpm;
-  trkRate(S.bpm);
 }
 
 /* ═══ TOOLBAR POPOVER CONTROLS ═══ */

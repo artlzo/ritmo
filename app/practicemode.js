@@ -326,7 +326,7 @@ function pmoSetBpm(v){
   v=Math.max(40,Math.min(240,Math.round(v)));
   PMO.rate=v/p.b.bpm;PMO.bpmV.textContent=v;
   PMO.el.classList.toggle('pmo-slow',Math.abs(PMO.rate-1)>1e-6);
-  if(PMO.playing){Tone.getTransport().bpm.value=v;trkRate(v)}
+  if(PMO.playing) Tone.getTransport().bpm.value=v;
 }
 function pmoTempo(d){const p=PMO.panels[PMO.at];if(p) pmoSetBpm(Math.round(p.b.bpm*PMO.rate)+d)}
 function pmoTap(){
@@ -386,11 +386,11 @@ async function pmoPlay(){
     }
     PMO.run.begun=true;
     if(e.s===0){
-      T.bpm.setValueAtTime(b.bpm*PMO.rate,time);trkRate(b.bpm*PMO.rate,time);
+      T.bpm.setValueAtTime(b.bpm*PMO.rate,time);
       if(e.o===0||bars[ord[e.o-1].b].si!==b.si) T.swing=isTripletDiv(b.div)?0:b.swing/100;
     }
     INSTS.forEach(x=>{if(x.id==='sticking')return;if(!b.toms&&(x.id==='tom1'||x.id==='tom2'))return;trig(x.id,b.v[x.id][e.s],time)});
-    pmoMet(b,e.s,time);trkBegin(time,(PMO.starts[e.o]+e.s*b.stepT)/T.PPQ,b.bpm*PMO.rate);
+    pmoMet(b,e.s,time);
     Tone.Draw.schedule(()=>pmoStep(e.o,e.s),time);
     if(!loop&&e.o===t&&e.s===b.steps-1)
       Tone.Draw.schedule(()=>{if(PMO.playing){pmoStop();PMO.at=f;pmoFocus(true)}},time+Tone.Time(b.sub).toSeconds());
@@ -402,7 +402,6 @@ async function pmoPlay(){
 }
 function pmoStop(){
   const T=Tone.getTransport();
-  if(PMO.playing) trkEnd();
   if(PMO.part){PMO.part.stop();PMO.part.dispose();PMO.part=null}
   if(PMO.playing||PMO.ids.length){T.stop();PMO.ids.forEach(id=>T.clear(id));PMO.ids=[]}
   if(audioReady){T.bpm.value=S.bpm;applySwing()}

@@ -32,15 +32,14 @@ function initAudio(){
 
 /* ═══ MIXER ═══ volume per voice, 0–100 (80 = the samples' own level, 100 = +8 dB),
    plus mute. Saved in localStorage 'ritmo.mix'. The faders are in app/mixer.js. */
-const MIX_CH=[{id:'hh',nm:'Hi-hat'},{id:'sn',nm:'Snare'},{id:'kk',nm:'Kick'},{id:'tom',nm:'Toms'},{id:'met',nm:'Metronome'},{id:'trk',nm:'Track'}]; // trk: an imported backing track (track.js), only there when there is one
-const MIX={hh:80,sn:80,kk:80,tom:80,met:80,trk:80},MUTE={};
+const MIX_CH=[{id:'hh',nm:'Hi-hat'},{id:'sn',nm:'Snare'},{id:'kk',nm:'Kick'},{id:'tom',nm:'Toms'},{id:'met',nm:'Metronome'}];
+const MIX={hh:80,sn:80,kk:80,tom:80,met:80},MUTE={};
 try{const m=JSON.parse(localStorage.getItem('ritmo.mix')||'null');if(m){Object.assign(MIX,m.v);Object.assign(MUTE,m.m)}}catch(e){}
 function mixChOf(key){ return /^t[12]_/.test(key)?'tom':key.split('_')[0]; }
 function mixDb(ch){ const v=MUTE[ch]?0:MIX[ch]; return v>0?(v-80)*0.4:-Infinity; }
 function applyMix(){
   if(players) Object.keys(SAMPLE_FILES).forEach(k=>{players.player(k).volume.value=mixDb(mixChOf(k))+(k==='met_sub'?-9:0)}); // in-between clicks sit under the beats
   if(metSyn&&metSyn.beep){ const d=mixDb('met'); metSyn.beep.volume.value=d-8; metSyn.wood.volume.value=d-2; }
-  if(trkVol) trkVol.volume.value=mixDb('trk');
 }
 function saveMix(){ try{localStorage.setItem('ritmo.mix',JSON.stringify({v:MIX,m:MUTE}))}catch(e){} }
 
@@ -226,7 +225,6 @@ function recreateSeq(){
   seq=new Tone.Sequence((time,step)=>{
     if(!practiceStep(step,time)) return; // count loops, step the tempo, stop after the last loop
     seqLast={time,step};recStep(step,time); // recording: when each step sounds (record.js)
-    trkBegin(time,step/PM.spb*4/S.tsDen,S.bpm); // the backing track, once per run
     INSTS.forEach(inst=>{if(inst.id==='sticking')return;if(!S.showToms&&(inst.id==='tom1'||inst.id==='tom2'))return;if(!recSkips(inst.id,step)) trig(inst.id,PM.v[inst.id][step],time)});
     trigMet(step,time);
     if(Tone.Draw&&Tone.Draw.schedule) Tone.Draw.schedule(()=>onStep(step),time);
@@ -291,7 +289,7 @@ async function togglePlay(){
   initAudio();await Tone.start();
   if(isPlaying){
     Tone.getTransport().stop();if(seq){seq.dispose();seq=null} // rebuilt on Play: a stopped one can keep notes from a mid-bar start
-    trkEnd();practiceStop();isPlaying=false;currentStep=-1;followLine=null;seqLast=null;
+    practiceStop();isPlaying=false;currentStep=-1;followLine=null;seqLast=null;
     document.querySelectorAll('.cell.phead').forEach(c=>c.classList.remove('phead'));
     renderNotation();
     document.getElementById('notWrap').scrollTop=0;

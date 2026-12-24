@@ -30,7 +30,6 @@ function wireLayouts(){
   gridExtras();
   buildRecord();
   buildSettings();
-  wireImport();
   const _sync=syncControls; syncControls=function(){_sync();syncLayout()};
   syncLayout();
   syncPractice();
@@ -425,7 +424,7 @@ function renderLibList(){
   const grp=(nm,n)=>{const h=mk('div','ly-lib-grp',`<span>${nm}</span>`+(n!=null?`<span class="ly-lib-ct">${n}</span>`:''));L.appendChild(h)};
   const mine=savedGrooves();
   grp('My grooves',mine.length||null);
-  if(LY.saveInList) L.lastChild.append(...(LY.imp?[LY.imp]:[]),LY.save); // Import and Save on the My grooves line
+  if(LY.saveInList) L.lastChild.appendChild(LY.save); // E: Save on the My grooves line
   if(!mine.length) L.appendChild(mk('div','ly-lib-empty','Save the groove you’re working on and it shows up here.'));
   mine.forEach((g,i)=>L.appendChild(libCard('my:'+g.id,g,i+1,{load:()=>loadSaved(g),menu:[
     ['Save changes here',()=>{LY.active='my:'+g.id;saveCurrent()}],

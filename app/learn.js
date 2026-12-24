@@ -10,7 +10,7 @@ const LEARN_FEATURES=[
   ['play','Play','Loops the groove. Keep editing while it plays.'],
   ['share','Share','Print the sheet, download it as SVG, export MIDI or audio for your DAW, or record a video of it playing. Copy image is there too.'],
   ['practice','Practice mode','The groove full screen, with count-in, loop, speed trainer and permutations.'],
-  ['library','Library','Save your grooves and start from examples. Import a MIDI file to get its drums on the grid, or a song or loop to play along with. You can also drop the file anywhere.'],
+  ['library','Library','Save your grooves and start from examples.'],
 ];
 // shortcuts: [keys, what it does]; keys are split on spaces, "/" shows as "or"
 const LEARN_KEYS=[
