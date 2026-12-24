@@ -57,6 +57,8 @@ function buildLearn(){
   [['Write','Click the grid to add notes.'],['Hear','Press Play. It loops while you edit.'],['Export','Share › print it, or save it as SVG, MIDI or video.']]
     .forEach(([n,d])=>{const li=mk('li','ln-step');li.append(mk('span','ln-sn',n),mk('span','ln-sd',d));steps.appendChild(li)});
   ov.appendChild(steps);
+  const tour=mk('button','aa-btn ln-tour','Take the tour');tour.type='button';tour.dataset.variant='secondary';
+  tour.addEventListener('click',()=>{close();openOnboarding()});ov.appendChild(tour);
   // How it works: what each part does
   const hw=sec('features','How it works');
   LEARN_FEATURES.forEach(([ic,name,line])=>{

@@ -411,6 +411,7 @@ function recKey(e){
   if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=='range') return;
   if((typeof PMO!=='undefined'&&PMO.open)||document.querySelector('.ly-modal-ov:not([hidden]),.ln-page:not([hidden])')) return;
   const p=REC_KEY[e.code];let fn=null;
+  if(obEl&&!p) return; // during the tour the pads play, but Enter and the arrows are the tour's
   if(p) fn=()=>recHit(p,e);
   else if(e.code==='Enter') fn=recToggle;
   else if(e.code==='Backspace') fn=recRestart;

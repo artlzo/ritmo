@@ -388,31 +388,35 @@ body.grid-hidden .grid-outer{height:0;overflow:hidden}
   #notArea .abcr.highlighted{fill:transparent!important}
 }
 
-/* ─── ONBOARDING ─── first-run welcome + coach marks (app/onboarding.js):
-   the spot rings the real controls and dims the rest, the card sits beside them.
-   On the welcome card the spot is a point in the middle, so the whole page is dimmed. */
-.ob{position:fixed;inset:0;z-index:1000;animation:ob-fade .18s ease-out}
-.ob-spot{position:fixed;border-radius:var(--r);box-shadow:0 0 0 1px var(--spot-ring),0 0 0 9999px var(--dim);pointer-events:none}
-.ob-card{position:fixed;width:min(300px,calc(100vw - 24px));padding:var(--sp-4) 20px 20px;background:var(--surf);border:1px solid var(--card-edge);border-radius:var(--r);box-shadow:var(--sh-lg);animation:ob-rise .22s cubic-bezier(.2,.8,.2,1)}
-/* once it's open, the spot and the card glide from step to step */
-.ob-live .ob-spot{transition:left .45s,top .45s,width .45s,height .45s;transition-timing-function:cubic-bezier(.65,0,.35,1)}
-.ob-live .ob-card{transition:left .45s,top .45s,width .3s;transition-timing-function:cubic-bezier(.65,0,.35,1)}
-.ob-inner{animation:ob-fade .3s ease-out}
-.ob-welcome{width:min(340px,calc(100vw - 24px));padding:24px}
-
-.ob-welcome .ob-foot{margin-top:20px}
-.ob-title{font-size:var(--fs-lg);font-weight:var(--fw-semi);letter-spacing:-.01em;color:var(--pri);margin-bottom:var(--sp-2)}
-.ob-text{font-size:var(--fs-sm);line-height:1.5;color:var(--sec)}
+/* ─── ONBOARDING ─── first-run welcome + six steps (app/onboarding.js):
+   a dim over the page with holes for what the step is about, and the card beside them. */
+.ob{position:fixed;inset:0;z-index:1000;pointer-events:none;animation:ob-fade .18s ease-out}
+.ob-dim{position:absolute;inset:0;width:100%;height:100%}
+.ob-veil{fill:var(--dim)}
+.ob-ring{fill:none;stroke:var(--spot-ring)}
+.ob-block{position:absolute;inset:0;pointer-events:auto}
+.ob-on .ctx,.ob-on .row-menu{z-index:1001} /* the grid is live in step 1: its menus open over the dim */
+.ob-card{position:fixed;pointer-events:auto;width:min(320px,calc(100vw - 24px));padding:16px 20px;background:var(--surf);border:1px solid var(--card-edge);border-radius:10px;box-shadow:var(--sh-lg);animation:ob-rise .22s cubic-bezier(.2,.8,.2,1)}
+/* once it's open, the spots and the card glide from step to step */
+.ob-live .ob-hole,.ob-live .ob-ring{transition:x .45s,y .45s,width .45s,height .45s,opacity .3s;transition-timing-function:cubic-bezier(.65,0,.35,1)}
+.ob-live .ob-card{transition:left .45s,top .45s;transition-timing-function:cubic-bezier(.65,0,.35,1)}
+.ob-inner{position:relative;animation:ob-fade .3s ease-out}
+.ob-x{position:absolute;top:-5px;right:0;margin-right:-8px;color:var(--mut)}
+.ob-title{font-size:var(--fs-base);line-height:22px;font-weight:var(--fw-semi);letter-spacing:-.01em;color:var(--pri);margin-bottom:4px;padding-right:32px}
+.ob-text{font-size:var(--fs-sm);line-height:21px;color:var(--mut);text-wrap:pretty}
 .ob-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
-.ob-count{font-size:var(--fs-xs);color:var(--mut);font-variant-numeric:tabular-nums}
-.ob-btns{display:flex;gap:6px}
-.ob-btn{height:34px;padding:0 14px;border:none;border-radius:var(--r);background:transparent;font-family:inherit;font-weight:var(--fw-medium);font-size:var(--fs-sm);color:var(--sec);cursor:pointer;transition:background .12s,color .12s}
+.ob-dots{display:flex;gap:6px}
+.ob-dots i{width:5px;height:5px;border-radius:50%;background:color-mix(in srgb,var(--pri) 22%,transparent)}
+.ob-dots i.on{background:var(--pri)}
+.ob-btns{display:flex;gap:4px;margin-left:auto}
+.ob-btn{height:32px;padding:0 12px;border:none;border-radius:var(--r);background:transparent;font-family:inherit;font-weight:var(--fw-medium);font-size:var(--fs-sm);color:var(--sec);cursor:pointer;transition:background .12s,color .12s}
 .ob-btn:hover{background:var(--bg-c);color:var(--pri)}
 .ob-btn:focus-visible{outline:2px solid var(--brd-h);outline-offset:2px}
 .ob-primary{background:var(--pri);color:var(--on-pri);box-shadow:var(--sh-xs)}
 .ob-primary:hover{background:var(--pri-h);color:var(--on-pri)}
 @keyframes ob-fade{from{opacity:0}}
 @keyframes ob-rise{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@media(prefers-reduced-motion:reduce){.ob-live .ob-hole,.ob-live .ob-ring,.ob-live .ob-card{transition:none}.ob-card{animation:none}}
 @media print{.ob{display:none}}
 
 
@@ -1512,6 +1516,7 @@ body.pmo-on{overflow:hidden}
 .ln-sn{font-size:15px;line-height:22px;font-weight:500;color:var(--pri)}
 .ln-sn::before{content:counter(s) ". ";color:var(--mut)}
 .ln-sd{font-size:14px;line-height:21px;color:var(--mut)}
+.ln-tour{align-self:flex-start}
 .ln-f{display:flex;flex-direction:column;gap:4px;padding-bottom:8px}
 .ln-fh{display:flex;align-items:center;gap:10px;height:22px}
 .ln-i{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:22px;font-size:16px;color:var(--pri)}

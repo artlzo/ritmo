@@ -135,6 +135,10 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   and click, Mixer, View. Saved in `PMO_P` (`ritmo.pmo`). The permutation options (`#permBody`) and the mixer are the
   editor's own DOM, moved in while open (`pmoAdopt()`). Permutations are built from measure 1 (`pmoPermBars()`) and
   never change the groove. A line cut by the bottom edge stays hidden until the page reaches it.
+- **Onboarding** (`app/onboarding.js`, redone 2026-12-24): a welcome card, then six steps on the real controls: write, feel, hear, play it in, practice, share
+  (`obSteps()`; phones get their own wording and point at the ⋯ menu). A step lights several separate spots (`spots`), never one box around controls that sit apart;
+  `live` spots work during the tour (grid, Play and tempo, pads), the rest of the app waits. Shown once (`ritmo.onboarded`); again from Settings › Learn › Take the tour
+  or `?onboarding`. When a control moves or a feature is added, update `obSteps()` too: selectors that match nothing are skipped silently.
 - **Record** (`app/record.js`, 2026-12-22): a round Record button right beside Play, on every screen (`#playBtn` + `.rec-b`); from the grid it opens
   the pads. Pads = the design system's `.aa-pads` (`music.css`), played by pointer or keys (W E R / S D F, U I O / J K L). Record (Enter): count-in, the
   measures loop, each hit goes to the nearest step (`recTarget()` compares it with the exact times the sequencer reports through `recStep()`, minus
