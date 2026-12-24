@@ -19,7 +19,7 @@ groove → copy the notation to clipboard → paste into Figma.
   (layouts.js), which maps Ritmo's few own names (groove, practice, toms…) to Lucide ones.
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
   `state` → `glyphs` → `notation` → `audio` → `uisound` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
-  `library` → `export` → `midi` → `video` → `onboarding` → `layouts` → `record` → `practicemode` → `about` → `learn` → `main` (`main` calls `init()`). Top-level code in a
+  `library` → `export` → `midi` → `video` → `trim` → `onboarding` → `layouts` → `record` → `practicemode` → `about` → `learn` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
 - `engine/` — Groove Scribe's `groove_utils.js`, `abc2svg-1.js`, `jsmidgen.js`,
@@ -56,6 +56,9 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   come from the engine's `GU.MIDI_from_HH_Snare_Kick_Arrays`, one measure at a time like
   `create_MIDIURLFromGrooveData`; Ritmo adds tempo/time-sig events and
   remaps note numbers on a wrapped `Midi.Track`.
+- **Export audio** (`app/trim.js`, 2026-12-23): Share › Export audio… saves a WAV. `renderGroove()` plays the groove through the real players, mixer,
+  Sound preset and swing in `Tone.Offline`; `makeTrimmer()` is the waveform with two handles that land on beats. Importing audio and MIDI was
+  built and left out (Arturo: "let's just export"). MIDI export carries tick remainders over (`mappedTrack()`): the engine's triplet bars came out 6% short.
 - **Divisions**: `spm/spb` derive from `GU.calc_notes_per_measure` (triplets +
   time sigs accurate); toolbar Subdivision popover = note value × Straight/Triplets.
 - **Controls**: tempo/time-sig/subdivision/metronome live in **toolbar popovers**
@@ -76,7 +79,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   `grooveMenu()`) switches / adds / duplicates / deletes grooves, ONE AT A TIME on the paper (`SHEET` = {parts, cur} in
   `ritmo.sheet`); tempo, title, author are the piece's; Play, practice mode and Copy image use the groove on the grid. Title and author are text fields at the
   top of the paper (`sheetMeta()`, placeholders show on hover); the engine draws them only into exports (`NOTE_META`,
-  `combinedNotationSVG()` re-renders with them). Top bar: Ritmo (no title in the bar) … Library (popover, `#pop-lib`) · Share (Copy image first, then Print, SVG, MIDI, video;
+  `combinedNotationSVG()` re-renders with them). Top bar: Ritmo (no title in the bar) … Library (popover, `#pop-lib`) · Share (Copy image first, then Print, SVG, MIDI, audio, video;
   a toast says "Image copied") · Settings gear. On desktop the transport sits in the top bar, centered between Ritmo and the icons (Arturo picked "option C"):
   Play · Record · − BPM + · Tap | Metronome · Mixer · Practice mode. On phones it is a bar at the bottom (`.ly-bottom`, thumb reach;
   `placeTransport()` moves it on a matchMedia change); phones drop Tap; Library, Practice mode, Stickings and Toms go under ⋯ (`phoneMore()`).

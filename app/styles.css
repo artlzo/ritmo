@@ -1594,3 +1594,32 @@ body.pmo-on{overflow:hidden}
   .rec-pads .aa-pad{height:clamp(44px,6.6vh,64px)}
 }
 @media(prefers-reduced-motion:reduce){.rec-b.on .rec-dot{animation:none}}
+
+/* ─── Audio cutter (app/trim.js): Export audio ─── */
+.tr-dlg{width:640px;max-height:calc(100dvh - 14vh - 16px);overflow:auto;outline:none}
+.tr-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}
+.tr-head .ly-modal-h{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr-scroll{position:relative;height:148px;overflow-x:auto;overflow-y:hidden;border-radius:var(--r);background:var(--bg-c);scrollbar-width:none}
+.tr-scroll::-webkit-scrollbar{display:none}
+.tr-in{position:relative;width:100%;height:100%;cursor:pointer}
+.tr-cv{position:sticky;left:0;display:block;transition:opacity .15s}
+.tr.busy .tr-cv{opacity:.3}
+.tr-out{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--bg-c) 76%,transparent);pointer-events:none}
+.tr-ph{position:absolute;top:18px;bottom:0;width:2px;margin-left:-1px;background:var(--aa-accent);pointer-events:none}
+.tr-h{position:absolute;top:0;bottom:0;width:28px;margin-left:-14px;cursor:ew-resize;touch-action:none;outline:none}
+.tr-h::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:2px;background:var(--pri)}
+.tr-h i{position:absolute;left:9px;top:50%;width:10px;height:32px;margin-top:-7px;border-radius:5px;background:var(--pri);box-shadow:0 0 0 2px var(--bg-c)}
+.tr-h:focus-visible i{box-shadow:0 0 0 2px var(--bg-c),0 0 0 4px var(--brd-h)}
+.tr-bar{display:flex;align-items:center;gap:var(--sp-1);margin:var(--sp-2) 0 0 -7px}
+.tr-bar .ly-ib{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--r);background:none;color:var(--ico-c);font-size:var(--ico);cursor:pointer}
+.tr-bar .ly-ib:hover:not(:disabled){background:var(--hov-soft)}
+.tr-bar .ly-ib:disabled{color:var(--fnt);cursor:default}
+.tr-bar .ly-ib:last-child{margin-right:-7px}
+.tr-time{margin-right:auto;font-size:var(--fs-xs);color:var(--mut);font-variant-numeric:tabular-nums}
+.tr-rows .gp-row{grid-template-columns:104px minmax(0,1fr)}
+.tr-f{align-items:center;gap:var(--sp-2)}
+.tr-f .ly-primary:disabled{opacity:.5;cursor:progress}
+@media(max-width:640px){
+  .tr-dlg{max-height:calc(100dvh - 12vh - 16px)}
+  .tr-rows .gp-row{min-height:44px}
+}

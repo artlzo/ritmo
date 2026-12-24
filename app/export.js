@@ -42,6 +42,16 @@ function downloadSVG(){
   a.click();URL.revokeObjectURL(a.href);
 }
 
+// A made file to the person: phones get the share sheet (Messages, Files, Instagram…), elsewhere a download
+async function saveFile(file){
+  if(window.ritmoSaveFile) return window.ritmoSaveFile(file); // a host that saves files itself (the preview copy)
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:file.name});return}catch(e){if(e.name==='AbortError') return} // refused (too long after the tap): download
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
 // MIDI export lives in app/midi.js (the Export MIDI dialog)
 
 function copyPNG(){

@@ -111,7 +111,7 @@ function buildFx(out){
     make.gain.value=Tone.dbToGain(P.gain);
     if(P.rev.decay!==decay){decay=P.rev.decay;rev.decay=decay;}
   }
-  return {ch,set,ready:rev.ready};
+  return {ch,set,ready:()=>rev.ready}; // ready(): the reverb is made, for offline renders
 }
 // Drums go through the effects, the metronome straight to the master
 function routePlayers(pl,f,master){

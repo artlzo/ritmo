@@ -83,8 +83,12 @@ function midiClickRate(){const r=parseInt(metLastRate,10);return [4,8,16].includ
 // A track whose notes go through the drum map
 function mappedTrack(){
   const t=new Midi.Track(),map=midiNoteMap(),on=t.addNoteOn,off=t.addNoteOff;
-  t.addNoteOn=t.noteOn=function(ch,p,time,vel){return on.call(t,ch,p in map?map[p]:p,time,vel)};
-  t.addNoteOff=t.noteOff=function(ch,p,time,vel){return off.call(t,ch,p in map?map[p]:p,time,vel)};
+  // The engine's triplet and swing steps aren't whole ticks and the writer cuts the rest off, so bars came out
+  // short (a triplet bar by 6%). Carry the rest over to the next event. It also starts with a blank tick (note 60): dropped.
+  let rest=0;
+  const ticks=(p,time)=>{const x=(p===60&&time===1?0:time||0)+rest,n=Math.max(0,Math.round(x));rest=x-n;return n};
+  t.addNoteOn=t.noteOn=function(ch,p,time,vel){return on.call(t,ch,p in map?map[p]:p,ticks(p,time),vel)};
+  t.addNoteOff=t.noteOff=function(ch,p,time,vel){return off.call(t,ch,p in map?map[p]:p,ticks(p,time),vel)};
   return t;
 }
 function midiFileName(){return ((document.getElementById('titleIn').value||'').trim()||'groove')+'.mid'}

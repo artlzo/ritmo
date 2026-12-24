@@ -22,7 +22,9 @@ Read this first in every session, in either app.
 
 ## Now
 
-Last updated 2026-12-22.
+Last updated 2026-12-23.
+
+- **Export audio (PR 47, shipped 2026-12-23).** Web. Share › Export audio… saves the groove as a WAV, with a simple waveform cutter whose handles land on the beats. Same sound as Play (mixer, Sound preset, swing). Import of audio and MIDI was built too, then left out (Arturo: "let's just export"). Fixed on the way: exported MIDI with triplets or swing had bars that were too short. `app/trim.js`.
 
 - **Record with drum pads (PR 45, shipped 2026-12-22).** Web. Arturo wants to play grooves in, like GarageBand and Logic, on his design system's drum pads. Works: count-in, loop, hits snapped to the grid, start over, undo per loop, keys and touch, a timeline to scrub, and looping a measure by its name. Record sits beside Play; Grid and Pads share one toolbar and the same loop. Timing fix (PR 46, shipped 2026-12-23): hits use the touch's own time so 16ths land right on slow phones, and the grid switches to 16ths or triplets when you play them. Open: real MIDI pads or an e-kit. `app/record.js`.
 
