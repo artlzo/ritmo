@@ -9,7 +9,7 @@ const NT={
   kick:[{id:0,ch:'',lb:'Off'},{id:'o',ch:'●',lb:'Normal'},{id:'f',ch:'×',lb:'HH Foot'}]
 };
 const INSTS=[{id:'sticking',lb:'SK',nm:'Stickings'},{id:'hihat',lb:'HH',nm:'Hi-Hat'},{id:'tom1',lb:'T1',nm:'Hi Tom'},{id:'snare',lb:'SN',nm:'Snare'},{id:'tom2',lb:'T2',nm:'Lo Tom'},{id:'kick',lb:'KK',nm:'Kick'}];
-const CYCLE={sticking:[0,'R','L'],hihat:[0,'x','X','o'],tom1:[0,'o'],snare:[0,'o','O','g','x'],tom2:[0,'o'],kick:[0,'o','f']};
+const CLICK_NOTE={sticking:'R',tom1:'o',snare:'o',tom2:'o',kick:'o'}; // what a click adds (hi-hat: hhSound())
 const ROW_OPS={
   sticking:[{lb:'All Off',fn:()=>0},{lb:'Alternate R/L',fn:i=>i%2===0?'R':'L'},{lb:'All R',fn:()=>'R'},{lb:'All L',fn:()=>'L'}],
   hihat:[{lb:'All Off',fn:()=>0},{lb:'All On',fn:()=>hhSound()},{lb:'Downbeats',fn:(i,s)=>i%s===0?hhSound():0},{lb:'Upbeats',fn:(i,s)=>i%s!==0?hhSound():0}],

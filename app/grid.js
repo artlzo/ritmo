@@ -86,11 +86,9 @@ function buildCell(inst,step){
   if(v){cell.dataset.t=v;cell.textContent=charFor(inst,v)}
   cell.addEventListener('click',()=>{
     pushUndo();const cur=S.pattern[inst][step];
-    // Only the snare cycles through articulations on click (GrooveScribe behavior);
-    // every other voice just toggles on/off. Right-click / long-press offers all articulations.
-    let nxt;
-    if(inst==='snare'){const cyc=CYCLE.snare,idx=cyc.indexOf(cur);nxt=cyc[(idx+1)%cyc.length];}
-    else{nxt=cur?0:inst==='hihat'?hhSound():CYCLE[inst][1];}
+    // A click only turns a note on or off, on every row. Accents, ghosts and the
+    // rest are in the right-click / long-press menu.
+    const nxt=cur?0:inst==='hihat'?hhSound():CLICK_NOTE[inst];
     S.pattern[inst][step]=nxt;updateCell(cell,inst,nxt);
     cell.style.transform='scale(0.88)';setTimeout(()=>cell.style.transform='',100);
     renderNotation();refreshPlayModel();

@@ -732,7 +732,7 @@ body.grid-hidden .ly-gridbar{display:none}
 .lay .dock{flex-direction:column;align-items:center;padding:0 0 16px}
 .lay .dock>.grid-outer{max-width:calc(100% - 48px)}
 .lay .grid-wrap{padding-top:12px}
-.lay .grid-wrap:has(.g-meas-x){padding-top:26px} /* room for each measure's ✕ only when there is one */
+.lay .grid-wrap:has(.g-meas-x){padding-top:38px} /* room for each measure's name and ✕, 12px clear of the toolbar */
 body.grid-hidden.lay .dock{padding:0;border-top-color:var(--brd);box-shadow:var(--sh-dock)}
 .gt{align-self:stretch;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--sp-2);height:48px;padding:0 var(--sp-3);border-bottom:1px solid var(--brd-lt);flex-shrink:0}
 body.grid-hidden .gt{border-bottom-color:transparent}

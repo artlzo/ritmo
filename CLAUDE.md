@@ -154,7 +154,8 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   it (Arturo rejected a stacked phone grid). The notation DOES stack (the sheet
   is at most 800px wide, so in practice 1 measure per line). On desktop the staff lines up with the grid
   (`gridGeom()`/`alignNotation()`: starts at the first cell, measure width =
-  grid measure width); on a phone it fills the screen width. Long-press a
+  grid measure width); on a phone it fills the screen width. A click turns a note
+  on or off on every row (Arturo 2026-12-24: the snare no longer cycles); right-click / long-press a
   cell = articulation menu.
 
 **Do not edit the engine JS** (`engine/`) — the whole premise is a new shell
