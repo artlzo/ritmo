@@ -52,6 +52,7 @@ function wireControls(){
   document.getElementById('printBtn').addEventListener('click',()=>window.print());
   document.getElementById('dlBtn').addEventListener('click',downloadSVG);
   document.getElementById('midiBtn').addEventListener('click',openMidiDialog);
+  document.getElementById('audioBtn').addEventListener('click',openAudioExport);
   document.getElementById('videoBtn').addEventListener('click',openVideoDialog);
   document.getElementById('copyPngBtn').addEventListener('click',copyPNG);
 
@@ -75,6 +76,7 @@ function setBpm(v){
   const bv=document.getElementById('bpmV'); if(bv)bv.value=S.bpm;
   const bd=document.getElementById('bpmDisp'); if(bd)bd.textContent=S.bpm;
   if(audioReady)Tone.getTransport().bpm.value=S.bpm;
+  trkRate(S.bpm);
 }
 
 /* ═══ TOOLBAR POPOVER CONTROLS ═══ */

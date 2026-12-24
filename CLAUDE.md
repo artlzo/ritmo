@@ -19,7 +19,7 @@ groove → copy the notation to clipboard → paste into Figma.
   (layouts.js), which maps Ritmo's few own names (groove, practice, toms…) to Lucide ones.
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
   `state` → `glyphs` → `notation` → `audio` → `uisound` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
-  `library` → `export` → `midi` → `video` → `onboarding` → `layouts` → `record` → `practicemode` → `about` → `learn` → `main` (`main` calls `init()`). Top-level code in a
+  `library` → `export` → `midi` → `video` → `track` → `trim` → `import` → `onboarding` → `layouts` → `record` → `practicemode` → `about` → `learn` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
 - `engine/` — Groove Scribe's `groove_utils.js`, `abc2svg-1.js`, `jsmidgen.js`,
@@ -56,6 +56,12 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   come from the engine's `GU.MIDI_from_HH_Snare_Kick_Arrays`, one measure at a time like
   `create_MIDIURLFromGrooveData`; Ritmo adds tempo/time-sig events and
   remaps note numbers on a wrapped `Midi.Track`.
+- **Audio and MIDI in / out** (2026-12-24): **Import** (`app/import.js`, Library › Import or drop a file): MIDI → `parseMidi()` → `impRead()`
+  (finds the grid, triplets, swing, accents, ghosts) → the grid; over 8 bars it asks which. Audio → the cutter. **The cutter** (`app/trim.js`,
+  `makeTrimmer()`) is shared by Export audio (Share; `renderGroove()` plays through the real players, mixer, Sound preset and swing in
+  `Tone.Offline`, saves WAV) and Import audio (`findTempo()`, bars drawn from the start handle; Save clip or Play along). **Track** (`app/track.js`):
+  the clip that plays along, looped by whole bars, in the editor, recording and practice mode (`trkBegin/trkRate/trkEnd`); it follows the tempo by
+  speed (pitch moves too); own mixer strip; kept in IndexedDB. MIDI export carries tick remainders over (`mappedTrack()`): the engine's triplet bars came out 6% short.
 - **Divisions**: `spm/spb` derive from `GU.calc_notes_per_measure` (triplets +
   time sigs accurate); toolbar Subdivision popover = note value × Straight/Triplets.
 - **Controls**: tempo/time-sig/subdivision/metronome live in **toolbar popovers**

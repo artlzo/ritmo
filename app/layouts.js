@@ -30,6 +30,7 @@ function wireLayouts(){
   gridExtras();
   buildRecord();
   buildSettings();
+  wireImport();
   const _sync=syncControls; syncControls=function(){_sync();syncLayout()};
   syncLayout();
   syncPractice();
@@ -198,7 +199,7 @@ function buildTopbar(){
   const acts=lq('#pop-export .pop-acts'),cp=lq('#copyPngBtn');
   cp.className='pop-act';acts.insertBefore(cp,acts.firstChild);
   lq('#shareBtn').classList.add('ly-gone'); // no Copy link
-  [[cp,'copy','Copy image'],[lq('#printBtn'),'printer','Print'],[lq('#dlBtn'),'download','Download SVG'],[lq('#midiBtn'),'file-music','Export MIDI…'],[lq('#videoBtn'),'video','Record video…']]
+  [[cp,'copy','Copy image'],[lq('#printBtn'),'printer','Print'],[lq('#dlBtn'),'download','Download SVG'],[lq('#midiBtn'),'file-music','Export MIDI…'],[lq('#audioBtn'),'file-audio','Export audio…'],[lq('#videoBtn'),'video','Record video…']]
     .forEach(([b,ic,lb])=>{b.innerHTML=ico(ic)+`<span>${lb}</span>`;b.classList.add('pop-ico')});
   cp.addEventListener('click',()=>closePops(null));
   acts.insertBefore(mk('div','pop-div'),cp.nextSibling);
@@ -424,7 +425,7 @@ function renderLibList(){
   const grp=(nm,n)=>{const h=mk('div','ly-lib-grp',`<span>${nm}</span>`+(n!=null?`<span class="ly-lib-ct">${n}</span>`:''));L.appendChild(h)};
   const mine=savedGrooves();
   grp('My grooves',mine.length||null);
-  if(LY.saveInList) L.lastChild.appendChild(LY.save); // E: Save on the My grooves line
+  if(LY.saveInList) L.lastChild.append(...(LY.imp?[LY.imp]:[]),LY.save); // Import and Save on the My grooves line
   if(!mine.length) L.appendChild(mk('div','ly-lib-empty','Save the groove you’re working on and it shows up here.'));
   mine.forEach((g,i)=>L.appendChild(libCard('my:'+g.id,g,i+1,{load:()=>loadSaved(g),menu:[
     ['Save changes here',()=>{LY.active='my:'+g.id;saveCurrent()}],
@@ -544,7 +545,7 @@ function studioTips(){
   tip(q('#mixBtn'),'Mixer','Volume for each drum and the click');
   tip(LY.pmo,'Practice mode','The groove full screen, with loop and speed trainer','P');
   tip(LY.libBtn,'Library','Your saved grooves and examples');
-  tip(q('#exportBtn'),'Share and export','Copy image, print, SVG, MIDI or video');
+  tip(q('#exportBtn'),'Share and export','Copy image, print, SVG, MIDI, audio or video');
   tip(LY.gear,'Settings','Theme, accent, staff lines and sounds');
   tip(LY.save,'Save','Adds this groove to My grooves');
   dyn(q('#dockTab'),()=>gridHidden?['Show grid','Back to editing']:['Hide grid','More room for the notation']);
