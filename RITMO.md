@@ -24,6 +24,8 @@ Read this first in every session, in either app.
 
 Last updated 2026-12-24.
 
+- **New onboarding tour (2026-12-24).** Web. Arturo: the tour was broken and didn't cover everything. Its highlight drew one box around Play and the time signature, which no longer sit together. Now: a welcome card and six short steps (write, feel, hear, play it in on the pads, practice, share), each lighting only the controls it's about. You can add notes, press Play and hit the pads during the tour. Settings › Learn has a Take the tour button. `app/onboarding.js`.
+
 - **Snare clicks are on/off (2026-12-24).** Web. Arturo: a click on a snare cell adds or removes a normal note, like every other row; accent, ghost, cross stick and buzz are in the right-click (long-press) menu. Measure names and their ✕ sit 12px below the grid toolbar instead of touching it.
 
 - **More control over Record video (PR 48, shipped 2026-12-24).** Web. Arturo wants to set the background and leave out the timing details, without turning it into a clip editor. Background: light, dark, four colors, any color, or your own picture. Show: title, author, tempo, time signature (also on the staff), subdivision, grid, beat numbers and the Ritmo name, each on or off. The dialog now uses compact rows and a close X like Export audio. Then (Arturo: "how can you make it better?"): the sound now has swing, the Sound preset and the metronome's own click (Export audio's render), and the playhead swings with it; Size Large (default) shows one bar at a time about 60% bigger, Regular shows every bar; vertical videos keep clear of the Reels, TikTok and Shorts buttons. Next ideas: hear the preview, position / blur / darken the picture. `app/video.js`.
