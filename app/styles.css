@@ -977,14 +977,25 @@ body.grid-hidden .gt-fold [data-icon]{transform:rotate(180deg)}
 .st-ico{width:16px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round}
 .gt-tog[hidden]{display:none}
 /* Record video dialog (app/video.js): the preview on the left, the choices on the right; stacked on phones */
-.vid-dlg{width:760px;flex-direction:row;align-items:stretch;gap:20px;max-height:calc(100dvh - 14vh - 16px);overflow:auto}
+.vid-dlg{width:800px;outline:none;flex-direction:row;align-items:stretch;gap:20px;max-height:calc(100dvh - 14vh - 16px);overflow:auto}
 .vid-prev{flex:0 0 280px;display:flex;align-items:center;justify-content:center;padding:16px;border-radius:var(--r);background:var(--bg-c)}
 .vid-prev[data-fmt="1x1"],.vid-prev[data-fmt="16x9"]{flex-basis:340px}
 .vid-cv{display:block;max-width:100%;max-height:440px;border-radius:4px;box-shadow:var(--sh-md),0 0 0 1px var(--card-edge)}
 .vid-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--sp-4)}
-.vid-dlg .seg{margin:0}
-.vid-dlg .ly-fld[hidden]{display:none}
-.vid-hint{font-size:var(--fs-xs);line-height:var(--lh-xs);color:var(--mut)}
+.vid-side .st-x:disabled{opacity:.4;cursor:default}
+.vid-show{align-items:start!important}
+.vid-show .gp-l{line-height:28px}
+.vid-show,.vid-side .gp-row:has(.vid-sws){padding:6px 0}
+.vid-chips [hidden]{display:none}
+/* background swatches: round, the picked one ringed, like the accents in Settings */
+.vid-sws{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.vid-sw{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:var(--c,var(--bg-c)) center/cover;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 16%,transparent);color:var(--sec);font-size:14px;cursor:pointer}
+.vid-sw:hover{color:var(--pri)}
+.vid-sw.on{outline:2px solid var(--pri);outline-offset:2px}
+.vid-sw[data-tone="dark"]{color:#fff}.vid-sw[data-tone="light"]{color:#000}
+.vid-sw.has i,.vid-sw.has svg{opacity:0}
+.vid-sw input[type=color]{position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:0;cursor:pointer}
+.vid-sw:has(input:focus-visible){outline:2px solid var(--brd-h);outline-offset:2px}
 .vid-f{gap:var(--sp-2);align-items:center;margin-top:auto}
 .vid-len{margin-right:auto;font-size:var(--fs-xs);color:var(--mut);font-variant-numeric:tabular-nums}
 .vid-dlg .ly-primary:disabled{opacity:1;cursor:progress}
@@ -992,6 +1003,14 @@ body.grid-hidden .gt-fold [data-icon]{transform:rotate(180deg)}
   .vid-dlg{flex-direction:column}
   .vid-prev,.vid-prev[data-fmt]{flex:none;padding:12px}
   .vid-cv{max-height:30vh}
+  /* title and X on top, then the preview; the swatches and chips get the whole width under their label */
+  .vid-side{display:contents}
+  .vid-side .tr-head{order:-1;margin-bottom:-8px}
+  .vid-side .gp-row{min-height:44px}
+  .vid-show,.vid-side .gp-row:has(.vid-sws){grid-template-columns:minmax(0,1fr)!important;gap:var(--sp-1)}
+  .vid-side .vid-show{min-height:0}
+  .vid-sws{gap:var(--sp-2) 10px;padding:4px 2px}
+  .vid-sw{width:30px;height:30px}
   .vid-f{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:var(--sp-3) 20px 20px;background:var(--surf)}
 }
 

@@ -168,10 +168,11 @@ function trimSwitch(label,on){
 
 /* ═══ EXPORT AUDIO ═══ */
 // The groove through the very same players, mixer, Sound preset, swing and click as Play, rendered offline.
+// lead = seconds of count-in before it: a click on every beat of one bar.
 // Returns {buf, beat: seconds, end: where the last bar ends}
-async function renderGroove({reps,click}){
+async function renderGroove({reps,click,lead=0,rate=44100}){
   initAudio();await Tone.loaded();
-  const pm=vidModel(),bpm=S.bpm,dur=reps*pm.len*pm.stepSec,TAIL=4;
+  const pm=vidModel(),bpm=S.bpm,dur=lead+reps*pm.len*pm.stepSec,TAIL=4;
   const bufs={};Object.keys(SAMPLE_FILES).forEach(k=>{bufs[k]=players.player(k).buffer});
   const out=await Tone.Offline(async()=>{
     Tone.getTransport().bpm.value=bpm;
@@ -182,14 +183,15 @@ async function renderGroove({reps,click}){
     players=pl;metOut=master;metSyn=null;PM=pm;S.met=click?metLastRate:'off';
     try{
       applyMix();
+      if(lead) for(let b=0;b<S.tsNum;b++) metClick(b||!MET.accent?'beat':'acc',b*lead/S.tsNum);
       for(let i=0;i<reps*pm.len;i++){
-        const j=i%pm.len,t=i*pm.stepSec+trSwing(j,pm);
+        const j=i%pm.len,t=lead+i*pm.stepSec+trSwing(j,pm);
         INSTS.forEach(x=>{if(x.id==='sticking'||(!S.showToms&&(x.id==='tom1'||x.id==='tom2')))return;trig(x.id,pm.v[x.id][j],t)});
         trigMet(j,t);
       }
     }finally{[players,metOut,metSyn,PM,S.met]=was}
     await f.ready();
-  },dur+TAIL,2,44100);
+  },dur+TAIL,2,rate);
   const buf=out.get();
   // the ring of the last hits, without the silence after it
   let n=buf.length;const L=buf.getChannelData(0),R=buf.getChannelData(1),min=Math.ceil(dur*buf.sampleRate);
