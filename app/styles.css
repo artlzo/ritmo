@@ -1649,26 +1649,27 @@ body.pmo-on{overflow:hidden}
 }
 
 /* ─── TRANSCRIBE ─── (app/transcribe.js) the recording over the paper: the song small, the part you're in big with its
-   tags, then what you do with them. Everything sits in the sheet's column, like the bars. */
+   tags, then what you do with them. Same column and edges as the bars above and below: a 36px button puts its icon 9px in, and
+   text, wave and tags start there too. Gaps you see: 22 between buttons, 17 around a divider and beside a tray (tighter on a phone). */
 .tx,.tx-empty,.tx-hint{display:none}
-.tx-on .tx{display:flex;flex-direction:column;gap:var(--sp-2);flex-shrink:0;padding:var(--sp-2) max(12px,calc((100% - var(--col,100%)) / 2)) var(--sp-2);background:var(--bg);border-bottom:1px solid var(--brd);position:relative;z-index:21;user-select:none;-webkit-user-select:none}
+.tx-on .tx{display:flex;flex-direction:column;gap:var(--sp-2);flex-shrink:0;padding:var(--sp-2) max(12px,calc((100% - var(--col,100%)) / 2));background:var(--bg);border-bottom:1px solid var(--brd);position:relative;z-index:21;user-select:none;-webkit-user-select:none}
 .tx-row{display:flex;align-items:center;gap:var(--sp-1);min-height:36px;min-width:0}
 .lay-e .tx-row .gt-b,.lay-e .tx-acts .gt-b{width:36px;height:36px;min-width:36px;flex:none}
-.lay-e .tx-row .gt-b:has(span),.lay-e .tx-acts .gt-b{width:auto;padding:0 10px 0 8px}
+.lay-e .tx-row .gt-b:has(span),.lay-e .tx-acts .gt-b{width:auto;padding:0 9px}
 .lay-e .ly-playbar .ly-tx.lit,.lay-e .tx-row .gt-tog.lit{color:var(--on-ink)}
-.tx-name{display:inline-flex;align-items:center;gap:6px;min-width:0;height:36px;margin-left:-8px;margin-right:auto;padding:0 8px;border:0;border-radius:var(--r);background:none;color:var(--pri);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-medium);cursor:pointer}
+.tx-name{display:inline-flex;align-items:center;gap:6px;min-width:0;height:36px;margin-right:auto;padding:0 9px;border:0;border-radius:var(--r);background:none;color:var(--pri);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-medium);cursor:pointer}
 .tx-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tx-name [data-icon]{font-size:var(--ico-xs);color:var(--mut);flex:none}
 .tx-name:hover{background:var(--hov-soft)}
-.tx-ctl{display:flex;align-items:center;gap:var(--sp-2);flex:none;margin-right:var(--sp-1)}
+.tx-ctl{display:flex;align-items:center;gap:var(--sp-2);flex:none}
+.tx .tx-seg+.tx-seg{margin-left:9px}
 .tx .tx-seg{display:inline-flex;flex:none;height:30px;padding:2px;margin:0}
 .tx .tx-seg .seg-b{flex:none;padding:0 10px;font-size:var(--fs-xs)}
-.tx-top>.gt-b:last-child{margin-right:-9px}
-.tx-ov{position:relative;height:24px;cursor:pointer;touch-action:none}
+.tx-ov{position:relative;height:24px;margin:0 9px;cursor:pointer;touch-action:none}
 .tx-ov canvas{display:block;width:100%;height:100%}
 .tx-view{position:absolute;top:-1px;bottom:-1px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--brd-h);background:var(--hov-soft);pointer-events:none}
 .tx-ovh{position:absolute;top:0;bottom:0;width:1px;background:var(--on-ink);pointer-events:none}
-.tx-big{position:relative;overflow:hidden}
+.tx-big{position:relative;margin:0 9px;overflow:hidden}
 .tx-lane{position:relative;height:28px;overflow:hidden}
 .tx-cv{display:block;width:100%;height:84px;cursor:pointer;touch-action:none}
 .tx-head{position:absolute;top:28px;bottom:0;left:0;width:2px;margin-left:-1px;background:var(--on-ink);pointer-events:none}
@@ -1684,12 +1685,12 @@ body.pmo-on{overflow:hidden}
 .tx-tag:focus-visible{outline:2px solid var(--on-ink);outline-offset:-2px}
 .tx-edit{display:flex;align-items:center;gap:var(--sp-1);min-width:0}
 .tx-edit.off{visibility:hidden}
-.tx-nm{width:120px;min-width:0;height:28px;padding:0 8px;border:1px solid transparent;border-radius:var(--r);background:none;color:var(--pri);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-medium);outline:none}
+.tx-nm{width:80px;min-width:0;max-width:200px;height:28px;padding:0 8px;text-overflow:ellipsis;border:1px solid transparent;border-radius:var(--r);background:none;color:var(--pri);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-medium);outline:none}
 .tx-nm:hover:not(:disabled){border-color:var(--brd)}.tx-nm:focus{border-color:var(--brd-h);background:var(--surf)}
-.tx-edit .gp-stp{margin-right:var(--sp-1);flex:none}
+.tx-edit .gp-stp{margin:0 var(--sp-1);flex:none}
 .tx-edit .tx-bars{min-width:60px}
-.tx-add{color:var(--pri)}.tx-act>.tx-add:first-child{margin-left:-8px}
-.tx-zoom{display:flex;margin-left:auto;margin-right:-9px}
+.tx-add{color:var(--pri)}
+.tx-zoom{display:flex;gap:var(--sp-1);margin-left:auto}
 .tx.busy .tx-big,.tx-drop.busy{opacity:.5;transition:opacity .15s .15s}
 /* no song yet, and nothing picked */
 .tx-empty-on .tx,.tx-none .dock,.tx-none .desk{display:none!important}
@@ -1720,19 +1721,19 @@ body.pmo-on{overflow:hidden}
 .tx-line{margin-bottom:12px;break-inside:avoid}
 .tx-line>svg{display:block;width:100%;height:auto}
 @media(max-width:640px){
-  .tx-on .tx{gap:6px;padding:4px 12px}
+  .tx-on .tx{gap:6px;padding:4px 8px}
   .lay-e .ly-tx{display:none}
-  .tx-top{flex-wrap:wrap}.tx-name{flex:1;margin-right:0;justify-content:flex-start}
-  .tx-ctl{order:9;width:100%;margin:0;gap:4px;justify-content:space-between}.tx .tx-seg .seg-b{padding:0 7px}.lay-e .tx-ctl .gt-b{width:32px;min-width:32px;margin-right:-7px}
+  .tx-top{flex-wrap:wrap;row-gap:0}.tx-top>.gt-sep{display:none}.tx-name{flex:1;margin-right:0;justify-content:flex-start}
+  .tx-ctl{order:9;width:100%;padding-left:9px;gap:0;justify-content:space-between}.tx .tx-seg+.tx-seg{margin:0}.tx .tx-seg .seg-b{padding:0 7px}.lay-e .tx-ctl .gt-b{margin-left:-9px}
   .lay-e .tx-row .tx-full{width:36px;padding:0}.tx-full span,.tx-zoom{display:none}
   .tx-ov{height:18px}.tx-cv{height:60px}
-  .tx-act .gt-sep{margin:0 2px}.tx-act{gap:0}.tx-nm{width:auto;flex:1}.tx-edit{flex:1;gap:0}.tx-edit .tx-bars{min-width:44px}
-  .lay-e .tx-row .tx-add:has(span){padding:0 6px 0 4px;gap:3px}.tx-act>.tx-add:first-child{margin-left:-4px}
-  .tx-edit .gt-b:last-child{margin-right:-9px}
+  .tx-act{gap:0}.tx-act .gt-sep{margin:0 4px}.tx-nm{flex:0 1 auto}.tx-edit{flex:1;gap:0}.tx-edit .gp-stp{margin:0 4px 0 auto}.tx-edit .tx-bars{min-width:32px}.tx-bars span{display:none}
+  .lay-e .tx-row .tx-add:has(span){padding:0 8px;gap:4px}.lay-e .tx-act>.tx-add:first-child{padding-left:9px}
   .tx-on .desk{padding-top:8px}
   .tx-paper{padding:28px 14px 40px}
   .tx-acts .gt-b span{display:none}.lay-e .tx-acts .gt-b{width:36px;padding:0}
 }
+@media(max-width:380px){.tx .tx-seg .seg-b{padding:0 5px}.lay-e .tx-row .tx-add:has(span){padding:0 6px;gap:2px}.tx-act .gt-sep{display:none}.tx-edit .tx-bars{min-width:24px}}
 @media print{
   .tx,.tx-hint,.tx-empty{display:none!important}
   html:has(.tx-print),body.tx-print{height:auto;overflow:visible}

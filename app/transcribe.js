@@ -319,7 +319,7 @@ function buildTranscribe(){
   E.close=txBtn('gt-b','x','',()=>closeTranscribe());
   const ctl=mk('div','tx-ctl');E.loop=txBtn('gt-b gt-tog','repeat','',()=>{TX.loop=!TX.loop;txSync();if(TX.playing) txResched()});
   ctl.append(E.hear,E.speed,E.loop);
-  top.append(E.name,ctl,E.full,E.close);
+  top.append(E.name,ctl,mk('span','gt-sep'),E.full,E.close);
   // the whole song, small
   E.ov=mk('div','tx-ov');E.ovc=mk('canvas');E.view=mk('i','tx-view');E.ovh=mk('i','tx-ovh');E.ov.append(E.ovc,E.view,E.ovh);
   // the part you're in, with its tags
@@ -330,6 +330,7 @@ function buildTranscribe(){
   E.edit=mk('div','tx-edit');
   E.nm=mk('input','tx-nm');E.nm.type='text';E.nm.maxLength=24;E.nm.setAttribute('aria-label','Name of this part');E.nm.autocomplete='off';
   E.nm.addEventListener('change',()=>{const p=TX.part&&txPart(TX.part),v=E.nm.value.trim();if(p&&v&&v!==p.nm){txPush();p.nm=v;txChanged()}txSync()});
+  E.nm.addEventListener('input',txFitName);
   E.nm.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();E.nm.blur()}});
   const stp=mk('div','gp-stp');E.less=mk('button','',ico('minus'));E.more=mk('button','',ico('plus'));E.bars=mk('span','gp-stp-v tx-bars');
   E.less.type=E.more.type='button';E.less.setAttribute('aria-label','One bar shorter');E.more.setAttribute('aria-label','One bar longer');
@@ -474,13 +475,18 @@ function txSync(){
   const S_=txSecs(),s=S_.find(x=>x.tag.id===TX.sel);
   E.edit.classList.toggle('off',!s);E.full.disabled=!S_.some(x=>x.part);
   if(document.activeElement!==E.nm) E.nm.value=s?(s.part?s.part.nm:'No drums'):'';
-  E.nm.disabled=!s||!s.part;E.bars.textContent=s?s.bars+(s.bars>1?' bars':' bar'):'–';
+  txFitName();E.nm.disabled=!s||!s.part;E.bars.innerHTML=s?`${s.bars}<span>&nbsp;${s.bars>1?'bars':'bar'}</span>`:'–';
   const nx=s&&S_[s.i+1];E.less.disabled=!s||s.bars<2;E.more.disabled=!nx||nx.t1-nx.t0<s.barS*1.5;
   E.loop.disabled=E.menu.disabled=!s;E.loop.classList.toggle('lit',TX.loop);E.loop.setAttribute('aria-pressed',TX.loop);
   const touch=matchMedia('(hover:none)').matches;
   E.hint.innerHTML=!S_.length?`<b>Play the song. When the drums come in, press ${touch?'+ Groove':'<kbd>G</kbd>'}.</b><span>Press it again wherever the groove changes, and ${touch?'+ Fill':'<kbd>F</kbd>'} at a fill. Then write what you hear, part by part.</span>`
     :s?'<b>No drums here.</b>':'<b>Pick a part above to write it.</b>';
   if(LY.refHist) LY.refHist();
+}
+// the name field is as wide as its name, so what follows it keeps the same gap
+function txFitName(){
+  const n=TX.els.nm,c=txFitName.c||(txFitName.c=document.createElement('canvas').getContext('2d')),f=getComputedStyle(n);
+  c.font=`${f.fontWeight} ${f.fontSize} ${f.fontFamily}`;n.style.width=Math.max(40,Math.ceil(c.measureText(n.value).width)+19)+'px';
 }
 function txTagMenu(btn){
   const t=txTag(TX.sel);if(!t) return;
