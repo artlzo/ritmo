@@ -1647,3 +1647,97 @@ body.pmo-on{overflow:hidden}
   .tr-dlg{max-height:calc(100dvh - 12vh - 16px)}
   .tr-rows .gp-row{min-height:44px}
 }
+
+/* ─── TRANSCRIBE ─── (app/transcribe.js) the recording over the paper: the song small, the part you're in big with its
+   tags, then what you do with them. Everything sits in the sheet's column, like the bars. */
+.tx,.tx-empty,.tx-hint{display:none}
+.tx-on .tx{display:flex;flex-direction:column;gap:var(--sp-2);flex-shrink:0;padding:var(--sp-2) max(12px,calc((100% - var(--col,100%)) / 2)) var(--sp-2);background:var(--bg);border-bottom:1px solid var(--brd);position:relative;z-index:21;user-select:none;-webkit-user-select:none}
+.tx-row{display:flex;align-items:center;gap:var(--sp-1);min-height:36px;min-width:0}
+.lay-e .tx-row .gt-b,.lay-e .tx-acts .gt-b{width:36px;height:36px;min-width:36px;flex:none}
+.lay-e .tx-row .gt-b:has(span),.lay-e .tx-acts .gt-b{width:auto;padding:0 10px 0 8px}
+.lay-e .ly-playbar .ly-tx.lit,.lay-e .tx-row .gt-tog.lit{color:var(--on-ink)}
+.tx-name{display:inline-flex;align-items:center;gap:6px;min-width:0;height:36px;margin-left:-8px;margin-right:auto;padding:0 8px;border:0;border-radius:var(--r);background:none;color:var(--pri);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-medium);cursor:pointer}
+.tx-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-name [data-icon]{font-size:var(--ico-xs);color:var(--mut);flex:none}
+.tx-name:hover{background:var(--hov-soft)}
+.tx-ctl{display:flex;align-items:center;gap:var(--sp-2);flex:none;margin-right:var(--sp-1)}
+.tx .tx-seg{display:inline-flex;flex:none;height:30px;padding:2px;margin:0}
+.tx .tx-seg .seg-b{flex:none;padding:0 10px;font-size:var(--fs-xs)}
+.tx-top>.gt-b:last-child{margin-right:-9px}
+.tx-ov{position:relative;height:24px;cursor:pointer;touch-action:none}
+.tx-ov canvas{display:block;width:100%;height:100%}
+.tx-view{position:absolute;top:-1px;bottom:-1px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--brd-h);background:var(--hov-soft);pointer-events:none}
+.tx-ovh{position:absolute;top:0;bottom:0;width:1px;background:var(--on-ink);pointer-events:none}
+.tx-big{position:relative;overflow:hidden}
+.tx-lane{position:relative;height:28px;overflow:hidden}
+.tx-cv{display:block;width:100%;height:84px;cursor:pointer;touch-action:none}
+.tx-head{position:absolute;top:28px;bottom:0;left:0;width:2px;margin-left:-1px;background:var(--on-ink);pointer-events:none}
+.tx-tag{position:absolute;top:0;height:26px;display:flex;align-items:center;gap:6px;padding:0 8px;overflow:hidden;border:0;border-radius:var(--r);background:var(--bg-c);color:var(--pri);font:inherit;font-size:var(--fs-xs);font-weight:var(--fw-medium);white-space:nowrap;text-align:left;cursor:pointer;touch-action:none}
+.tx-tag small{font-size:inherit;font-weight:var(--fw-normal);color:var(--mut)}
+.tx-tag:hover{background:var(--bg-ch)}
+.tx-tag.fill{box-shadow:inset 0 0 0 1px var(--brd-h);background:var(--surf)}
+.tx-tag.rest{background:none;color:var(--mut);box-shadow:inset 0 0 0 1px var(--brd)}
+.tx-tag.on,.tx-tag.on:hover{background:var(--pri);color:var(--on-pri);box-shadow:none}
+.tx-tag.on small{color:inherit;opacity:.7}
+.tx-tag::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;cursor:ew-resize}
+.tx-lane.drag,.tx-lane.drag *{cursor:ew-resize}
+.tx-tag:focus-visible{outline:2px solid var(--on-ink);outline-offset:-2px}
+.tx-edit{display:flex;align-items:center;gap:var(--sp-1);min-width:0}
+.tx-edit.off{visibility:hidden}
+.tx-nm{width:120px;min-width:0;height:28px;padding:0 8px;border:1px solid transparent;border-radius:var(--r);background:none;color:var(--pri);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-medium);outline:none}
+.tx-nm:hover:not(:disabled){border-color:var(--brd)}.tx-nm:focus{border-color:var(--brd-h);background:var(--surf)}
+.tx-edit .gp-stp{margin-right:var(--sp-1);flex:none}
+.tx-edit .tx-bars{min-width:60px}
+.tx-add{color:var(--pri)}.tx-act>.tx-add:first-child{margin-left:-8px}
+.tx-zoom{display:flex;margin-left:auto;margin-right:-9px}
+.tx.busy .tx-big,.tx-drop.busy{opacity:.5;transition:opacity .15s .15s}
+/* no song yet, and nothing picked */
+.tx-empty-on .tx,.tx-none .dock,.tx-none .desk{display:none!important}
+.tx-empty-on .tx-empty{display:flex;flex-direction:column;align-items:center;gap:var(--sp-4);flex:1;min-height:0;overflow:auto;padding:max(24px,12vh) 16px 24px;background:var(--desk)}
+.tx-drop{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;align-items:center;gap:4px 10px;width:min(480px,100%);min-height:180px;flex:none;border:1px dashed var(--brd-h);border-radius:10px;background:var(--bg);color:var(--pri);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-medium);cursor:pointer}
+.tx-drop:hover{border-color:var(--mut)}
+.tx-drop [data-icon]{font-size:20px}
+.tx-drop small{grid-column:1/-1;text-align:center;font-size:var(--fs-xs);font-weight:var(--fw-normal);color:var(--mut)}
+.tx-songs{width:min(480px,100%)}
+.tx-songs .ly-fld-l{display:block;margin:0 0 4px 8px;font-size:var(--fs-xs);color:var(--mut)}
+.tx-songs .lib-item{justify-content:space-between;gap:12px;min-height:36px}.tx-songs .lib-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-songs small{font-size:var(--fs-xs);color:var(--mut);flex:none}
+.tx-on.tx-none:not(.tx-empty-on) .tx-hint{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-2);flex:1;padding:24px;background:var(--desk);text-align:center;font-size:var(--fs-sm);line-height:var(--lh-sm);color:var(--mut)}
+.tx-hint b{font-size:var(--fs-base);font-weight:var(--fw-medium);color:var(--pri)}
+.tx-hint span{max-width:44ch}
+.tx-hint kbd{display:inline-block;min-width:22px;padding:0 6px;border:1px solid var(--brd);border-radius:4px;background:var(--surf);color:var(--pri);font:inherit;font-weight:var(--fw-medium);text-align:center}
+/* what belongs to the editor alone waits outside */
+.tx-on .gt-left>.gt-sep:has(+.rec-sw),.tx-on .rec-b,.tx-on .rec-sw,.tx-on #practiceBtn,.tx-on .tb-ctrl:has(>#libBtn),.tx-on .tb-ctrl:has(>#exportBtn),.tx-on .sp-pick,.tx-on .ly-pbmore .pb-row:nth-child(-n+3){display:none!important}
+.tx-on .desk{padding-top:20px}
+/* the full sheet */
+.tx-sheet{position:fixed;inset:0;z-index:900;overflow:auto;background:var(--desk);color:var(--pri);outline:none}
+.tx-sheet .ln-bar-in{max-width:832px}
+.tx-acts{display:flex;gap:4px;margin-right:-10px}.tx-acts .gt-b{color:var(--pri)}
+.tx-paper{width:min(800px,calc(100% - 24px));min-height:calc(100vh - 100px);margin:20px auto 40px;padding:48px 36px 64px;background:#fff;color:#111;box-shadow:var(--sh-sheet);border-radius:4px}
+.tx-paper h1{font:400 24px/32px Georgia,serif;text-align:center}
+.tx-by{font:italic 14px/22px Georgia,serif;text-align:center}
+.tx-tempo{margin:16px 0 12px;font-size:13px;font-weight:var(--fw-medium)}
+.tx-line{margin-bottom:12px;break-inside:avoid}
+.tx-line>svg{display:block;width:100%;height:auto}
+@media(max-width:640px){
+  .tx-on .tx{gap:6px;padding:4px 12px}
+  .lay-e .ly-tx{display:none}
+  .tx-top{flex-wrap:wrap}.tx-name{flex:1;margin-right:0;justify-content:flex-start}
+  .tx-ctl{order:9;width:100%;margin:0;gap:4px;justify-content:space-between}.tx .tx-seg .seg-b{padding:0 7px}.lay-e .tx-ctl .gt-b{width:32px;min-width:32px;margin-right:-7px}
+  .lay-e .tx-row .tx-full{width:36px;padding:0}.tx-full span,.tx-zoom{display:none}
+  .tx-ov{height:18px}.tx-cv{height:60px}
+  .tx-act .gt-sep{margin:0 2px}.tx-act{gap:0}.tx-nm{width:auto;flex:1}.tx-edit{flex:1;gap:0}.tx-edit .tx-bars{min-width:44px}
+  .lay-e .tx-row .tx-add:has(span){padding:0 6px 0 4px;gap:3px}.tx-act>.tx-add:first-child{margin-left:-4px}
+  .tx-edit .gt-b:last-child{margin-right:-9px}
+  .tx-on .desk{padding-top:8px}
+  .tx-paper{padding:28px 14px 40px}
+  .tx-acts .gt-b span{display:none}.lay-e .tx-acts .gt-b{width:36px;padding:0}
+}
+@media print{
+  .tx,.tx-hint,.tx-empty{display:none!important}
+  html:has(.tx-print),body.tx-print{height:auto;overflow:visible}
+  .tx-print>*:not(.tx-sheet){display:none!important}
+  .tx-print .tx-sheet{position:static;overflow:visible;background:none}
+  .tx-print .tx-sheet .ln-bar{display:none}
+  .tx-print .tx-paper{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}
+}

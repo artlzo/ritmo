@@ -76,7 +76,8 @@ function snap(){return {p:clonePat(),div:S.div,tsNum:S.tsNum,tsDen:S.tsDen,measu
 let editRev=0; // bumps on every change; tells changeGrid() whether the groove was edited since
 function pushUndo(){undoStack.push(snap());if(undoStack.length>80)undoStack.shift();redoStack=[];editRev++}
 function restoreHist(h){S.pattern=h.p;S.div=h.div;S.tsNum=h.tsNum;S.tsDen=h.tsDen;S.measures=h.measures;editRev++;syncAll()}
-function undo(){if(undoStack.length){redoStack.push(snap());restoreHist(undoStack.pop())}}
+function undo(){if(!undoStack.length&&TX.open) return txUndo(); // transcribing: then the tags
+  if(undoStack.length){redoStack.push(snap());restoreHist(undoStack.pop())}}
 function redo(){if(redoStack.length){undoStack.push(snap());restoreHist(redoStack.pop())}}
 
 // Changing subdivision or time signature re-places every note by its beat

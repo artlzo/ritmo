@@ -53,7 +53,7 @@ function restoreGroove(){
   ['#titleIn','#authorIn'].forEach(q=>lq(q).addEventListener('input',saveGrooveSoon));
   wireSheet();
 }
-function saveGrooveSoon(){clearTimeout(LY.saveT2);LY.saveT2=setTimeout(()=>{try{localStorage.setItem(GROOVE_KEY,JSON.stringify(grooveNow()));saveSheet()}catch(e){}},150)}
+function saveGrooveSoon(){if(TX.open) return txGridChanged();clearTimeout(LY.saveT2);LY.saveT2=setTimeout(()=>{try{localStorage.setItem(GROOVE_KEY,JSON.stringify(grooveNow()));saveSheet()}catch(e){}},150)}
 
 /* ─── the sheet IS the grid (Arturo, 2026-12-21: "the grid represents what is on the sheet") ───
    The paper shows exactly the grid's measures; "+ Add measure" under the music (on hover) is the grid's +.
@@ -318,7 +318,7 @@ function gridExtras(){
   end.appendChild(btn('trash-2','Clear all notes',()=>lq('#clearBtn').click(),'Clear'));
   gt.append(left,tog,end);
   LY.refHist=()=>{
-    LY.undo.disabled=!undoStack.length;LY.redo.disabled=!redoStack.length;
+    LY.undo.disabled=!undoStack.length&&!(TX.open&&TX.undo.length);LY.redo.disabled=!redoStack.length;
     LY.gtToms.hidden=oneLine(); // 1-line staff: one instrument, no toms
     [[LY.gtStick,S.showStick],[LY.gtToms,S.showToms]].forEach(([b,on])=>{if(!b) return;b.classList.toggle('lit',on);b.setAttribute('aria-pressed',String(on))});
   };
@@ -567,6 +567,7 @@ function phoneMore(){
   const rows=[
     ['practice','Practice mode',null,()=>{closePops(null);openPracticeMode()},true],
     ['library','Library',null,()=>openPop('lib')],
+    ['audio-lines','Transcribe a song',null,()=>{closePops(null);openTranscribe()},true],
     '-', // the grid's rows: on a phone its toolbar has no room for them next to Grid · Pads
     ['hand','Stickings',()=>S.showStick?'On':'Off',()=>{S.showStick=!S.showStick;syncAll();refresh()},true],
     ['toms','Toms',()=>S.showToms?'On':'Off',()=>{S.showToms=!S.showToms;syncAll();refresh()},true],

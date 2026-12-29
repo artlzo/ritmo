@@ -19,7 +19,7 @@ groove → copy the notation to clipboard → paste into Figma.
   (layouts.js), which maps Ritmo's few own names (groove, practice, toms…) to Lucide ones.
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
   `state` → `glyphs` → `notation` → `audio` → `uisound` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
-  `library` → `export` → `midi` → `video` → `trim` → `onboarding` → `layouts` → `record` → `practicemode` → `about` → `learn` → `main` (`main` calls `init()`). Top-level code in a
+  `library` → `export` → `midi` → `video` → `trim` → `onboarding` → `layouts` → `record` → `practicemode` → `transcribe` → `about` → `learn` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
 - `engine/` — Groove Scribe's `groove_utils.js`, `abc2svg-1.js`, `jsmidgen.js`,
@@ -151,6 +151,13 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   **One loop for both views**: click a measure's name (over the timeline or over the grid, `recPill()`) to loop it, again for all; drag / shift-click for
   several. What loops is what plays, records and gets cleared (`REC.sel` drives `PR.from/to`). Drag over the timeline to scrub (`REC.pos`; Play starts
   there, a take on that measure's downbeat). + adds an empty measure and loops it.
+- **Transcribe a song** (`app/transcribe.js`, 2026-12-29): the top bar's waveform icon (phones: ⋯) opens a strip over the paper. Open an audio or video file, tag
+  where each groove (G) and fill (F) starts, and write each part on the grid by hand (no automatic transcription). `TX.song` = {bpm, tags: [{t, p: part id or null = no
+  drums, auto: a groove that came back after a fill}], parts: [{k: 'g'|'f', nm, g}]}; a tag runs until the next one, `txSecs()` works out the bars. Tags land on bar lines
+  walked from the tag before, leaning to the drum hits (`txWalk()`), so songs that drift stay lined up. The grid and paper show the picked part; the editor's own groove is
+  put away (`TX.keep`) and comes back on close. While open, `togglePlay()`, `saveGrooveSoon()`, `undo()` and `setBpm()` go to its own versions. Own player: the recording
+  plus the written drums on one clock (`txFeed()`), 50 / 75% speed at the same pitch (`stretchBuf()`). Full sheet = `txChart()` → `pmoBarSvg()` bar by bar, with repeats.
+  Songs are kept in IndexedDB (`ritmo` › `kv`, `tx:` / `txa:`).
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new
   sequence on the next step at the same spot in the bar — never restart from 0.
 - **Layout**: the grid is ALWAYS one line (all measures side by side) and

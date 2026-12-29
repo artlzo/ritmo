@@ -286,6 +286,7 @@ function followNotation(){
 // Playback stays in whatever mode you're in — you can keep editing while it
 // loops. The notation follows along (followNotation) and resets to the top.
 async function togglePlay(){
+  if(TX.open) return txToggle(); // transcribing: Play is the recording's
   initAudio();await Tone.start();
   if(isPlaying){
     Tone.getTransport().stop();if(seq){seq.dispose();seq=null} // rebuilt on Play: a stopped one can keep notes from a mid-bar start

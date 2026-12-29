@@ -82,12 +82,13 @@ function pmoOrder(bars){
 /* ─── one measure, drawn by the engine ─── Each pass of a section starts with the
    clef and time signature (like a panel of its own); measures inside a pass run on
    with a plain barline, and the very last one ends the song with the final bar. */
-function pmoBarSvg(b,clef,tsig,last,stick){
+// opt (the full sheet of a transcribed song): base = the bar's width, r0 / r1 = a repeat starts / ends here
+function pmoBarSvg(b,clef,tsig,last,stick,opt={}){
   const enc=(k,map)=>encVoice(b.v[k].concat(Array(Math.max(0,b.steps-b.v[k].length)).fill(0)),map);
   let u='?TimeSig='+b.tsNum+'/'+b.tsDen+'&Div='+b.div+'&measures=1&tempo='+b.bpm+'&swing=0&H='+enc('hihat',H_MAP)+'&S='+enc('snare',S_MAP)+'&K='+enc('kick',b.perm?{...K_MAP,of:'X'}:K_MAP);
   if(b.toms) u+='&T1='+enc('tom1',T_MAP)+'&T4='+enc('tom2',T_MAP);
   if(stick) u+='&Stickings='+enc('sticking',STK_MAP);
-  const base=Math.max(400,b.steps*(b.perm?14:26))+(clef?36:0)+(tsig?28:0); // room for the clef and the time signature
+  const base=opt.base||Math.max(400,b.steps*(b.perm?14:26))+(clef?36:0)+(tsig?28:0); // room for the clef and the time signature
   let abc=PMO_GU.createABCFromGrooveData(PMO_GU.getGrooveDataFromUrlString(u),base);
   abc=abc.replace(/^T:.*\n/m,'').replace(/^%%topspace.*$/m,'%%topspace 0');
   if(!clef) abc=abc.replace(/clef=perc/,'clef=none');
@@ -95,7 +96,7 @@ function pmoBarSvg(b,clef,tsig,last,stick){
   const L=abc.split('\n'),k0=L.findIndex(l=>/^K:/.test(l));
   for(let j=k0+1;j<L.length;j++){
     if(!L[j].trim()||/^[A-Za-z]:|^%/.test(L[j])) continue;
-    L[j]=L[j].replace(/\|\|(\s*)$/,(m,s)=>(last?'|]':'|')+s);
+    L[j]=(opt.r0?'|:':'')+L[j].replace(/\|\|(\s*)$/,(m,s)=>(opt.r1?':|':last?'|]':'|')+s);
   }
   abc=L.join('\n');
   let svg=levelBeams(PMO_GU.renderABCtoSVG(abc).svg);
@@ -104,7 +105,7 @@ function pmoBarSvg(b,clef,tsig,last,stick){
   const st=svg.match(/<path class="stroke" d="m[\d.]+ ([\d.]+)\nh[\d.]+(?:m-[\d.]+ -6h[\d.]+){4}"/);
   const vb=(svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)||[0,base*.75,72]).slice(1).map(Number);
   svg=staffLines(svg).replace(/id="abcNoteNum_\d+_(\d+)"/g,'data-n="$1"');
-  return {svg,w:vb[0],h:vb[1],staff:st?(+st[1]+more)*sc:vb[1]*.8};
+  return {svg,sc,w:vb[0],h:vb[1],staff:st?(+st[1]+more)*sc:vb[1]*.8};
 }
 
 /* ─── the screen ─── */

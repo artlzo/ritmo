@@ -22,7 +22,9 @@ Read this first in every session, in either app.
 
 ## Now
 
-Last updated 2026-12-24.
+Last updated 2026-12-29.
+
+- **Transcribe a song, first version (branch `claude/project-thread-i026fr`, 2026-12-29).** Web. Arturo wants to open a recording, mark where each groove and fill is, and get the sheet music from it. The waveform icon in the top bar opens it: drop an audio or video file, tag grooves (G) and fills (F) while it plays, write each part on the grid, hear your drums over the song (also at 50% or 75%), then Full sheet puts it all in one chart to copy, print or save. Open: pasting a link (most video sites block it), writing the notes automatically. `app/transcribe.js`.
 
 - **New onboarding tour (2026-12-24).** Web. Arturo: the tour was broken and didn't cover everything. Its highlight drew one box around Play and the time signature, which no longer sit together. Now: a welcome card and six short steps (write, feel, hear, play it in on the pads, practice, share), each lighting only the controls it's about. You can add notes, press Play and hit the pads during the tour. Settings › Learn has a Take the tour button. `app/onboarding.js`.
 

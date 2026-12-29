@@ -10,6 +10,7 @@ const LEARN_FEATURES=[
   ['play','Play','Loops the groove. Keep editing while it plays.'],
   ['share','Share','Print the sheet, download it as SVG, export MIDI or audio for your DAW, or record a video of it playing. Copy image is there too.'],
   ['practice','Practice mode','The groove full screen, with count-in, loop, speed trainer and permutations.'],
+  ['audio-lines','Transcribe a song','Open a recording and tag where each groove and fill starts. Write what you hear part by part, slowed down if you like, and get the full sheet.'],
   ['library','Library','Save your grooves and start from examples.'],
 ];
 // shortcuts: [keys, what it does]; keys are split on spaces, "/" shows as "or"
@@ -26,6 +27,13 @@ const LEARN_KEYS=[
     [['Enter'],'Record, or stop recording'],
     [['Backspace'],'Start the take over'],
     [['←','→'],'Loop the measure before or after'],
+  ]],
+  ['Transcribe a song',[
+    [['G'],'Tag a groove at the playhead'],
+    [['F'],'Tag a fill'],
+    [['L'],'Loop the picked part'],
+    [['←','→'],'Back or forward one bar'],
+    [['Backspace'],'Delete the picked tag'],
   ]],
   ['Practice mode',[
     [['Space'],'Play or pause'],
