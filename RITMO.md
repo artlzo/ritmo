@@ -22,9 +22,11 @@ Read this first in every session, in either app.
 
 ## Now
 
-Last updated 2026-12-29.
+Last updated 2026-12-30.
 
-- **Transcribe a song, first version (branch `claude/project-thread-i026fr`, 2026-12-29).** Web. Arturo wants to open a recording, mark where each groove and fill is, and get the sheet music from it. The menu in the top bar opens it (Practice mode, Library and Settings moved in there too, 2026-12-30): drop an audio or video file, tag grooves (G) and fills (F) while it plays, write each part on the grid, hear your drums over the song (also at 50% or 75%), then Full sheet puts it all in one chart to copy, print or save. Open: pasting a link (most video sites block it), writing the notes automatically. `app/transcribe.js`.
+- **Transcribe a song, first version (PR 52, shipped 2026-12-30).** Web. Arturo wants to open a recording, mark where each groove and fill is, and get the sheet music from it. The menu in the top bar opens it (Practice mode, Library and Settings moved in there too, 2026-12-30): drop an audio or video file, tag grooves (G) and fills (F) while it plays, write each part on the grid, hear your drums over the song (also at 50% or 75%), then Full sheet puts it all in one chart to copy, print or save. Every note is written by hand, by ear; Arturo doesn't want automatic transcription. The tempo is found from the kick and snare; Tap or typing corrects it. Open: pasting a link (most video sites block it); trying it on real songs, iPhone and Safari. `app/transcribe.js`.
+
+- **Space pauses, Enter goes back to the start (same PR, 2026-12-30).** Web, everywhere. Play used to start over each time. No button for going back: Arturo tried one and dropped it.
 
 - **New onboarding tour (2026-12-24).** Web. Arturo: the tour was broken and didn't cover everything. Its highlight drew one box around Play and the time signature, which no longer sit together. Now: a welcome card and six short steps (write, feel, hear, play it in on the pads, practice, share), each lighting only the controls it's about. You can add notes, press Play and hit the pads during the tour. Settings › Learn has a Take the tour button. `app/onboarding.js`.
 
