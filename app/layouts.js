@@ -539,7 +539,7 @@ function studioTips(){
   tip(LY.feelBtn,'Grid and feel','Subdivision, triplets and swing');
   dyn(LY.metTog,()=>['Metronome',(S.met==='off'?'Off':'On')+' · rate, sound and volume']);
   tip(q('#mixBtn'),'Mixer','Volume for each drum and the click');
-  tip(LY.menu,'Menu','Practice mode, transcribe a song, library and settings');
+  tip(LY.menu,'Menu','Practice mode, transcribe a song, library, learn and settings');
   tip(q('#exportBtn'),'Share and export','Copy image, print, SVG, MIDI, audio or video');
   tip(LY.gear,'Settings','Theme, accent, staff lines and sounds');
   tip(LY.save,'Save','Adds this groove to My grooves');
@@ -574,6 +574,7 @@ function deskMenu(){
     ['audio-lines','Transcribe a song',null,()=>{closePops(null);openTranscribe()},true],
     ['library','Library',null,()=>popOpen('lib')],
     '-',
+    ['book-open','Learn',null,()=>openLearn(),true],
     ['settings','Settings',null,()=>{closePops(null);openSettings()},true],
   ]);
   menuRefresh(list);wirePop(b);wrap.append(b,pop);return wrap;
@@ -592,6 +593,8 @@ function phoneMore(){
     '-', // the grid's rows: on a phone its toolbar has no room for them next to Grid · Pads
     ['hand','Stickings',()=>S.showStick?'On':'Off',()=>{S.showStick=!S.showStick;syncAll();refresh()},true],
     ['toms','Toms',()=>S.showToms?'On':'Off',()=>{S.showToms=!S.showToms;syncAll();refresh()},true],
+    '-',
+    ['book-open','Learn',null,()=>openLearn(),true],
   ];
   const refresh=()=>menuRefresh(list);
   menuRows(list,rows);

@@ -85,7 +85,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   `ritmo.sheet`); tempo, title, author are the piece's; Play, practice mode and Copy image use the groove on the grid. Title and author are text fields at the
   top of the paper (`sheetMeta()`, placeholders show on hover); the engine draws them only into exports (`NOTE_META`,
   `combinedNotationSVG()` re-renders with them). Top bar: Ritmo (no title in the bar) … Share (Copy image first, then Print, SVG, MIDI, audio, video;
-  a toast says "Image copied") · one menu (`deskMenu()`, Arturo 2026-12-30: too many icons): Practice mode, Transcribe a song, Library (`#pop-lib`), Settings. New features go in this menu, not in the bar. On desktop the transport sits in the top bar, centered between Ritmo and the icons (Arturo picked "option C"):
+  a toast says "Image copied") · one menu (`deskMenu()`, Arturo 2026-12-30: too many icons): Practice mode, Transcribe a song, Library (`#pop-lib`), Learn, Settings. New features go in this menu, not in the bar. On desktop the transport sits in the top bar, centered between Ritmo and the icons (Arturo picked "option C"):
   Play · Record · − BPM + · Tap | Metronome · Mixer. On phones it is a bar at the bottom (`.ly-bottom`, thumb reach;
   `placeTransport()` moves it on a matchMedia change); phones drop Tap; Library, Practice mode, Stickings and Toms go under ⋯ (`phoneMore()`).
   On desktop every bar's content sits in the sheet's 728px column, centered (`--col`; Arturo: no buttons at the window edges). All three bars share one
@@ -101,9 +101,10 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   notation, playback and MIDI without deleting them) and interface sounds. Its footer has "About"
   (`app/about.js`): RITMO in ASCII block letters that decode out of noise, then hop and shine in the accent color on a loop, "Made by Arturo Liranzo" + liranzo.art,
   and Acknowledgements (Lou Montulli and Mike Johnston for Groove Scribe; also abc2svg, jsmidgen, Tone.js, Lucide). No background box.
-  Above About sits "Learn" (rows say Learn and About, no "Ritmo": Arturo) (`app/learn.js`, Arturo 2026-12-21): a full page over the app like a docs site (centered
-  column, a Back button where docs sites put their side navigation): Overview (what Ritmo is for, Write · Hear · Export; Arturo: export is the focus now, not copy), How it works (one line per
-  part, `LEARN_FEATURES`), Keyboard shortcuts (`LEARN_KEYS`; hidden on touch screens). Keep both lists in step when keys or features change.
+  **Learn** (`app/learn.js`, redone 2026-12-30; Arturo: "so many features that I've lost track"): in the menu (phones: ⋯) and in Settings above About. A full page over
+  the app, centered column, a Back button and no side navigation: every feature in `learnFeatures()`, grouped by what you want to do, one line each, with a search
+  (`Find a feature`, also matches extra words per row) and jump links. A click on a feature closes the page, opens the right place and rings the control (`learnShow()`).
+  Then Keyboard shortcuts (`LEARN_KEYS`; hidden on touch screens). **A new or moved feature needs its row there too**: a selector that matches nothing shows no ring.
   Corners: one radius token, `--r` (6px); the notation `.sheet` keeps 4px.
   Popovers and menus call `keepInView()` so they never leave the screen.
 - **Theme**: chrome colors are CSS variables on `:root`; `:root[data-theme="dark"]`
