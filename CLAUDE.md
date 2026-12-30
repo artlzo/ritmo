@@ -104,8 +104,8 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   **Learn** (`app/learn.js`, redone 2026-12-30; Arturo: "so many features that I've lost track"): in the menu (phones: ⋯) and in Settings above About. A full page over
   the app, centered column, a Back button and no side navigation. It shows instead of telling (Arturo: "so much text… need to be instructional"): eight animated
   how-tos (`learnHowtos()`; the pictures are `HOWTO` in `app/howto.js`, a pointer acting it out on Ritmo's own cells, one at a time; still under reduced motion) with one
-  line each, then every feature folded in groups (`learnFeatures()`, names only: the second field feeds just the search). A click closes the page, opens the right place and
-  rings the control (`learnShow()`). Keyboard shortcuts (`LEARN_KEYS`) are hidden on touch screens. **A new or moved feature needs its row there too**; no descriptions on the page.
+  line each, then every feature folded in groups (`learnFeatures()`: what to do, and
+  where it is in a few words with the app's icons). Nothing jumps into the app (Arturo: "very janky") except Take the tour: a click on a how-to plays it in place (`htTurns()`). Keyboard shortcuts (`LEARN_KEYS`) are hidden on touch screens. **A new or moved feature needs its row there too**; no descriptions on the page.
   Corners: one radius token, `--r` (6px); the notation `.sheet` keeps 4px.
   Popovers and menus call `keepInView()` so they never leave the screen.
 - **Theme**: chrome colors are CSS variables on `:root`; `:root[data-theme="dark"]`

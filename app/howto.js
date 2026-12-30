@@ -1,6 +1,6 @@
 // Ritmo — How-tos: the small looping pictures on the Learn page (Arturo, 2026-12-30: "so much text… need to be
 // instructional"). Each one acts out a move on Ritmo's own parts: a pointer clicks, the notes land.
-// They take turns, one at a time, so the page never flickers; pointing at one plays it. At rest each shows its result.
+// They take turns, one at a time, so the page never flickers; a click or tap plays that one. At rest each shows its result.
 // A how-to is a function that fills its stage and returns {reset, play(c)}; c moves the pointer and waits.
 
 const HT_STOP={}; // thrown to leave a how-to halfway
@@ -104,40 +104,46 @@ function htMake(kind,stage){
   const cur=mk('span','ht-cur',matchMedia('(hover:none)').matches?'':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v16l4.5-4 2.7 6 2.6-1.2-2.7-5.8H18z"/></svg>');
   cur.classList.toggle('dot',!cur.firstChild);
   const d=HOWTO[kind](stage);stage.appendChild(cur);
-  let gen=0;
+  let gen=0,cut=null;
+  const stop=()=>{gen++;if(cut) cut()};
   async function run(slow){
-    const me=++gen;
-    const wait=ms=>slow?new Promise((ok,no)=>setTimeout(()=>me===gen?ok():no(HT_STOP),ms)):Promise.resolve();
+    stop();const me=gen;
+    // stopping ends the wait at once, so a tap answers right away
+    const wait=ms=>slow?new Promise((ok,no)=>{const id=setTimeout(()=>{cut=null;ok()},ms);cut=()=>{cut=null;clearTimeout(id);no(HT_STOP)}}):Promise.resolve();
     const over=el=>{if(!slow) return;const a=stage.getBoundingClientRect(),b=el.getBoundingClientRect();cur.style.transform=`translate(${b.left-a.left+b.width/2}px,${b.top-a.top+b.height/2}px)`;cur.classList.add('in')};
-    const c={wait,over,hide(){cur.classList.remove('in')},later(fn,ms){slow?setTimeout(fn,ms):fn()},
+    const c={wait,over,hide(){cur.classList.remove('in')},later(fn,ms){slow?setTimeout(()=>{if(me===gen) fn()},ms):fn()},
       async click(el,right){over(el);await wait(620);cur.classList.add('press');if(right) cur.classList.add('right');
         await wait(150);cur.classList.remove('press','right')}};
-    cur.classList.remove('in','press','right');d.reset();
-    try{await wait(500);await d.play(c);await wait(1400)}catch(e){if(e!==HT_STOP) throw e}
+    const start=()=>{cur.classList.remove('in','press','right');d.reset()};
+    try{
+      if(slow){stage.classList.add('swap');await wait(180)} // fades from the result back to the start, no jump
+      start();stage.classList.remove('swap');await wait(600);await d.play(c);await wait(1400)}catch(e){if(e!==HT_STOP) throw e}
+    if(me===gen) stage.classList.remove('swap');
   }
-  return {run,stop(){gen++}};
+  return {run,stop};
 }
-// One plays at a time, in order, among those on screen; the one under the pointer goes first. go(false) stops them.
+// One plays at a time, in order, among those on screen. A click plays that one next, now. go(false) stops them.
 function htTurns(cards){
-  let on=false,turn=0,hover=null,playing=null;
+  let on=false,turn=0,next=null,playing=null;
   const seen=new Set(),io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target)),{threshold:.7});
-  cards.forEach(k=>{io.observe(k.el);
-    k.el.addEventListener('pointerenter',e=>{if(e.pointerType==='touch') return;hover=k;if(playing&&playing!==k){const p=playing;p.how.stop();p.how.run(false)}});
-    k.el.addEventListener('pointerleave',()=>{if(hover===k) hover=null})});
   const still=matchMedia('(prefers-reduced-motion:reduce)');
-  async function loop(me){
-    let last=-1;
+  const act=async(k,me)=>{playing=k;cards.forEach(x=>x.el.classList.toggle('live',x===k));await k.how.run(true);if(me===turn){playing=null;k.el.classList.remove('live')}};
+  const loop=async(me,first)=>{
+    let last=first?cards.indexOf(first)-1:-1;next=first||null;
     while(on&&me===turn){
-      let k=hover;
-      if(!k) for(let i=1;i<=cards.length&&!k;i++){const x=cards[(last+i)%cards.length];if(seen.has(x.el)) k=x}
-      if(!k||document.hidden){await new Promise(r=>setTimeout(r,300));continue}
-      last=cards.indexOf(k);playing=k;k.el.classList.add('live');
-      await k.how.run(true);k.el.classList.remove('live');playing=null;
+      let k=next;next=null;
+      if(!k&&!still.matches) for(let i=1;i<=cards.length&&!k;i++){const x=cards[(last+i)%cards.length];if(seen.has(x.el)) k=x}
+      if(!k&&still.matches) return; // only what you click moves
+      if(!k||document.hidden){next=k;await new Promise(r=>setTimeout(r,300));continue}
+      last=cards.indexOf(k);await act(k,me);
     }
-  }
+  };
+  cards.forEach(k=>{io.observe(k.el);k.el.addEventListener('click',()=>{
+    const p=playing;turn++;if(p){p.how.stop();if(p!==k) p.how.run(false)}
+    loop(turn,k)})});
   return {go(v){
-    on=v;turn++;
-    cards.forEach(k=>{k.how.stop();if(v) k.how.run(false)}); // at rest: the result
-    if(v&&!still.matches) loop(turn);
+    on=v;turn++;playing=null;
+    cards.forEach(k=>{k.how.stop();k.el.classList.remove('live');if(v) k.how.run(false)}); // at rest: the result
+    if(v) loop(turn);
   }};
 }

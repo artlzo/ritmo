@@ -1525,7 +1525,9 @@ body.pmo-on{overflow:hidden}
 .ln-hn{margin-top:12px;font-size:15px;line-height:22px;font-weight:500;color:var(--pri)}
 .ln-hl{font-size:14px;line-height:21px;color:var(--mut)}
 .ht{position:relative;display:flex;flex-direction:column;justify-content:center;gap:12px;height:204px;padding:16px;overflow:hidden;border-radius:8px;background:var(--desk);box-shadow:inset 0 0 0 1px var(--brd);pointer-events:none;transition:box-shadow .2s}
-.ln-how:hover .ht{box-shadow:inset 0 0 0 1px var(--mut)}
+.ht>*{transition:opacity .18s}.ht.swap>*{opacity:0}
+.ln-how{-webkit-tap-highlight-color:transparent}.ln-how.live .ht{box-shadow:inset 0 0 0 1px var(--mut)}
+@media(hover:hover){.ln-how:hover .ht{box-shadow:inset 0 0 0 1px var(--mut)}}
 .ht-sheet{flex:none;height:64px;padding:6px 10px;border-radius:4px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .ht-sheet svg{display:block;width:100%;height:auto}
 .ht-grid{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -1592,21 +1594,18 @@ body.pmo-on{overflow:hidden}
 .ht-toast{position:absolute;left:28px;bottom:28px;z-index:2;padding:6px 12px;border-radius:6px;background:var(--pri);color:var(--surf);font-size:13px;opacity:0;translate:0 6px;transition:opacity .2s,translate .2s}
 .ht-toast.in{opacity:1;translate:0 0}
 @media(hover:none){.ht-pad kbd{display:none}}
-/* every feature, folded; the whole row is the button */
+/* every feature, folded: what to do, and where it is */
 .ln-all{border-block:1px solid var(--brd)}
 .ln-sec>.ln-h{gap:10px;min-height:48px;font-size:15px;font-weight:500;color:var(--pri)!important}
 .ln-i{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;font-size:18px;color:var(--pri)}
-.ln-list{margin:0 -10px;padding-bottom:12px}
-.ln-f{display:flex;align-items:center;gap:12px;width:100%;min-height:38px;padding:0 10px 0 38px;border:0;border-radius:var(--r);background:none;font:inherit;text-align:left;cursor:pointer}
-.ln-f:hover{background:var(--hov-soft,rgba(0,0,0,.05))}
+.ln-list{padding-bottom:12px}
+.ln-f{display:flex;align-items:center;gap:4px 16px;min-height:38px;padding-left:28px}
 .ln-fn{flex:1;min-width:0;font-size:14px;line-height:21px;color:var(--pri)}
-.ln-c{display:inline-flex;font-size:16px;color:var(--mut)}
+.ln-w{display:inline-flex;align-items:center;gap:5px;font-size:14px;line-height:21px;color:var(--mut)}
+.ln-w [data-icon]{flex:none;font-size:16px}
+.ln-w .ln-kb{margin-left:8px}
 .ln-kbody{display:flex;flex-direction:column;gap:12px;padding-bottom:20px}
 .ln-none{margin:0;font-size:15px;line-height:22px;color:var(--mut)}
-/* where it is: a ring around the control the page just showed you */
-.ln-ring{position:fixed;z-index:1002;box-sizing:border-box;border:2px solid var(--on-ink);border-radius:8px;pointer-events:none;animation:ln-ring 1s ease-in-out infinite}
-@keyframes ln-ring{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--on-ink) 40%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--on-ink) 12%,transparent)}}
-@media(prefers-reduced-motion:reduce){.ln-ring{animation:none}}
 .ln-kg{display:flex;flex-direction:column;gap:12px}
 .ln-g{margin:8px 0 -4px;font-size:15px;line-height:22px;font-weight:500;color:var(--pri)}
 .ln-kt{display:flex;flex-direction:column;border:1px solid var(--brd);border-radius:var(--r)}
@@ -1617,7 +1616,7 @@ body.pmo-on{overflow:hidden}
 .ln-kb kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border:1px solid var(--brd);border-bottom-width:2px;border-radius:5px;background:var(--surf);font-family:inherit;font-size:12px;font-weight:500;line-height:1;color:var(--pri)}
 .ln-or{font-size:12px;color:var(--mut)}
 @media(max-width:760px){.ln-wrap{grid-template-columns:minmax(0,1fr);gap:0;padding-top:28px}.ln-side{position:static;margin-bottom:16px}.ln-main{gap:32px}.ln-h1{font-size:28px;line-height:34px}
-  .ln-hows{grid-template-columns:minmax(0,1fr)}.ln-f{min-height:44px}}
+  .ln-hows{grid-template-columns:minmax(0,1fr)}.ln-f{flex-direction:column;align-items:flex-start;gap:0;padding-block:8px}}
 @media(hover:none) and (pointer:coarse){.ln-mouse,.ln-f .ln-kb{display:none}}
 /* Phones: tapping fast or holding a finger down must never select text, zoom or open the copy menu (iOS did, over the pads and the bars) */
 .lay .ly-playbar,.lay #dock,.pads-on .main{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
