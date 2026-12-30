@@ -81,19 +81,90 @@ function txWalk(t,B,n,dir=1){
   for(let i=0;i<n;i++){const p=t+dir*B,h=txHit(p,.045);t=h==null?p:p+(h-p)*.4}
   return t;
 }
-// The song's tempo: which beat length its hits repeat at. It can land on half or double: the song's menu fixes that.
-function txTempo(buf,env){
-  const G=2,fps=buf.sampleRate/TX_HOP/G,i0=Math.max(0,env.findIndex(v=>v>env.thr)),N=Math.min(Math.floor((env.length-i0)/G),Math.floor(90*fps)),x=new Float32Array(N);
-  for(let i=0;i<N;i++) x[i]=env[i0+i*G]+env[i0+i*G+1];
-  const mean=x.reduce((a,v)=>a+v,0)/(N||1);for(let i=0;i<N;i++) x[i]-=mean;
-  const ac=lag=>{const L=Math.floor(lag),f=lag-L,n=N-L-1;if(n<N*.25) return null;let s=0;for(let i=0;i<n;i++) s+=x[i]*(x[i+L]*(1-f)+x[i+L+1]*f);return s/n};
-  const score=(bpm,ms)=>{const lag=60/bpm*fps;let s=0,w=0;ms.forEach(m=>{const v=ac(lag*m);if(v!=null){s+=v;w++}});return w?s/w*Math.exp(-.5*(Math.log2(bpm/110)/.9)**2):-1e9};
-  const best=(lo,hi,st,ms)=>{let b=lo,v=-1e9;for(let t=lo;t<=hi;t+=st){const s=score(t,ms);if(s>v){v=s;b=t}}return b};
-  if(N<fps*2) return 0;
-  let bpm=best(60,190,.5,[1,2,4]);
-  bpm=best(bpm-1,bpm+1,.1,[4,8,16]);
-  return Math.round(best(bpm-.2,bpm+.2,.02,[16,32])*100)/100;
+/* The tempo. What repeats gives a few candidates (a slow song can be counted twice as fast, and the other way around);
+   the one whose bars have kick and snare where drummers put them wins. TX_WGT was fitted on 191 recordings of 8 drummers
+   (Google's Groove MIDI Dataset) alone and under other instruments: 89% right on drummers it had not heard, 77% before. */
+// The hits, for the tempo: how much each moment adds in the lows (kick), the middle (snare) and the highs (cymbals)
+function txBands(buf){
+  const D=Math.max(1,Math.round(buf.sampleRate/22050)),r=buf.sampleRate/D,N=1024,H=256,n=Math.min(Math.floor(buf.length/D),Math.floor(r*240)),F=Math.floor((n-N)/H);
+  if(F<100) return null;
+  const ch=[];for(let c=0;c<Math.min(2,buf.numberOfChannels);c++) ch.push(buf.getChannelData(c));
+  const x=new Float32Array(n);for(let i=0;i<n;i++){let s=0;for(let j=0;j<D;j++) for(const d of ch) s+=d[i*D+j];x[i]=s/D/ch.length}
+  // bands a third of an octave wide, from 40 Hz up
+  const ed=[];for(let f=40;f<10500;f*=1.26) ed.push(Math.round(f*N/r));const bs=[];for(let i=0;i+1<ed.length;i++) if(ed[i+1]>ed[i]) bs.push([ed[i],ed[i+1],ed[i]*r/N]);
+  const win=new Float32Array(N),cs=new Float32Array(N/2),sn=new Float32Array(N/2),rev=new Uint16Array(N);
+  for(let i=0;i<N;i++){win[i]=.5-.5*Math.cos(2*Math.PI*i/N);let k=0;for(let b=0;b<10;b++) if(i>>b&1) k|=512>>b;rev[i]=k}
+  for(let i=0;i<N/2;i++){cs[i]=Math.cos(2*Math.PI*i/N);sn[i]=Math.sin(2*Math.PI*i/N)}
+  const re=new Float32Array(N),im=new Float32Array(N),out=[0,1,2].map(()=>new Float32Array(F)),B=bs.length;let p1=new Float32Array(B),p2=new Float32Array(B);
+  for(let f=0;f<F;f+=2){ // two frames in one transform
+    const o=f*H,two=f+1<F;for(let i=0;i<N;i++){const k=rev[i];re[k]=x[o+i]*win[i];im[k]=two?x[o+H+i]*win[i]:0}
+    for(let s=2;s<=N;s*=2){const h=s/2,q=N/s;for(let a=0;a<N;a+=s) for(let j=0;j<h;j++){const c=cs[j*q],w=sn[j*q],u=a+j,v=u+h,tr=re[v]*c+im[v]*w,ti=im[v]*c-re[v]*w;re[v]=re[u]-tr;im[v]=im[u]-ti;re[u]+=tr;im[u]+=ti}}
+    for(let t=0;t<(two?2:1);t++){
+      const cur=new Float32Array(B);
+      for(let b=0;b<B;b++){let e=0;for(let k=bs[b][0];k<bs[b][1];k++){const m=N-k,a=t?im[k]+im[m]:re[k]+re[m],c=t?re[m]-re[k]:im[k]-im[m];e+=a*a+c*c}cur[b]=Math.log10(1+e*4/(bs[b][1]-bs[b][0]))}
+      if(f+t>1) for(let b=0;b<B;b++){const was=Math.max(p2[b],b?p2[b-1]:0,b+1<B?p2[b+1]:0),d=cur[b]-was;if(d>0) out[bs[b][2]<130?0:bs[b][2]<3200?1:2][f+t]+=d}
+      p2=p1;p1=cur;
+    }
+  }
+  // against the second around it, so loud and quiet parts count alike
+  const fps=r/H,W=Math.round(fps/2);
+  out.fps=fps;
+  return Object.assign(out.map(v=>{const c=new Float64Array(F+1);for(let i=0;i<F;i++) c[i+1]=c[i]+v[i];const y=new Float32Array(F);let q=0;
+    for(let i=0;i<F;i++){const a=Math.max(0,i-W),b=Math.min(F,i+W+1),m=(c[b]-c[a])/(b-a);y[i]=Math.max(0,v[i]-m);q+=y[i]*y[i]}
+    q=Math.sqrt(q/F)||1;let s=0;for(let i=0;i<F;i++){y[i]=Math.min(4,y[i]/q);s+=y[i]}s/=F;for(let i=0;i<F;i++) y[i]-=s;return y}),{fps});
 }
+// How alike the hits are a while later (each band and all of them), up to 4 seconds
+function txRepeats(b){
+  const n=b[0].length,all=new Float32Array(n);for(let i=0;i<n;i++) all[i]=b[0][i]+b[1][i]+b[2][i];
+  let z=0;for(let i=0;i<n;i++) z+=all[i]*all[i];
+  const L=Math.min(n>>1,Math.ceil(20*b.fps)),ac=new Float32Array(L+2);
+  for(let l=0;l<=L;l++){let s=0;for(let i=0,e=n-l;i<e;i++) s+=all[i]*all[i+l];ac[l]=s/z*n/(n-l)}
+  return ac;
+}
+function txAcAt(ac,l){const i=Math.floor(l);return i+1<ac.length?ac[i]+(ac[i+1]-ac[i])*(l-i):0}
+// The beat length nearest to l (within w) that the hits repeat at, sharpened over longer and longer stretches
+function txSharpen(ac,l,w){
+  for(const [ms,r] of [[[1,2],w],[[4],Math.min(w,.012)],[[8],.005],[[16],.0025]]){
+    if(l*ms[ms.length-1]*(1+r)>=ac.length-1) break;
+    let b=l,v=-1e9;for(let k=-16;k<=16;k++){const x=l*(1+r*k/16),s=ms.reduce((a,m)=>a+txAcAt(ac,x*m),0);if(s>v){v=s;b=x}}l=b;
+  }
+  return l;
+}
+// What a bar of 4 beats of length l sounds like: how well kick and snare fall where drummers put them. Bars in windows of
+// about 9 s, each lined up on its own, since songs drift and skip.
+function txBarFit(b,l){
+  const n=b[0].length,B=l*4,nb=Math.max(2,Math.round(9*b.fps/B)),W=Math.floor(nb*B),st=n>W?Math.max(1,Math.floor((n-W)/14)):1,q=B/16,out=new Array(9).fill(0),p=[0,1,2].map(()=>new Float64Array(16));let c=0;
+  for(let s=0;s<Math.max(1,n-W-3);s+=st){
+    let best=null;
+    for(let sub=0;sub<q;sub+=Math.max(1.5,q/4)){
+      p.forEach((a,k)=>{const x=b[k];for(let i=0;i<16;i++){let v=0;for(let j=0;j<nb;j++){const t=Math.min(n-2,Math.max(1,Math.round(s+sub+j*B+i*q)));v+=Math.max(x[t-1],x[t],x[t+1])}a[i]=v/nb}});
+      for(let r=0;r<16;r++){
+        const L=i=>p[0][(i+r)%16],M=i=>p[1][(i+r)%16],sn=(M(4)+M(12))/2-(M(0)+M(8))/2,k=L(0)-(L(4)+L(12))/2,v=sn+.6*k;
+        if(!best||v>best[0]) best=[v,r,p.map(a=>Array.from(a)),sn,k];
+      }
+    }
+    const [v,r,P,sn,k]=best,at=(a,i)=>P[a][(i+r)%16],all=i=>at(0,i)+at(1,i)+at(2,i),av=(f,is)=>is.reduce((a,i)=>a+f(i),0)/is.length,
+      on=av(all,[0,4,8,12]),e8=av(all,[2,6,10,14]),e16=av(all,[1,3,5,7,9,11,13,15]);
+    [sn,k,Math.min(at(1,4),at(1,12))-at(1,8),at(0,0)-at(0,8),on-e8,e8-e16,e16,at(1,8),av(i=>at(2,i),[2,6,10,14])-av(i=>at(2,i),[1,3,5,7,9,11,13,15])].forEach((x,i)=>{out[i]+=x});c++;
+  }
+  return out.map(x=>x/c);
+}
+const TX_RATIOS=[1/4,1/3,3/8,1/2,2/3,3/4,1,4/3,3/2,2,3,4];
+// Every tempo the hits could be counted at: [bpm, what speaks for it]
+function txTempos(b,ac){
+  const near=l=>{let v=0;for(let k=-3;k<=3;k++) v=Math.max(v,txAcAt(ac,l*(1+k*.005)));return v},pulse=l=>(near(l)+near(2*l)+near(4*l))/3;
+  let t0=120,v0=-1;for(let t=60;t<200;t+=.5){const v=pulse(60/t*b.fps);if(v>v0){v0=v;t0=t}}
+  return TX_RATIOS.map(k=>t0*k).filter(t=>t>=48&&t<=235).map(t=>{const l=txSharpen(ac,60/t*b.fps,.03),o=Math.log2(t/110);return [60/l*b.fps,[o,o*o,pulse(l),...txBarFit(b,l)]]});
+}
+const TX_WGT=[.795,-3.4,13.3,.878,.448,.447,.757,-.264,.766,.794,2.05,.0445];
+function txListen(buf){const b=txBands(buf);return b&&{b,ac:txRepeats(b)}}
+function txTempo(h){
+  if(!h) return 0;
+  let t=0,v0=-1e9;txTempos(h.b,h.ac).forEach(([bpm,x])=>{const v=x.reduce((a,y,i)=>a+y*TX_WGT[i],0);if(v>v0){v0=v;t=bpm}});
+  return Math.round(t*100)/100;
+}
+// You tapped or typed about this tempo: the recording's own, right beside it
+function txNear(bpm,w){const h=TX.heard||(TX.heard=txListen(TX.buf));return h?Math.round(60*h.b.fps/txSharpen(h.ac,60/bpm*h.b.fps,w)*100)/100:bpm}
 // Slower at the same pitch (WSOLA): overlapping slices laid out further apart, each one moved a hair so it continues
 // the wave before it. Mono, to keep a whole song light. Moment t of the song is at t/rate.
 async function stretchBuf(buf,rate,alive){
@@ -340,8 +411,8 @@ function buildTranscribe(){
   const zoom=mk('div','tx-zoom');E.zo=txBtn('gt-b','zoom-out','',()=>txZoom(.5));E.zi=txBtn('gt-b','zoom-in','',()=>txZoom(2));zoom.append(E.zo,E.zi);
   act.append(E.g,E.f,mk('span','gt-sep'),E.edit,zoom);
   strip.append(top,E.ov,E.big,act);
-  // back to the start: beside Play, where Record sits in the editor
-  E.start=txBtn('ly-ib tx-start','skip-back','',txStart);tip(E.start,'Back to the start','The song’s, or the loop’s','Enter');lq('#playBtn').after(E.start);
+  // back to the start: left of Play (Arturo), Record is hidden here
+  E.start=txBtn('ly-ib tx-start','skip-back','',txStart);tip(E.start,'Back to the start','The song’s, or the loop’s','Enter');lq('#playBtn').before(E.start);
   // no song yet
   E.empty=mk('div','tx-empty');E.pick=mk('input');E.pick.type='file';E.pick.accept='audio/*,video/*';E.pick.hidden=true;
   E.pick.addEventListener('change',()=>{const f=E.pick.files[0];E.pick.value='';if(f) txFile(f)});
@@ -485,7 +556,7 @@ function txSync(){
   const nx=s&&S_[s.i+1];E.less.disabled=!s||s.bars<2;E.more.disabled=!nx||nx.t1-nx.t0<s.barS*1.5;
   E.loop.disabled=E.menu.disabled=!s;E.loop.classList.toggle('lit',TX.loop);E.loop.setAttribute('aria-pressed',TX.loop);
   const touch=matchMedia('(hover:none)').matches;
-  E.hint.innerHTML=!S_.length?`<b>Play the song. When the drums come in, press ${touch?'+ Groove':'<kbd>G</kbd>'}.</b><span>Press it again wherever the groove changes, and ${touch?'+ Fill':'<kbd>F</kbd>'} at a fill. Then write what you hear, part by part.</span>`
+  E.hint.innerHTML=!S_.length?`<b>Play the song. When the drums come in, press ${touch?'+ Groove':'<kbd>G</kbd>'}.</b><span>Press it again wherever the groove changes, and ${touch?'+ Fill':'<kbd>F</kbd>'} at a fill. Then write what you hear, part by part.</span><span>Ritmo hears ${S.bpm} BPM. If it’s off, ${matchMedia('(max-width:640px)').matches?'tap the song’s name to change it':'play it and press Tap on the beat'}.</span>`
     :s?'<b>No drums here.</b>':'<b>Pick a part above to write it.</b>';
   if(LY.refHist) LY.refHist();
 }
@@ -504,6 +575,7 @@ async function txSongMenu(){
   const b=TX.song.bpm,all=(await txSongs()).filter(s=>s.id!==TX.song.id).slice(0,8);
   const items=[[`Tempo: ${+b.toFixed(1)} BPM`],['Half as fast',()=>{txPush();txSetBpm(b/2)}],['Twice as fast',()=>{txPush();txSetBpm(b*2)}],'-'];
   if(b/2<40) items.splice(1,1);if(b*2>240) items.splice(items.findIndex(x=>x[0]==='Twice as fast'),1);
+  items.splice(-1,0,['Find it again',()=>{const t=txTempo(TX.heard||(TX.heard=txListen(TX.buf)));if(t){txPush();txSetBpm(t);toast(S.bpm+' BPM')}}]);
   if(all.length){items.push(['Your songs']);all.forEach(s=>items.push([pmoEsc(s.nm),()=>txLoad(s)]));items.push('-')}
   items.push([ico('file-audio')+'Open another song…',()=>TX.els.pick.click()],
     [ico('trash-2')+'Delete this song…',()=>setTimeout(()=>cardMenu(TX.els.name,[['Its tags and grooves go too'],[ico('trash-2')+'Delete',()=>txForget(TX.song.id),'rm-danger'],['Keep it',()=>{}]])),'rm-danger']);
@@ -515,12 +587,13 @@ async function txDecode(blob){return Tone.getContext().decodeAudioData(await blo
 async function txFile(f){
   const E=TX.els,gen=++TX.gen;txHalt();E.drop.classList.add('busy');
   let buf;try{buf=await txDecode(f)}catch(e){toast('This browser can’t open the sound in that file.');E.drop.classList.remove('busy');return}
-  E.drop.classList.remove('busy');if(gen!==TX.gen||!TX.open) return;
+  if(gen!==TX.gen||!TX.open){E.drop.classList.remove('busy');return}
+  const heard=txListen(buf);E.drop.classList.remove('busy');
   if(buf.duration<1){toast('That file is too short.');return}
   await txLeave();
   const nm=f.name.replace(/\.[^.]+$/,''),env=txOnsets(buf);
-  const song={id:txId(),nm,ttl:nm,au:'',ts:'4-4',bpm:txTempo(buf,env)||120,tags:[],parts:[],at:Date.now()};
-  txUseSong(song,buf,env);
+  const song={id:txId(),nm,ttl:nm,au:'',ts:'4-4',bpm:txTempo(heard)||120,tags:[],parts:[],at:Date.now()};
+  txUseSong(song,buf,env);TX.heard=heard;
   try{await txStore('readwrite',o=>o.put(f,'txa:'+song.id));txSave()}catch(e){toast('No room to keep this song for next time.')}
 }
 async function txLoad(s){
@@ -531,7 +604,7 @@ async function txLoad(s){
 }
 async function txLeave(){if(TX.song) await txSave();TX.song=null;TX.part=null}
 function txUseSong(song,buf,env){
-  Object.assign(TX,{song,buf,env,pos:0,left:0,px:0,sel:null,part:null,undo:[],slow:{},loop:false});
+  Object.assign(TX,{song,buf,env,heard:null,pos:0,left:0,px:0,sel:null,part:null,undo:[],slow:{},loop:false});
   const P=TX.peaks=new Float32Array(Math.ceil(buf.length/TX_PK));
   for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<d.length;i++){const v=Math.abs(d[i]),j=i/TX_PK|0;if(v>P[j]) P[j]=v}}
   TX.peak=P.reduce((a,v)=>Math.max(a,v),.01);
@@ -552,7 +625,14 @@ async function txSongList(){
 
 function wireTranscribe(){
   // the tempo field, − + and Tap set the song's tempo while this is open
-  const _sb=setBpm;setBpm=function(v){_sb(v);if(TX.open&&TX.song&&!TX.own&&S.bpm!==Math.round(TX.song.bpm)){TX.song.bpm=S.bpm;txChanged()}};
+  const _sb=setBpm;setBpm=function(v){_sb(v);if(TX.open&&TX.song&&!TX.own&&S.bpm!==Math.round(TX.song.bpm)){const n=txNear(S.bpm,.5/S.bpm);TX.song.bpm=Math.round(n)===S.bpm?n:S.bpm;txChanged()}};
+  // Tap along: from the fourth tap on it settles on the recording's exact tempo (in capture: before the editor's own Tap)
+  let taps=[];LY.tap.addEventListener('click',e=>{
+    if(!TX.open) return;e.stopImmediatePropagation();if(!TX.song) return;
+    const t=e.timeStamp;if(t-taps[taps.length-1]>2500) taps=[];taps.push(t);if(taps.length>16) taps.shift();
+    if(taps.length<4) return;if(taps.length===4) txPush();
+    txSetBpm(txNear(60000*(taps.length-1)/(taps[taps.length-1]-taps[0])/(TX.playing?TX.speed:1),.05));syncControls();
+  },true);
 }
 function openTranscribe(){
   if(TX.open) return;
