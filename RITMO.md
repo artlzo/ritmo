@@ -24,7 +24,7 @@ Read this first in every session, in either app.
 
 Last updated 2026-12-30.
 
-- **Learn page with every feature (branch `claude/project-thread-40xdqt`, 2026-12-30).** Web. Arturo had lost track of everything Ritmo can do. Learn now lists all 48 features by what you want to do (Write, Play it in, Listen, Practice, Transcribe, Share, Library and settings), with a search; clicking one closes the page and rings the control in the app. It's in the menu now, and still in Settings. `app/learn.js`.
+- **Learn page with every feature (branch `claude/project-thread-40xdqt`, 2026-12-30).** Web. Arturo had lost track of everything Ritmo can do. Learn now lists all 49 features by what you want to do (Write, Play it in, Listen, Practice, Transcribe, Share, Library and settings), with a search; clicking one closes the page and rings the control in the app. It's in the menu now, and still in Settings. `app/learn.js`.
 
 - **Transcribe a song, first version (PR 52, shipped 2026-12-30).** Web. Arturo wants to open a recording, mark where each groove and fill is, and get the sheet music from it. The menu in the top bar opens it (Practice mode, Library and Settings moved in there too, 2026-12-30): drop an audio or video file, tag grooves (G) and fills (F) while it plays, write each part on the grid, hear your drums over the song (also at 50% or 75%), then Full sheet puts it all in one chart to copy, print or save. Every note is written by hand, by ear; Arturo doesn't want automatic transcription. The tempo is found from the kick and snare; Tap or typing corrects it. Open: pasting a link (most video sites block it); trying it on real songs, iPhone and Safari. `app/transcribe.js`.
 
