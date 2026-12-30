@@ -65,12 +65,19 @@ function wireControls(){
     if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.isContentEditable) return;
     if(typeof PMO!=='undefined'&&PMO.open) return; // practice mode has its own keys
     if(e.code==='Space'){e.preventDefault();togglePlay()}
-    if(e.code==='Enter'&&!e.target.closest('button:focus-visible,a,[role]:focus-visible')&&!document.querySelector('.ly-modal-ov:not([hidden]),.ln-page:not([hidden])')){e.preventDefault();goStart()}
+    if(e.code==='Enter'&&!enterTaken(e)&&!document.querySelector('.ly-modal-ov:not([hidden]),.ln-page:not([hidden])')){e.preventDefault();goStart()}
     if((e.code==='KeyP'||e.code==='KeyF')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&typeof openPracticeMode==='function'&&!document.querySelector('.ly-modal-ov:not([hidden])')){e.preventDefault();openPracticeMode()}
     if(e.code==='KeyZ'&&(e.metaKey||e.ctrlKey)){e.preventDefault();undo()}
     if(e.code==='KeyY'&&(e.metaKey||e.ctrlKey)){e.preventDefault();redo()}
   });
 }
+
+// Enter goes back to the start, unless you reached a button with Tab: then it presses that button. A button you clicked keeps
+// the focus, and there Enter is still the start.
+let tabbing=false;
+window.addEventListener('keydown',e=>{if(e.key==='Tab') tabbing=true},true);
+window.addEventListener('pointerdown',()=>{tabbing=false},true);
+function enterTaken(e){return tabbing&&!!e.target.closest('button,a,[role],[tabindex]')}
 
 function setBpm(v){
   S.bpm=Math.max(40,Math.min(240,v||80));

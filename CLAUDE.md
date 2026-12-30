@@ -160,7 +160,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   Tempo: `txListen()` + `txTempo()` (kick and snare on the bar decide between a tempo, its half and its double; weights fitted on real drummers); Tap along or typing goes to the recording's exact tempo nearby (`txNear()`).
   Songs are kept in IndexedDB (`ritmo` › `kv`, `tx:` / `txa:`).
 - **Pause** (Arturo 2026-12-30): Space / Play pauses and goes on from the same spot everywhere (`paused` in audio.js, `REC.pos` with the pads open, `TX.pos` while transcribing);
-  Enter = back to the start (`goStart()`; with the pads open Enter records). Transcribe also has a skip-back button left of Play. `seqGo()` starts the transport equally far into its beat so swing stays right.
+  Enter = back to the start (`goStart()`; with the pads open Enter records). No button for it (Arturo tried one and dropped it). `seqGo()` starts the transport equally far into its beat so swing stays right.
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new
   sequence on the next step at the same spot in the bar — never restart from 0.
 - **Layout**: the grid is ALWAYS one line (all measures side by side) and
