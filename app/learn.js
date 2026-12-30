@@ -86,7 +86,7 @@ function buildLearn(){
   wrap.append(side,main);pg.append(bar,wrap);document.body.appendChild(pg);
   LEARN={pg};
   // leaving goes back to the app, not to Settings: it's a page of its own
-  const close=()=>{pg.hidden=true;if(LY.settings) LY.settings.hidden=true;if(LY.gear) LY.gear.focus({focusVisible:false})};
+  const close=()=>{pg.hidden=true;if(LY.settings) LY.settings.hidden=true;menuFocus({focusVisible:false})};
   back.addEventListener('click',close);
   pg.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}});
 }

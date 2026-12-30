@@ -344,7 +344,9 @@ function buildTranscribe(){
   E.pick.addEventListener('change',()=>{const f=E.pick.files[0];E.pick.value='';if(f) txFile(f)});
   E.drop=txBtn('tx-drop','file-audio','Drop a song here, or choose a file',()=>E.pick.click());
   E.drop.appendChild(mk('small','','Audio or video. It stays on this device.'));
-  E.songs=mk('div','tx-songs');E.empty.append(E.drop,E.pick,E.songs);
+  E.songs=mk('div','tx-songs');// its own way out: the strip with the X isn't up yet
+  const eh=mk('div','tx-ehead'),ex=txBtn('gt-b','x','',()=>closeTranscribe());tip(ex,'Close','Back to your groove');eh.append(mk('span','','Transcribe a song'),ex);
+  E.empty.append(eh,E.drop,E.pick,E.songs);
   E.hint=mk('div','tx-hint');
   const main=lq('.main'),desk=lq('#notWrap');main.insertBefore(strip,desk);main.insertBefore(E.empty,desk);main.insertBefore(E.hint,desk);
   tip(E.name,'Song','Its tempo, other songs');tip(E.close,'Close','Back to your groove');tip(E.full,'Full sheet','Every part in order, ready to print or copy');
@@ -376,7 +378,7 @@ function buildTranscribe(){
     const go=f=>{e.preventDefault();e.stopPropagation();f()};
     if(TX.full){if(e.key==='Escape') go(closeTxSheet);else if(/^(Key[GFLPR]|Space|Enter|Arrow.*)$/.test(e.code)&&!e.target.closest('button')) go(()=>{});return}
     if(e.code==='KeyP') return go(()=>{}); // no practice mode in here
-    if(!TX.song) return;
+    if(!TX.song){if(e.key==='Escape') go(closeTranscribe);return}
     if(e.code==='Space') go(txToggle);
     else if(e.code==='KeyG') go(()=>{if(!e.repeat) txMark('g')});
     else if(e.code==='KeyF') go(()=>{if(!e.repeat) txMark('f')});
@@ -546,10 +548,6 @@ async function txSongList(){
 function wireTranscribe(){
   // the tempo field, − + and Tap set the song's tempo while this is open
   const _sb=setBpm;setBpm=function(v){_sb(v);if(TX.open&&TX.song&&!TX.own&&S.bpm!==Math.round(TX.song.bpm)){TX.song.bpm=S.bpm;txChanged()}};
-  const b=LY.tx=mk('button','ly-ib ly-ghost ly-icon ly-tx',ico('audio-lines'));b.type='button';b.id='transcribeBtn';b.setAttribute('aria-label','Transcribe a song');
-  tip(b,'Transcribe a song','Tag a recording’s grooves and fills, and write its sheet');
-  b.addEventListener('click',()=>TX.open?closeTranscribe():openTranscribe());
-  const out=lq('.ly-out');out.insertBefore(b,out.firstChild);
 }
 function openTranscribe(){
   if(TX.open) return;
@@ -558,7 +556,7 @@ function openTranscribe(){
   clearTimeout(LY.saveT2);TX.keep=grooveNow();
   try{localStorage.setItem(GROOVE_KEY,JSON.stringify(TX.keep));saveSheet()}catch(e){}
   if(gridHidden) setGridHidden(false);
-  TX.open=true;LY.tx.classList.add('lit');document.body.classList.add('tx-on','tx-none');
+  TX.open=true;document.body.classList.add('tx-on','tx-none');
   txSync();txSongList();
 }
 async function closeTranscribe(){
@@ -566,7 +564,7 @@ async function closeTranscribe(){
   TX.gen++;closeRowMenu();txHalt();clearTimeout(TX.saveT);
   const done=txSave(); // takes its copy of the grid before the groove comes back
   TX.open=false;TX.song=null;TX.part=null;TX.buf=null;TX.slow={};TX.env=TX.peaks=null;
-  document.body.classList.remove('tx-on','tx-none','tx-empty-on');LY.tx.classList.remove('lit');
+  document.body.classList.remove('tx-on','tx-none','tx-empty-on');
   applyGroove(TX.keep);undoStack=[];redoStack=[];TX.keep=null;if(LY.refHist) LY.refHist();
   renderPlayBtn();await done;
 }

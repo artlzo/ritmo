@@ -969,7 +969,7 @@ body.grid-hidden .gt-fold [data-icon]{transform:rotate(180deg)}
 .pb-st{color:var(--mut);font-size:var(--fs-sm)}
 .pb-row .pb-car{font-size:var(--ico-xs);color:var(--mut)}
 @media(max-width:640px){
-  .lay-e .ly-playbar .ly-play-car,.lay-e .ly-playbar .ly-split>.ly-icon,.lay-e .ly-playbar #mixBtn,.lay-e .ly-playbar #exportBtn,.lay-e .ly-playbar #copyPngBtn,.lay-e .ly-playbar #practiceBtn,.lay-e .ly-playbar .ly-cap-sep{display:none}
+  .lay-e .ly-playbar .ly-play-car,.lay-e .ly-playbar .ly-split>.ly-icon,.lay-e .ly-playbar #mixBtn,.lay-e .ly-playbar #exportBtn,.lay-e .ly-playbar #copyPngBtn,.lay-e .ly-playbar .ly-cap-sep{display:none}
   .lay-e .ly-pbmore{display:flex}
   .lay-e .ly-bpm .pop-step{display:inline-flex}
   .lay-e .ly-playbar .ly-cap{gap:0}
@@ -1263,7 +1263,6 @@ body.pmo-on{overflow:hidden}
   .lay-e .ly-pb-left .ly-meta{display:block;margin-left:var(--sp-2);padding:0 var(--sp-2)}
   .lay-e .ly-pb-left .ly-meta::before{display:none}
   .lay-e .ly-pb-left .ly-meta-txt{height:100%;align-items:center}
-  .lay-e .ly-playbar #practiceBtn,.lay-e .ly-playbar #libBtn{display:none}
   .lay-e .ly-playbar #settingsBtn{display:inline-flex;width:var(--ctl-h);height:var(--ctl-h)}
   .lay-e .ly-playbar #exportBtn{display:inline-flex;width:var(--ctl-h);height:var(--ctl-h)}
   /* the transport: a bar at the bottom */
@@ -1297,7 +1296,7 @@ body.pmo-on{overflow:hidden}
 .lay-e .gt .pop{bottom:calc(100% + 8px)}
 
 .lay-e .ly-tap{padding:0 8px;font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--sec)}
-@media(max-width:640px){.lay-e .ly-tap,.lay-e .ly-playbar .ly-transport #practiceBtn{display:none}}
+@media(max-width:640px){.lay-e .ly-tap{display:none}}
 .lay-e .gt-txt b{font-weight:inherit}
 .ly-score{display:flex;flex-direction:column;gap:var(--sp-2);width:100%}
 .ly-score .meta-in{width:100%;margin:0}
@@ -1327,7 +1326,7 @@ body.pmo-on{overflow:hidden}
 .lay-e .ly-pb-left .logo{margin-left:calc((var(--bar-b) - var(--ico)) / 2)}
 .lay-e .ly-out,.lay-e .gt,.lay-e .gt-grp,.lay-e .ly-transport,.lay-e .ly-tempo{gap:var(--bar-gap)}
 .lay-e .ly-playbar .ly-ib.ly-icon,.lay-e .ly-playbar #exportBtn,.lay-e .ly-playbar #settingsBtn,.lay-e .ly-playbar #mixBtn,
-.lay-e .ly-playbar .ly-split>.ly-icon,.lay-e .ly-playbar #practiceBtn,.lay-e .gt-b:not(.gt-txt),.lay-e .ly-bpm .pop-step{
+.lay-e .ly-playbar .ly-split>.ly-icon,.lay-e .gt-b:not(.gt-txt),.lay-e .ly-bpm .pop-step{
   width:var(--bar-b);height:var(--bar-b);min-width:var(--bar-b);padding:0;justify-content:center}
 .lay-e .gt-txt{height:var(--bar-b)}
 .lay-e .ly-playbar .tb-play,.lay-e .ly-transport .tb-play{width:var(--bar-b);height:var(--bar-b);min-width:var(--bar-b)}
@@ -1355,6 +1354,13 @@ body.pmo-on{overflow:hidden}
   .lay-e .ly-bottom{display:none}
   .lay-e .ly-playbar:not(.ly-bottom) .pop{top:calc(100% + 8px);bottom:auto}
 }
+/* Desktop: Share and one menu (Arturo, 2026-12-30: "too many icons"). Library opens from the menu, in its place.
+   Phones keep the ⋯ in the bottom bar and the gear on top; so does transcribing, which needs only Settings. */
+.lay-e .ly-playbar #libBtn{display:none}
+.lay-e .pop-main{min-width:220px}
+@media(min-width:641px){.lay-e .ly-out{position:relative}.lay-e .ly-libc{position:static;display:contents}
+  body:not(.tx-on) .ly-playbar #settingsBtn{display:none}}
+@media(max-width:640px){.lay-e .ly-menu{display:none}}
 /* Settings, iPhone style (Arturo, 2026-12-21): one short list of rows, label left, value right;
    a pick-one is a ghost dropdown, on/off a switch, Theme opens its own screen. */
 .ly-settings{outline:0;width:340px;gap:0;padding:12px 8px 12px}
@@ -1655,7 +1661,7 @@ body.pmo-on{overflow:hidden}
 .tx-row{display:flex;align-items:center;gap:var(--sp-1);min-height:36px;min-width:0}
 .lay-e .tx-row .gt-b,.lay-e .tx-acts .gt-b{width:36px;height:36px;min-width:36px;flex:none}
 .lay-e .tx-row .gt-b:has(span),.lay-e .tx-acts .gt-b{width:auto;padding:0 10px 0 8px}
-.lay-e .ly-playbar .ly-tx.lit,.lay-e .tx-row .gt-tog.lit{color:var(--on-ink)}
+.lay-e .tx-row .gt-tog.lit{color:var(--on-ink)}
 .tx-name{display:inline-flex;align-items:center;gap:6px;min-width:0;height:36px;margin-left:-8px;margin-right:auto;padding:0 8px;border:0;border-radius:var(--r);background:none;color:var(--pri);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-medium);cursor:pointer}
 .tx-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tx-name [data-icon]{font-size:var(--ico-xs);color:var(--mut);flex:none}
@@ -1694,6 +1700,8 @@ body.pmo-on{overflow:hidden}
 /* no song yet, and nothing picked */
 .tx-empty-on .tx,.tx-none .dock,.tx-none .desk{display:none!important}
 .tx-empty-on .tx-empty{display:flex;flex-direction:column;align-items:center;gap:var(--sp-4);flex:1;min-height:0;overflow:auto;padding:max(24px,12vh) 16px 24px;background:var(--desk)}
+.tx-ehead{display:flex;align-items:center;justify-content:space-between;width:min(480px,100%);margin-bottom:calc(-1 * var(--sp-2));font-size:var(--fs-base);font-weight:var(--fw-medium);color:var(--pri)}
+.tx-ehead .gt-b{margin-right:-9px}
 .tx-drop{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;align-items:center;gap:4px 10px;width:min(480px,100%);min-height:180px;flex:none;border:1px dashed var(--brd-h);border-radius:10px;background:var(--bg);color:var(--pri);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-medium);cursor:pointer}
 .tx-drop:hover{border-color:var(--mut)}
 .tx-drop [data-icon]{font-size:20px}
@@ -1707,7 +1715,7 @@ body.pmo-on{overflow:hidden}
 .tx-hint span{max-width:44ch}
 .tx-hint kbd{display:inline-block;min-width:22px;padding:0 6px;border:1px solid var(--brd);border-radius:4px;background:var(--surf);color:var(--pri);font:inherit;font-weight:var(--fw-medium);text-align:center}
 /* what belongs to the editor alone waits outside */
-.tx-on .gt-left>.gt-sep:has(+.rec-sw),.tx-on .rec-b,.tx-on .rec-sw,.tx-on #practiceBtn,.tx-on .tb-ctrl:has(>#libBtn),.tx-on .tb-ctrl:has(>#exportBtn),.tx-on .sp-pick,.tx-on .ly-pbmore .pb-row:nth-child(-n+3){display:none!important}
+.tx-on .gt-left>.gt-sep:has(+.rec-sw),.tx-on .rec-b,.tx-on .rec-sw,.tx-on .ly-menu,.tx-on .tb-ctrl:has(>#exportBtn),.tx-on .sp-pick,.tx-on .ly-pbmore .pb-row:nth-child(-n+3){display:none!important}
 .tx-on .desk{padding-top:20px}
 /* the full sheet */
 .tx-sheet{position:fixed;inset:0;z-index:900;overflow:auto;background:var(--desk);color:var(--pri);outline:none}
@@ -1721,7 +1729,6 @@ body.pmo-on{overflow:hidden}
 .tx-line>svg{display:block;width:100%;height:auto}
 @media(max-width:640px){
   .tx-on .tx{gap:6px;padding:4px 12px}
-  .lay-e .ly-tx{display:none}
   .tx-top{flex-wrap:wrap}.tx-name{flex:1;margin-right:0;justify-content:flex-start}
   .tx-ctl{order:9;width:100%;margin:0;gap:4px;justify-content:space-between}.tx .tx-seg .seg-b{padding:0 7px}.lay-e .tx-ctl .gt-b{width:32px;min-width:32px;margin-right:-7px}
   .lay-e .tx-row .tx-full{width:36px;padding:0}.tx-full span,.tx-zoom{display:none}

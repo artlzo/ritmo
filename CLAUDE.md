@@ -84,9 +84,9 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   `grooveMenu()`) switches / adds / duplicates / deletes grooves, ONE AT A TIME on the paper (`SHEET` = {parts, cur} in
   `ritmo.sheet`); tempo, title, author are the piece's; Play, practice mode and Copy image use the groove on the grid. Title and author are text fields at the
   top of the paper (`sheetMeta()`, placeholders show on hover); the engine draws them only into exports (`NOTE_META`,
-  `combinedNotationSVG()` re-renders with them). Top bar: Ritmo (no title in the bar) … Library (popover, `#pop-lib`) · Share (Copy image first, then Print, SVG, MIDI, audio, video;
-  a toast says "Image copied") · Settings gear. On desktop the transport sits in the top bar, centered between Ritmo and the icons (Arturo picked "option C"):
-  Play · Record · − BPM + · Tap | Metronome · Mixer · Practice mode. On phones it is a bar at the bottom (`.ly-bottom`, thumb reach;
+  `combinedNotationSVG()` re-renders with them). Top bar: Ritmo (no title in the bar) … Share (Copy image first, then Print, SVG, MIDI, audio, video;
+  a toast says "Image copied") · one menu (`deskMenu()`, Arturo 2026-12-30: too many icons): Practice mode, Transcribe a song, Library (`#pop-lib`), Settings. New features go in this menu, not in the bar. On desktop the transport sits in the top bar, centered between Ritmo and the icons (Arturo picked "option C"):
+  Play · Record · − BPM + · Tap | Metronome · Mixer. On phones it is a bar at the bottom (`.ly-bottom`, thumb reach;
   `placeTransport()` moves it on a matchMedia change); phones drop Tap; Library, Practice mode, Stickings and Toms go under ⋯ (`phoneMore()`).
   On desktop every bar's content sits in the sheet's 728px column, centered (`--col`; Arturo: no buttons at the window edges). All three bars share one
   grid (`--bar-x` inset, `--bar-b` button size, `--bar-gap`) so their first and last buttons line up. The grid has its own toolbar (`gridExtras()`): fold | Grid · Pads | undo · redo | "4/4"
@@ -117,7 +117,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   range, trainer or permutations there since 2026-12-20; `PR` is forced plain in `buildTopbar()`). All
   practice lives in practice mode (below).
 - **Practice mode** (`app/practicemode.js`, after Arturo's Ritmo Transport prototype, drawn with Ritmo's own parts):
-  the top bar's screen-with-play icon (or P / F; phones: ⋯ › Practice mode) opens the groove full screen (real full screen where
+  the menu's Practice mode (or P / F; phones: ⋯ › Practice mode) opens the groove full screen (real full screen where
   allowed; leaving it exits) on white paper in every theme. Every pass of every section is written out in playing order
   (Chorus ×2 = "Chorus 1 of 2", "Chorus 2 of 2"; Arturo 2026-12-19, replacing the earlier |: :| version), each pass under
   Ritmo's outlined section label (filled when live). Settings › Direction: Down (default; each pass starts a line, lines of
@@ -151,7 +151,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   **One loop for both views**: click a measure's name (over the timeline or over the grid, `recPill()`) to loop it, again for all; drag / shift-click for
   several. What loops is what plays, records and gets cleared (`REC.sel` drives `PR.from/to`). Drag over the timeline to scrub (`REC.pos`; Play starts
   there, a take on that measure's downbeat). + adds an empty measure and loops it.
-- **Transcribe a song** (`app/transcribe.js`, 2026-12-29): the top bar's waveform icon (phones: ⋯) opens a strip over the paper. Open an audio or video file, tag
+- **Transcribe a song** (`app/transcribe.js`, 2026-12-29): the menu's Transcribe a song (phones: ⋯) opens a strip over the paper. Open an audio or video file, tag
   where each groove (G) and fill (F) starts, and write each part on the grid by hand (no automatic transcription). `TX.song` = {bpm, tags: [{t, p: part id or null = no
   drums, auto: a groove that came back after a fill}], parts: [{k: 'g'|'f', nm, g}]}; a tag runs until the next one, `txSecs()` works out the bars. Tags land on bar lines
   walked from the tag before, leaning to the drum hits (`txWalk()`), so songs that drift stay lined up. The grid and paper show the picked part; the editor's own groove is

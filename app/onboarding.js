@@ -31,10 +31,10 @@ function obSteps(){
      spots:[['#pop-pbmore'],['#pbMoreBtn']],pop:'pbmore'}:
     {title:'Practice it',
      text:'Practice mode shows the groove full screen, with a count-in, a loop and a speed trainer.',
-     spots:[['#practiceBtn']]},
+     spots:[['#pop-main'],['#menuBtn']],pop:'main'},
     {title:'Share it',
-     text:`Print it, copy the image, or export MIDI, audio and video.${phone?'':' Library, beside Share, keeps the grooves you save.'} There’s more in Settings&nbsp;›&nbsp;Learn.`,
-     spots:[['#pop-export'],['#libBtn','#exportBtn','#settingsBtn']],pop:'export'},
+     text:`Print it, copy the image, or export MIDI, audio and video.${phone?'':' Library, in the menu beside it, keeps the grooves you save.'} There’s more in Settings&nbsp;›&nbsp;Learn.`,
+     spots:[['#pop-export'],['#exportBtn','#menuBtn','#settingsBtn']],pop:'export'},
   ];
 }
 const OB_PAD=6,OB_GAP=12,OB_EDGE=12; // room around a spot · between a spot and the card · to the screen's edges
