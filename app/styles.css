@@ -1697,6 +1697,11 @@ body.pmo-on{overflow:hidden}
 .tx-add{color:var(--pri)}.tx-act>.tx-add:first-child{margin-left:-8px}
 .tx-zoom{display:flex;margin-left:auto;margin-right:-9px}
 .tx.busy .tx-big,.tx-drop.busy{opacity:.5;transition:opacity .15s .15s}
+/* back to the start, in Record's place */
+body:not(.tx-on) .tx-start{display:none!important}
+.tx-on .ly-transport .tx-start{display:inline-flex;align-items:center;justify-content:center;width:var(--bar-b);min-width:var(--bar-b);height:var(--bar-b);padding:0;border:0;border-radius:50%;background:var(--bg-c);color:var(--pri);font-size:var(--ico);cursor:pointer;flex-shrink:0}
+.tx-on .ly-transport .tx-start:hover:not(:disabled){background:var(--bg-ch)}
+.tx-on .ly-transport .tx-start:disabled{color:var(--fnt);cursor:default}
 /* no song yet, and nothing picked */
 .tx-empty-on .tx,.tx-none .dock,.tx-none .desk{display:none!important}
 .tx-empty-on .tx-empty{display:flex;flex-direction:column;align-items:center;gap:var(--sp-4);flex:1;min-height:0;overflow:auto;padding:max(24px,12vh) 16px 24px;background:var(--desk)}

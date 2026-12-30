@@ -16,7 +16,8 @@ const LEARN_FEATURES=[
 // shortcuts: [keys, what it does]; keys are split on spaces, "/" shows as "or"
 const LEARN_KEYS=[
   ['Editor',[
-    [['Space'],'Play or stop'],
+    [['Space'],'Play or pause'],
+    [['Enter'],'Back to the start'],
     [['P','/','F'],'Practice mode'],
     [[LEARN_MOD,'Z'],'Undo'],
     [[LEARN_MOD,'Y'],'Redo'],
@@ -32,6 +33,7 @@ const LEARN_KEYS=[
     [['G'],'Tag a groove at the playhead'],
     [['F'],'Tag a fill'],
     [['L'],'Loop the picked part'],
+    [['Enter'],'Back to the start of the song, or of the loop'],
     [['←','→'],'Back or forward one bar'],
     [['Backspace'],'Delete the picked tag'],
   ]],

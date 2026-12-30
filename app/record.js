@@ -174,8 +174,8 @@ async function recRestart(){
   if(REC.busy||!REC.on) return;
   REC.busy=true;
   try{
-    REC.on=false;if(isPlaying) await togglePlay();
-    const b=REC.base;S.div=b.div;S.tsNum=b.tsNum;S.tsDen=b.tsDen;S.measures=b.measures;S.pattern=JSON.parse(JSON.stringify(b.p));
+    const pos=REC.pos;REC.on=false;if(isPlaying) await togglePlay();
+    REC.pos=pos;const b=REC.base;S.div=b.div;S.tsNum=b.tsNum;S.tsDen=b.tsDen;S.measures=b.measures;S.pattern=JSON.parse(JSON.stringify(b.p));
     undoStack.length=Math.min(undoStack.length,REC.mark); // the dropped take leaves no undo steps
     syncAll();REC.pos-=REC.pos%spm();
     await recRun();
@@ -205,12 +205,12 @@ function recStopped(){
 const REC_LANES=['hihat','tom1','snare','tom2','kick'];
 function recRange(){const s=spm(),[f,t]=REC.sel||[0,S.measures-1];return [f*s,(t+1)*s]} // the picked steps [from, to)
 // Where in the loop Play starts, in steps (audio.js)
-function recFrom(){return REC.open&&PM&&REC.pos>=PM.from&&REC.pos<PM.to?REC.pos-PM.from:0}
+function recFrom(){const p=REC.open?REC.pos:pausedStep();return PM&&p>=PM.from&&p<PM.to?p-PM.from:0}
 // Loop measures f–t (none = all): what plays, and what gets recorded
 function recPick(f,t){
   if(REC.on) return;
   REC.sel=f==null||(f===0&&t===S.measures-1)?null:[f,t];
-  REC.pos=(f||0)*spm();
+  REC.pos=(f||0)*spm();paused=null;if(!isPlaying) clearPlayhead();
   recLoop();recSync();recStrip();recDraw(isPlaying?currentStep:null);
 }
 function recLoop(){

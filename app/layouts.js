@@ -336,7 +336,7 @@ function grooveNow(){
 function loadSaved(g){
   pushUndo();
   const [n,d]=g.ts.split('-').map(Number);S.tsNum=n;S.tsDen=d;S.div=g.div;S.measures=g.measures||1;S.swing=g.swing||0;
-  setBpm(g.bpm);
+  setBpm(g.bpm);paused=null;
   INSTS.forEach(i=>{S.pattern[i.id]=(g.p[i.id]||[]).slice()});resizePattern();
   S.showStick=!!g.stick;S.showToms=!!g.toms;
   lq('#titleIn').value=g.nm||'';lq('#authorIn').value=g.au||'';
@@ -518,7 +518,7 @@ function sheetMeta(){
 // A saved groove onto the grid (also the title and author, when it has them)
 function applyGroove(g){
   const [n,d]=g.ts.split('-').map(Number);S.tsNum=n;S.tsDen=d;S.div=g.div;S.measures=g.measures||1;S.swing=g.swing||0;
-  setBpm(g.bpm);
+  setBpm(g.bpm);paused=null;
   INSTS.forEach(i=>{S.pattern[i.id]=(g.p[i.id]||[]).slice()});resizePattern();
   S.showStick=!!g.stick;S.showToms=!!g.toms;
   if(g.nm!=null) lq('#titleIn').value=g.nm;if(g.au!=null) lq('#authorIn').value=g.au;
@@ -531,7 +531,7 @@ function applyGroove(g){
 function studioTips(){
   const q=s=>document.querySelector(s);
   const dyn=(el,fn)=>{if(!el) return;el._tip=fn;if(!el.getAttribute('aria-label')) el.setAttribute('aria-label',fn()[0]);el.dataset.tip='';el.removeAttribute('title')}; // the words are read when it shows
-  dyn(q('#playBtn'),()=>[isPlaying?'Pause':'Play',isPlaying?'Stops and goes back to the start':'Loops the groove','Space']);
+  dyn(q('#playBtn'),()=>[isPlaying||TX.playing?'Pause':'Play',isPlaying||TX.playing?'Play picks up from here':'Enter goes back to the start','Space']);
   tip(q('#bpmDn'),'Slower','−1 BPM');tip(q('#bpmUp'),'Faster','+1 BPM');
   tip(q('#bpmV'),'Tempo','Type a BPM, 40 to 240');
   tip(LY.tap,'Tap tempo','Tap the beat a few times');

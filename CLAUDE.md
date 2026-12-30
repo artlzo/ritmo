@@ -158,6 +158,8 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   put away (`TX.keep`) and comes back on close. While open, `togglePlay()`, `saveGrooveSoon()`, `undo()` and `setBpm()` go to its own versions. Own player: the recording
   plus the written drums on one clock (`txFeed()`), 50 / 75% speed at the same pitch (`stretchBuf()`). Full sheet = `txChart()` → `pmoBarSvg()` bar by bar, with repeats.
   Songs are kept in IndexedDB (`ritmo` › `kv`, `tx:` / `txa:`).
+- **Pause** (Arturo 2026-12-30): Space / Play pauses and goes on from the same spot everywhere (`paused` in audio.js, `REC.pos` with the pads open, `TX.pos` while transcribing);
+  Enter = back to the start (`goStart()`; with the pads open Enter records). Transcribe also has a skip-back button in Record's place. `seqGo()` starts the transport equally far into its beat so swing stays right.
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new
   sequence on the next step at the same spot in the bar — never restart from 0.
 - **Layout**: the grid is ALWAYS one line (all measures side by side) and

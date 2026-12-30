@@ -260,6 +260,7 @@ function txHalt(){ // stays where it is, so you can go on from there
   txPlayBtn();
 }
 function txToggle(){if(TX.playing||!TX.song){TX.gen++;txHalt();if(TX.song) txDraw()}else txPlay()}
+function txStart(){const s=txLoopSec();TX.left=0;txSeek(s?s.t0:0)} // the song's start, or the loop's
 function txSeek(t){t=Math.max(0,Math.min(txDur(),t));TX.follow=true;if(TX.playing) txPlay(t);else{TX.pos=t;txShow(t);txDraw()}}
 function txResched(){ // tags moved while it plays: the loop may have moved too
   const s=txLoopSec(),R=TX.run,l=s?[s.t0,Math.min(txDur(),s.t0+s.bars*s.barS)]:null;
@@ -339,6 +340,8 @@ function buildTranscribe(){
   const zoom=mk('div','tx-zoom');E.zo=txBtn('gt-b','zoom-out','',()=>txZoom(.5));E.zi=txBtn('gt-b','zoom-in','',()=>txZoom(2));zoom.append(E.zo,E.zi);
   act.append(E.g,E.f,mk('span','gt-sep'),E.edit,zoom);
   strip.append(top,E.ov,E.big,act);
+  // back to the start: beside Play, where Record sits in the editor
+  E.start=txBtn('ly-ib tx-start','skip-back','',txStart);tip(E.start,'Back to the start','The song’s, or the loop’s','Enter');lq('#playBtn').after(E.start);
   // no song yet
   E.empty=mk('div','tx-empty');E.pick=mk('input');E.pick.type='file';E.pick.accept='audio/*,video/*';E.pick.hidden=true;
   E.pick.addEventListener('change',()=>{const f=E.pick.files[0];E.pick.value='';if(f) txFile(f)});
@@ -382,6 +385,7 @@ function buildTranscribe(){
     if(e.code==='Space') go(txToggle);
     else if(e.code==='KeyG') go(()=>{if(!e.repeat) txMark('g')});
     else if(e.code==='KeyF') go(()=>{if(!e.repeat) txMark('f')});
+    else if(e.code==='Enter'&&!e.target.closest('button:focus-visible')) go(txStart);
     else if(e.code==='KeyL') go(()=>E.loop.click());
     else if((e.key==='Backspace'||e.key==='Delete')&&TX.sel) go(()=>txDelete(TX.sel));
     else if(e.key==='ArrowLeft'||e.key==='ArrowRight') go(()=>{const s=txSecAt(txSecs(),TX.pos),B=s?s.barS:txBarS(null),o=s?s.t0:0,n=(TX.pos-o)/B;
@@ -469,6 +473,7 @@ function txDrag(e,s,n){
 }
 function txSync(){
   const E=TX.els,g=TX.song;document.body.classList.toggle('tx-empty-on',TX.open&&!g);
+  E.start.disabled=!TX.buf;
   if(!g) return;
   E.name.innerHTML='<span></span>'+ico('chevrons-up-down');E.name.firstChild.textContent=g.nm;
   E.hear.querySelectorAll('.seg-b').forEach(b=>{const on=b.dataset.v===TX.hear;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
