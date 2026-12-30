@@ -19,7 +19,7 @@ groove → copy the notation to clipboard → paste into Figma.
   (layouts.js), which maps Ritmo's few own names (groove, practice, toms…) to Lucide ones.
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
   `state` → `glyphs` → `notation` → `audio` → `uisound` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
-  `library` → `export` → `midi` → `video` → `trim` → `onboarding` → `layouts` → `record` → `practicemode` → `about` → `learn` → `main` (`main` calls `init()`). Top-level code in a
+  `library` → `export` → `midi` → `video` → `trim` → `onboarding` → `layouts` → `record` → `practicemode` → `transcribe` → `about` → `learn` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
 - `engine/` — Groove Scribe's `groove_utils.js`, `abc2svg-1.js`, `jsmidgen.js`,
@@ -84,9 +84,9 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   `grooveMenu()`) switches / adds / duplicates / deletes grooves, ONE AT A TIME on the paper (`SHEET` = {parts, cur} in
   `ritmo.sheet`); tempo, title, author are the piece's; Play, practice mode and Copy image use the groove on the grid. Title and author are text fields at the
   top of the paper (`sheetMeta()`, placeholders show on hover); the engine draws them only into exports (`NOTE_META`,
-  `combinedNotationSVG()` re-renders with them). Top bar: Ritmo (no title in the bar) … Library (popover, `#pop-lib`) · Share (Copy image first, then Print, SVG, MIDI, audio, video;
-  a toast says "Image copied") · Settings gear. On desktop the transport sits in the top bar, centered between Ritmo and the icons (Arturo picked "option C"):
-  Play · Record · − BPM + · Tap | Metronome · Mixer · Practice mode. On phones it is a bar at the bottom (`.ly-bottom`, thumb reach;
+  `combinedNotationSVG()` re-renders with them). Top bar: Ritmo (no title in the bar) … Share (Copy image first, then Print, SVG, MIDI, audio, video;
+  a toast says "Image copied") · one menu (`deskMenu()`, Arturo 2026-12-30: too many icons): Practice mode, Transcribe a song, Library (`#pop-lib`), Settings. New features go in this menu, not in the bar. On desktop the transport sits in the top bar, centered between Ritmo and the icons (Arturo picked "option C"):
+  Play · Record · − BPM + · Tap | Metronome · Mixer. On phones it is a bar at the bottom (`.ly-bottom`, thumb reach;
   `placeTransport()` moves it on a matchMedia change); phones drop Tap; Library, Practice mode, Stickings and Toms go under ⋯ (`phoneMore()`).
   On desktop every bar's content sits in the sheet's 728px column, centered (`--col`; Arturo: no buttons at the window edges). All three bars share one
   grid (`--bar-x` inset, `--bar-b` button size, `--bar-gap`) so their first and last buttons line up. The grid has its own toolbar (`gridExtras()`): fold | Grid · Pads | undo · redo | "4/4"
@@ -117,7 +117,7 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   range, trainer or permutations there since 2026-12-20; `PR` is forced plain in `buildTopbar()`). All
   practice lives in practice mode (below).
 - **Practice mode** (`app/practicemode.js`, after Arturo's Ritmo Transport prototype, drawn with Ritmo's own parts):
-  the top bar's screen-with-play icon (or P / F; phones: ⋯ › Practice mode) opens the groove full screen (real full screen where
+  the menu's Practice mode (or P / F; phones: ⋯ › Practice mode) opens the groove full screen (real full screen where
   allowed; leaving it exits) on white paper in every theme. Every pass of every section is written out in playing order
   (Chorus ×2 = "Chorus 1 of 2", "Chorus 2 of 2"; Arturo 2026-12-19, replacing the earlier |: :| version), each pass under
   Ritmo's outlined section label (filled when live). Settings › Direction: Down (default; each pass starts a line, lines of
@@ -151,6 +151,16 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   **One loop for both views**: click a measure's name (over the timeline or over the grid, `recPill()`) to loop it, again for all; drag / shift-click for
   several. What loops is what plays, records and gets cleared (`REC.sel` drives `PR.from/to`). Drag over the timeline to scrub (`REC.pos`; Play starts
   there, a take on that measure's downbeat). + adds an empty measure and loops it.
+- **Transcribe a song** (`app/transcribe.js`, 2026-12-29): the menu's Transcribe a song (phones: ⋯) opens a strip over the paper. Open an audio or video file, tag
+  where each groove (G) and fill (F) starts, and write each part on the grid by hand (no automatic transcription). `TX.song` = {bpm, tags: [{t, p: part id or null = no
+  drums, auto: a groove that came back after a fill}], parts: [{k: 'g'|'f', nm, g}]}; a tag runs until the next one, `txSecs()` works out the bars. Tags land on bar lines
+  walked from the tag before, leaning to the drum hits (`txWalk()`), so songs that drift stay lined up. The grid and paper show the picked part; the editor's own groove is
+  put away (`TX.keep`) and comes back on close. While open, `togglePlay()`, `saveGrooveSoon()`, `undo()` and `setBpm()` go to its own versions. Own player: the recording
+  plus the written drums on one clock (`txFeed()`), 50 / 75% speed at the same pitch (`stretchBuf()`). Full sheet = `txChart()` → `pmoBarSvg()` bar by bar, with repeats.
+  Tempo: `txListen()` + `txTempo()` (kick and snare on the bar decide between a tempo, its half and its double; weights fitted on real drummers); Tap along or typing goes to the recording's exact tempo nearby (`txNear()`).
+  Songs are kept in IndexedDB (`ritmo` › `kv`, `tx:` / `txa:`).
+- **Pause** (Arturo 2026-12-30): Space / Play pauses and goes on from the same spot everywhere (`paused` in audio.js, `REC.pos` with the pads open, `TX.pos` while transcribing);
+  Enter = back to the start (`goStart()`; with the pads open Enter records). No button for it (Arturo tried one and dropped it). `seqGo()` starts the transport equally far into its beat so swing stays right.
 - **Edits while playing** go through `recreateSeq()`, which hands over to the new
   sequence on the next step at the same spot in the bar — never restart from 0.
 - **Layout**: the grid is ALWAYS one line (all measures side by side) and

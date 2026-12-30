@@ -54,9 +54,10 @@ async function saveFile(file){
 
 // MIDI export lives in app/midi.js (the Export MIDI dialog)
 
-function copyPNG(){
-  const combo=combinedNotationSVG();if(!combo)return;
-  const scale=3;
+function copyPNG(){svgToClipboard(combinedNotationSVG())}
+function svgToClipboard(combo){
+  if(!combo)return;
+  const scale=Math.min(3,14000/combo.H); // a long song: canvases have a height limit
   const w=combo.W*scale,h=combo.H*scale;
   const data=combo.data;
   const img=new Image();

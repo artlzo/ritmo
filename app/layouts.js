@@ -53,7 +53,7 @@ function restoreGroove(){
   ['#titleIn','#authorIn'].forEach(q=>lq(q).addEventListener('input',saveGrooveSoon));
   wireSheet();
 }
-function saveGrooveSoon(){clearTimeout(LY.saveT2);LY.saveT2=setTimeout(()=>{try{localStorage.setItem(GROOVE_KEY,JSON.stringify(grooveNow()));saveSheet()}catch(e){}},150)}
+function saveGrooveSoon(){if(TX.open) return txGridChanged();clearTimeout(LY.saveT2);LY.saveT2=setTimeout(()=>{try{localStorage.setItem(GROOVE_KEY,JSON.stringify(grooveNow()));saveSheet()}catch(e){}},150)}
 
 /* ─── the sheet IS the grid (Arturo, 2026-12-21: "the grid represents what is on the sheet") ───
    The paper shows exactly the grid's measures; "+ Add measure" under the music (on hover) is the grid's +.
@@ -180,12 +180,10 @@ function buildTopbar(){
   tray.append(bpm,LY.tap,mk('span','ly-cap-sep'),LY.met,mxC);
   LY.transport.append(lq('#playBtn'),tray);
 
-  // right: Practice mode · Library · Share · Settings
+  // right: Share · the menu (Practice mode, Transcribe a song, Library, Settings; Arturo 2026-12-30: too many icons)
   const out=mk('div','ly-out');
-  LY.pmo=mk('button','ly-ib ly-ghost ly-icon ly-pmo',ico('practice'));LY.pmo.type='button';LY.pmo.id='practiceBtn';
-  LY.pmo.setAttribute('aria-label','Practice mode');LY.pmo.addEventListener('click',e=>{e.stopPropagation();openPracticeMode()});
-  // Library: saved and example grooves, in a popover
-  const libC=mk('div','tb-ctrl');
+  // Library: saved and example grooves, in a popover the menu opens (its own button never shows)
+  const libC=mk('div','tb-ctrl ly-libc');
   LY.libBtn=mk('button','ly-ib ly-ghost ly-icon',ico('library'));LY.libBtn.type='button';LY.libBtn.id='libBtn';LY.libBtn.dataset.pop='lib';
   LY.libBtn.setAttribute('aria-label','Library');
   const libPop=mk('div','pop pop-tr pop-lib');libPop.id='pop-lib';
@@ -206,8 +204,7 @@ function buildTopbar(){
   LY.gear=mk('button','ly-ib ly-ghost ly-icon',ico('settings'));LY.gear.type='button';LY.gear.id='settingsBtn';
   LY.gear.setAttribute('aria-label','Settings');LY.gear.setAttribute('aria-haspopup','dialog');
   LY.gear.addEventListener('click',e=>{e.stopPropagation();openSettings()});
-  tray.append(LY.pmo); // practice mode sits with the transport: it's how you play along
-  out.append(libC,ctrlOf('#exportBtn'),LY.gear);
+  out.append(libC,ctrlOf('#exportBtn'),deskMenu(),LY.gear); // the gear: phones, and while transcribing
   // the transport sits in a bar at the bottom, under the grid, on every screen (Arturo: mobile is great, make desktop match)
   // phones: the transport is a bar at the bottom (thumb reach; Arturo: "mobile is great").
   // desktop: it sits in the top bar, centered between Ritmo and the icons (Arturo picked option C, 2026-12-20)
@@ -318,7 +315,7 @@ function gridExtras(){
   end.appendChild(btn('trash-2','Clear all notes',()=>lq('#clearBtn').click(),'Clear'));
   gt.append(left,tog,end);
   LY.refHist=()=>{
-    LY.undo.disabled=!undoStack.length;LY.redo.disabled=!redoStack.length;
+    LY.undo.disabled=!undoStack.length&&!(TX.open&&TX.undo.length);LY.redo.disabled=!redoStack.length;
     LY.gtToms.hidden=oneLine(); // 1-line staff: one instrument, no toms
     [[LY.gtStick,S.showStick],[LY.gtToms,S.showToms]].forEach(([b,on])=>{if(!b) return;b.classList.toggle('lit',on);b.setAttribute('aria-pressed',String(on))});
   };
@@ -339,7 +336,7 @@ function grooveNow(){
 function loadSaved(g){
   pushUndo();
   const [n,d]=g.ts.split('-').map(Number);S.tsNum=n;S.tsDen=d;S.div=g.div;S.measures=g.measures||1;S.swing=g.swing||0;
-  setBpm(g.bpm);
+  setBpm(g.bpm);paused=null;
   INSTS.forEach(i=>{S.pattern[i.id]=(g.p[i.id]||[]).slice()});resizePattern();
   S.showStick=!!g.stick;S.showToms=!!g.toms;
   lq('#titleIn').value=g.nm||'';lq('#authorIn').value=g.au||'';
@@ -494,7 +491,7 @@ function buildSettings(){
   LY.setSync=()=>{appSel._sync();swIn.checked=uiSoundOn();refTh();home.hidden=false;sub.hidden=true};
   // mark the saved theme and accent (now that the buttons are on the page)
   setThemePref('palette',themePref('palette','neutral'),'neutral');setThemePref('accent',themePref('accent','mono'),'mono');refTh();
-  function close(){ov.hidden=true;if(LY.gear&&LY.gear.offsetParent) LY.gear.focus()}
+  function close(){ov.hidden=true;menuFocus()}
   ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
   ov.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();if(!sub.hidden) go('home');else close()}});
   sheetMeta();
@@ -521,7 +518,7 @@ function sheetMeta(){
 // A saved groove onto the grid (also the title and author, when it has them)
 function applyGroove(g){
   const [n,d]=g.ts.split('-').map(Number);S.tsNum=n;S.tsDen=d;S.div=g.div;S.measures=g.measures||1;S.swing=g.swing||0;
-  setBpm(g.bpm);
+  setBpm(g.bpm);paused=null;
   INSTS.forEach(i=>{S.pattern[i.id]=(g.p[i.id]||[]).slice()});resizePattern();
   S.showStick=!!g.stick;S.showToms=!!g.toms;
   if(g.nm!=null) lq('#titleIn').value=g.nm;if(g.au!=null) lq('#authorIn').value=g.au;
@@ -534,7 +531,7 @@ function applyGroove(g){
 function studioTips(){
   const q=s=>document.querySelector(s);
   const dyn=(el,fn)=>{if(!el) return;el._tip=fn;if(!el.getAttribute('aria-label')) el.setAttribute('aria-label',fn()[0]);el.dataset.tip='';el.removeAttribute('title')}; // the words are read when it shows
-  dyn(q('#playBtn'),()=>[isPlaying?'Pause':'Play',isPlaying?'Stops and goes back to the start':'Loops the groove','Space']);
+  dyn(q('#playBtn'),()=>[isPlaying||TX.playing?'Pause':'Play',isPlaying||TX.playing?'Play picks up from here':'Enter goes back to the start','Space']);
   tip(q('#bpmDn'),'Slower','−1 BPM');tip(q('#bpmUp'),'Faster','+1 BPM');
   tip(q('#bpmV'),'Tempo','Type a BPM, 40 to 240');
   tip(LY.tap,'Tap tempo','Tap the beat a few times');
@@ -542,8 +539,7 @@ function studioTips(){
   tip(LY.feelBtn,'Grid and feel','Subdivision, triplets and swing');
   dyn(LY.metTog,()=>['Metronome',(S.met==='off'?'Off':'On')+' · rate, sound and volume']);
   tip(q('#mixBtn'),'Mixer','Volume for each drum and the click');
-  tip(LY.pmo,'Practice mode','The groove full screen, with loop and speed trainer','P');
-  tip(LY.libBtn,'Library','Your saved grooves and examples');
+  tip(LY.menu,'Menu','Practice mode, transcribe a song, library and settings');
   tip(q('#exportBtn'),'Share and export','Copy image, print, SVG, MIDI, audio or video');
   tip(LY.gear,'Settings','Theme, accent, staff lines and sounds');
   tip(LY.save,'Save','Adds this groove to My grooves');
@@ -558,26 +554,47 @@ function studioTips(){
 /* ─── phones ─── the top bar keeps Ritmo, Share and Settings; Play, tempo,
    metronome, mixer and ⋯ sit in a bar at the bottom, in reach of a thumb (Arturo, 2026-12-20).
    The ⋯ lists the rest; each row opens that same popover as a card. */
-function phoneMore(){
-  const wrap=mk('div','tb-ctrl ly-pbmore');
-  const btn=mk('button','ly-ib ly-icon',ico('ellipsis'));btn.type='button';btn.id='pbMoreBtn';btn.dataset.pop='pbmore';btn.setAttribute('aria-label','More');
-  const pop=mk('div','pop pop-menu pop-pbmore');pop.id='pop-pbmore';
-  const list=mk('div','pop-acts');pop.appendChild(list);
-  const openPop=id=>{closePops(id);const p=document.getElementById('pop-'+id);p.classList.add('open');keepInView(p)};
-  const rows=[
-    ['practice','Practice mode',null,()=>{closePops(null);openPracticeMode()},true],
-    ['library','Library',null,()=>openPop('lib')],
-    '-', // the grid's rows: on a phone its toolbar has no room for them next to Grid · Pads
-    ['hand','Stickings',()=>S.showStick?'On':'Off',()=>{S.showStick=!S.showStick;syncAll();refresh()},true],
-    ['toms','Toms',()=>S.showToms?'On':'Off',()=>{S.showToms=!S.showToms;syncAll();refresh()},true],
-  ];
-  const refresh=()=>list.querySelectorAll('.pb-st').forEach(el=>{el.textContent=el._st()});
+const popOpen=id=>{closePops(id);const p=document.getElementById('pop-'+id);p.classList.add('open');keepInView(p)};
+// rows for a menu: [icon, label, value or key on the right, what it does, no chevron]; '-' = a divider
+function menuRows(list,rows){
   rows.forEach(r=>{
     if(r==='-'){list.appendChild(mk('div','pop-div'));return}
     const [ic,lb,st,fn,noCar]=r;
     const b=mk('button','pop-act pb-row',ico(ic)+`<span class="pb-lb">${lb}</span>`+(st?'<span class="pb-st"></span>':'')+(noCar?'':ico('chevron-right','pb-car')));
     if(st) b.querySelector('.pb-st')._st=st;
     b.type='button';b.addEventListener('click',e=>{e.stopPropagation();fn()});list.appendChild(b)});
+}
+const menuRefresh=list=>list.querySelectorAll('.pb-st').forEach(el=>{el.textContent=el._st()});
+// desktop: everything that isn't for writing the groove, by name
+function deskMenu(){
+  const wrap=mk('div','tb-ctrl ly-menu'),pop=mk('div','pop pop-tr pop-menu pop-main'),list=mk('div','pop-acts');pop.id='pop-main';pop.appendChild(list);
+  const b=LY.menu=mk('button','ly-ib ly-ghost ly-icon',ico('menu'));b.type='button';b.id='menuBtn';b.dataset.pop='main';b.setAttribute('aria-label','Menu');
+  menuRows(list,[
+    ['practice','Practice mode',()=>'P',()=>{closePops(null);openPracticeMode()},true],
+    ['audio-lines','Transcribe a song',null,()=>{closePops(null);openTranscribe()},true],
+    ['library','Library',null,()=>popOpen('lib')],
+    '-',
+    ['settings','Settings',null,()=>{closePops(null);openSettings()},true],
+  ]);
+  menuRefresh(list);wirePop(b);wrap.append(b,pop);return wrap;
+}
+// back to where Settings was opened from
+function menuFocus(o){const b=[LY.menu,LY.gear].find(x=>x&&x.offsetParent);if(b) b.focus(o)}
+function phoneMore(){
+  const wrap=mk('div','tb-ctrl ly-pbmore');
+  const btn=mk('button','ly-ib ly-icon',ico('ellipsis'));btn.type='button';btn.id='pbMoreBtn';btn.dataset.pop='pbmore';btn.setAttribute('aria-label','More');
+  const pop=mk('div','pop pop-menu pop-pbmore');pop.id='pop-pbmore';
+  const list=mk('div','pop-acts');pop.appendChild(list);
+  const rows=[
+    ['practice','Practice mode',null,()=>{closePops(null);openPracticeMode()},true],
+    ['library','Library',null,()=>popOpen('lib')],
+    ['audio-lines','Transcribe a song',null,()=>{closePops(null);openTranscribe()},true],
+    '-', // the grid's rows: on a phone its toolbar has no room for them next to Grid · Pads
+    ['hand','Stickings',()=>S.showStick?'On':'Off',()=>{S.showStick=!S.showStick;syncAll();refresh()},true],
+    ['toms','Toms',()=>S.showToms?'On':'Off',()=>{S.showToms=!S.showToms;syncAll();refresh()},true],
+  ];
+  const refresh=()=>menuRefresh(list);
+  menuRows(list,rows);
   btn.addEventListener('click',refresh);
   wirePop(btn);
   wrap.append(btn,pop);

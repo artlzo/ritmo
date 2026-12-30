@@ -108,7 +108,7 @@ function buildCell(inst,step){
 
 function charFor(inst,v){if(!v)return'';const t=NT[inst].find(n=>n.id===v);return t?t.ch:''}
 function updateCell(cell,inst,v){cell.classList.toggle('on',!!v);cell.textContent=charFor(inst,v);if(v){cell.dataset.t=v;cell.dataset.inst=inst}else delete cell.dataset.t}
-function syncAll(){if(S.perm.on&&!is44())S.perm.on=false;document.body.classList.toggle('perm-on',permActive());buildGrid();renderNotation();recreateSeq();syncControls()}
+function syncAll(){if(S.perm.on&&!is44())S.perm.on=false;document.body.classList.toggle('perm-on',permActive());buildGrid();renderNotation();recreateSeq();syncControls();showPaused()}
 
 function showCtx(e,inst,step){
   const m=document.getElementById('ctx');m.innerHTML='';

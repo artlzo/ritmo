@@ -22,6 +22,7 @@ function loadLib(data){
   if(data.ts){const[n,d]=data.ts.split('-').map(Number);S.tsNum=n;S.tsDen=d;}
   if(data.div){S.div=data.div;}
   if(data.bpm) setBpm(data.bpm);
+  paused=null;
   S.measures=1;
   resizePattern();
   const ns=numSteps();

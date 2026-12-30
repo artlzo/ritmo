@@ -10,12 +10,14 @@ const LEARN_FEATURES=[
   ['play','Play','Loops the groove. Keep editing while it plays.'],
   ['share','Share','Print the sheet, download it as SVG, export MIDI or audio for your DAW, or record a video of it playing. Copy image is there too.'],
   ['practice','Practice mode','The groove full screen, with count-in, loop, speed trainer and permutations.'],
+  ['audio-lines','Transcribe a song','Open a recording and tag where each groove and fill starts. Write what you hear part by part, slowed down if you like, and get the full sheet.'],
   ['library','Library','Save your grooves and start from examples.'],
 ];
 // shortcuts: [keys, what it does]; keys are split on spaces, "/" shows as "or"
 const LEARN_KEYS=[
   ['Editor',[
-    [['Space'],'Play or stop'],
+    [['Space'],'Play or pause'],
+    [['Enter'],'Back to the start'],
     [['P','/','F'],'Practice mode'],
     [[LEARN_MOD,'Z'],'Undo'],
     [[LEARN_MOD,'Y'],'Redo'],
@@ -26,6 +28,14 @@ const LEARN_KEYS=[
     [['Enter'],'Record, or stop recording'],
     [['Backspace'],'Start the take over'],
     [['←','→'],'Loop the measure before or after'],
+  ]],
+  ['Transcribe a song',[
+    [['G'],'Tag a groove at the playhead'],
+    [['F'],'Tag a fill'],
+    [['L'],'Loop the picked part'],
+    [['Enter'],'Back to the start of the song, or of the loop'],
+    [['←','→'],'Back or forward one bar'],
+    [['Backspace'],'Delete the picked tag'],
   ]],
   ['Practice mode',[
     [['Space'],'Play or pause'],
@@ -78,7 +88,7 @@ function buildLearn(){
   wrap.append(side,main);pg.append(bar,wrap);document.body.appendChild(pg);
   LEARN={pg};
   // leaving goes back to the app, not to Settings: it's a page of its own
-  const close=()=>{pg.hidden=true;if(LY.settings) LY.settings.hidden=true;if(LY.gear) LY.gear.focus({focusVisible:false})};
+  const close=()=>{pg.hidden=true;if(LY.settings) LY.settings.hidden=true;menuFocus({focusVisible:false})};
   back.addEventListener('click',close);
   pg.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}});
 }

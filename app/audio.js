@@ -227,7 +227,7 @@ function recreateSeq(){
     seqLast={time,step};recStep(step,time); // recording: when each step sounds (record.js)
     INSTS.forEach(inst=>{if(inst.id==='sticking')return;if(!S.showToms&&(inst.id==='tom1'||inst.id==='tom2'))return;if(!recSkips(inst.id,step)) trig(inst.id,PM.v[inst.id][step],time)});
     trigMet(step,time);
-    if(Tone.Draw&&Tone.Draw.schedule) Tone.Draw.schedule(()=>onStep(step),time);
+    if(Tone.Draw&&Tone.Draw.schedule) Tone.Draw.schedule(()=>{if(isPlaying) onStep(step)},time); // not once it's paused
     else requestAnimationFrame(()=>onStep(step));
   },steps,PM.sub);
   seq.loop=true;
@@ -244,8 +244,29 @@ function recreateSeq(){
     seq.start(RUN.ci+'i',recFrom()); // still counting in: the groove starts right after it
   } else {
     // nothing scheduled yet (just pressed Play): start over cleanly
-    T.stop();seq.start(0,recFrom());T.start('+0.05');
+    T.stop();seqGo(0);
   }
+}
+// Starts at the spot recFrom() says. The transport starts equally far into its beat, or swing would lean on the wrong notes.
+function seqGo(ci){
+  const T=Tone.getTransport(),f=recFrom(),ph=ci?0:Math.round(f*Tone.Time(PM.sub).toTicks())%T.PPQ;
+  seq.start(ci+ph+'i',f);if(ph) T.start('+0.05',ph+'i');else T.start('+0.05');
+}
+
+/* Play / pause (Arturo, 2026-12-30): Space goes on from where it stopped; Enter goes back to the start. */
+let paused=null; // {m: measure, f: how far into it}
+function pausedStep(){return paused&&paused.m<S.measures?Math.min(spm()-1,Math.round(paused.f*spm()))+paused.m*spm():0}
+function clearPlayhead(){document.querySelectorAll('.cell.phead').forEach(c=>c.classList.remove('phead'));try{GU.clearHighlightNoteInABCSVG()}catch(e){}}
+// the grid was redrawn while paused: mark the spot again
+function showPaused(){
+  if(!paused||isPlaying||TX.open||REC.open||!PM) return;
+  document.querySelectorAll(`.cell[data-step="${pausedStep()}"]`).forEach(c=>c.classList.add('phead'));
+}
+function goStart(){
+  if(TX.open) return txStart();
+  paused=null;REC.pos=(REC.sel?REC.sel[0]:0)*spm();
+  if(isPlaying){if(seqLast){seqLast={time:seqLast.time,step:PM.from-1};REC.ring=[];recreateSeq()}return}
+  currentStep=-1;clearPlayhead();recDraw(null);document.getElementById('notWrap').scrollTop=0;
 }
 
 function soundsAt(j){
@@ -286,19 +307,18 @@ function followNotation(){
 // Playback stays in whatever mode you're in — you can keep editing while it
 // loops. The notation follows along (followNotation) and resets to the top.
 async function togglePlay(){
+  if(TX.open) return txToggle(); // transcribing: Play is the recording's
   initAudio();await Tone.start();
   if(isPlaying){
     Tone.getTransport().stop();if(seq){seq.dispose();seq=null} // rebuilt on Play: a stopped one can keep notes from a mid-bar start
-    practiceStop();isPlaying=false;currentStep=-1;followLine=null;seqLast=null;
-    document.querySelectorAll('.cell.phead').forEach(c=>c.classList.remove('phead'));
-    renderNotation();
-    document.getElementById('notWrap').scrollTop=0;
+    // stays where it is, marked on the grid and the paper (a take goes back to where it began)
+    if(currentStep>=0&&!REC.on){paused={m:Math.floor(currentStep/spm()),f:currentStep%spm()/spm()};if(REC.open) REC.pos=currentStep}
+    practiceStop();isPlaying=false;currentStep=-1;followLine=null;seqLast=null;recDraw(null);
   } else {
-    document.getElementById('notWrap').scrollTop=0;
     if(!seq) recreateSeq();
     seqLast=null;
     const ci=practiceStart(); // count-in clicks + the trainer's start tempo; the groove starts after them
-    seq.start(ci+'i',recFrom());Tone.getTransport().start('+0.05');isPlaying=true;
+    seqGo(ci);isPlaying=true;
   }
   renderPlayBtn();
 }
