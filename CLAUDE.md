@@ -19,7 +19,7 @@ groove → copy the notation to clipboard → paste into Figma.
   (layouts.js), which maps Ritmo's few own names (groove, practice, toms…) to Lucide ones.
 - `app/*.js` — classic scripts sharing one global scope, loaded in order:
   `state` → `glyphs` → `notation` → `audio` → `uisound` → `practice` → `mixer` → `permutations` → `grid` → `controls` →
-  `library` → `export` → `midi` → `video` → `trim` → `onboarding` → `layouts` → `record` → `practicemode` → `transcribe` → `about` → `learn` → `main` (`main` calls `init()`). Top-level code in a
+  `library` → `export` → `midi` → `video` → `trim` → `onboarding` → `layouts` → `record` → `practicemode` → `transcribe` → `about` → `howto` → `learn` → `main` (`main` calls `init()`). Top-level code in a
   file may only use things from earlier files; functions can call anything.
   New top-level names must not clash with the engine's globals.
 - `engine/` — Groove Scribe's `groove_utils.js`, `abc2svg-1.js`, `jsmidgen.js`,
@@ -102,9 +102,10 @@ loaded untouched alongside `abc2svg-1.js` + `jsmidgen.js`). Bridge points:
   (`app/about.js`): RITMO in ASCII block letters that decode out of noise, then hop and shine in the accent color on a loop, "Made by Arturo Liranzo" + liranzo.art,
   and Acknowledgements (Lou Montulli and Mike Johnston for Groove Scribe; also abc2svg, jsmidgen, Tone.js, Lucide). No background box.
   **Learn** (`app/learn.js`, redone 2026-12-30; Arturo: "so many features that I've lost track"): in the menu (phones: ⋯) and in Settings above About. A full page over
-  the app, centered column, a Back button and no side navigation: every feature in `learnFeatures()`, grouped by what you want to do, one line each, with a search
-  (`Find a feature`, also matches extra words per row) and jump links. A click on a feature closes the page, opens the right place and rings the control (`learnShow()`).
-  Then Keyboard shortcuts (`LEARN_KEYS`; hidden on touch screens). **A new or moved feature needs its row there too**: a selector that matches nothing shows no ring.
+  the app, centered column, a Back button and no side navigation. It shows instead of telling (Arturo: "so much text… need to be instructional"): eight animated
+  how-tos (`learnHowtos()`; the pictures are `HOWTO` in `app/howto.js`, a pointer acting it out on Ritmo's own cells, one at a time; still under reduced motion) with one
+  line each, then every feature folded in groups (`learnFeatures()`, names only: the second field feeds just the search). A click closes the page, opens the right place and
+  rings the control (`learnShow()`). Keyboard shortcuts (`LEARN_KEYS`) are hidden on touch screens. **A new or moved feature needs its row there too**; no descriptions on the page.
   Corners: one radius token, `--r` (6px); the notation `.sheet` keeps 4px.
   Popovers and menus call `keepInView()` so they never leave the screen.
 - **Theme**: chrome colors are CSS variables on `:root`; `:root[data-theme="dark"]`
